@@ -1,0 +1,149 @@
+import { completed, driver, notCompleted, stage } from './builders.test-support';
+import { computeStandings } from './standings';
+import type { DriverInput, RaceResultInput, StageInput, StandingRow } from './types';
+
+function orderOf(rows: readonly StandingRow[]): readonly string[] {
+  return rows.map((row) => row.driverId);
+}
+
+function rankStandings(
+  stages: readonly StageInput[],
+  drivers: readonly DriverInput[],
+  results: readonly RaceResultInput[],
+) {
+  return computeStandings({ stages, drivers, results });
+}
+
+describe('tie-break criteria, each one deciding alone', () => {
+  it('1. the driver with more wins is ahead', () => {
+    const standings = rankStandings(
+      [stage(1), stage(2, { isFinal: true })],
+      [driver('no-win'), driver('winner')],
+      [completed('winner', 1, 1), completed('winner', 2, 30), completed('no-win', 1, 2), completed('no-win', 2, 27)],
+    );
+    expect(standings.rows.map((row) => row.total)).toEqual([36, 36]);
+    expect(orderOf(standings.rows)).toEqual(['winner', 'no-win']);
+  });
+
+  it('2. with the same wins, the driver with more second places is ahead, then more third places', () => {
+    const standings = rankStandings(
+      [stage(1), stage(2, { isFinal: true })],
+      [driver('thirds'), driver('second')],
+      [completed('second', 1, 2), completed('second', 2, 8), completed('thirds', 1, 3), completed('thirds', 2, 6)],
+    );
+    expect(standings.rows.map((row) => row.total)).toEqual([55, 55]);
+    expect(orderOf(standings.rows)).toEqual(['second', 'thirds']);
+  });
+
+  it('2. goes on rank by rank, down to the last place launched in the championship', () => {
+    const standings = rankStandings(
+      [stage(1), stage(2, { isFinal: true })],
+      [driver('fourths'), driver('thirds')],
+      [
+        completed('thirds', 1, 3),
+        completed('thirds', 2, 4),
+        completed('fourths', 1, 4),
+        completed('fourths', 2, 5),
+        completed('other', 1, 2),
+      ],
+    );
+    expect(orderOf(standings.rows)).toEqual(['thirds', 'fourths']);
+  });
+
+  it('3. with the same placements, the better position in the Final is ahead', () => {
+    const standings = rankStandings(
+      [stage(1), stage(2, { isFinal: true })],
+      [driver('worse-final'), driver('better-final')],
+      [
+        completed('worse-final', 1, 3),
+        completed('worse-final', 2, 4),
+        completed('better-final', 1, 4),
+        completed('better-final', 2, 3),
+      ],
+    );
+    expect(standings.rows.map((row) => row.total)).toEqual([58, 58]);
+    expect(orderOf(standings.rows)).toEqual(['better-final', 'worse-final']);
+  });
+
+  it('4. without a Final, the Final criterion is skipped and the most recent stage decides', () => {
+    const standings = rankStandings(
+      [stage(1), stage(2)],
+      [driver('older'), driver('recent')],
+      [completed('older', 1, 3), completed('older', 2, 4), completed('recent', 1, 4), completed('recent', 2, 3)],
+    );
+    expect(standings.rows.map((row) => row.total)).toEqual([30, 30]);
+    expect(orderOf(standings.rows)).toEqual(['recent', 'older']);
+  });
+
+  it('4. a driver who completed the latest stage is ahead of one who did not, and the others go back a stage', () => {
+    const standings = rankStandings(
+      [stage(1), stage(2), stage(3)],
+      [driver('stage-1'), driver('stage-2'), driver('stage-3')],
+      [completed('stage-1', 1, 5), completed('stage-2', 2, 5), completed('stage-3', 3, 5)],
+    );
+    expect(standings.rows.map((row) => row.total)).toEqual([26, 26, 26]);
+    expect(orderOf(standings.rows)).toEqual(['stage-3', 'stage-2', 'stage-1']);
+    expect(standings.rows.map((row) => row.position)).toEqual([1, 2, 3]);
+  });
+});
+
+describe('tie-break by draw order', () => {
+  const stages = [stage(1), stage(2)];
+  const results: readonly RaceResultInput[] = [
+    completed('leader', 1, 1),
+    completed('leader', 2, 1),
+    { ...notCompleted('first', 1), pole: true },
+    { ...notCompleted('second', 2), pole: true },
+    completed('last', 1, 30),
+  ];
+
+  it('leaves tied drivers in the same position when none has a draw order, and skips the next position', () => {
+    const standings = rankStandings(
+      stages,
+      [driver('leader'), driver('first'), driver('second'), driver('last')],
+      results,
+    );
+    expect(standings.rows.map((row) => [row.driverId, row.position, row.tied])).toEqual([
+      ['leader', 1, false],
+      ['first', 2, true],
+      ['second', 2, true],
+      ['last', 4, false],
+    ]);
+  });
+
+  it('leaves them tied while only one of them has a draw order', () => {
+    const standings = rankStandings(
+      stages,
+      [driver('leader'), driver('first', 1), driver('second'), driver('last')],
+      results,
+    );
+    expect(standings.rows.slice(1, 3).map((row) => [row.position, row.tied])).toEqual([
+      [2, true],
+      [2, true],
+    ]);
+  });
+
+  it('puts the lower draw order ahead when both have one', () => {
+    const standings = rankStandings(
+      stages,
+      [driver('leader'), driver('first', 2), driver('second', 1), driver('last')],
+      results,
+    );
+    expect(standings.rows.map((row) => [row.driverId, row.position, row.tied])).toEqual([
+      ['leader', 1, false],
+      ['second', 2, false],
+      ['first', 3, false],
+      ['last', 4, false],
+    ]);
+  });
+
+  it('does not use the draw order of drivers who were not tied', () => {
+    const standings = rankStandings(
+      stages,
+      [driver('leader', 9), driver('first'), driver('second'), driver('last', 1)],
+      results,
+    );
+    expect(orderOf(standings.rows)[0]).toBe('leader');
+    expect(orderOf(standings.rows)[3]).toBe('last');
+  });
+});
