@@ -1,0 +1,37 @@
+# Dependências
+
+## Antes de adicionar um pacote
+
+1. Resolve algo que poucas linhas de código próprio não resolvem. Pacote para uma função de dez linhas não entra.
+2. Licença compatível com uso livre: MIT, Apache 2.0, BSD ou ISC. Conferir antes, no `package.json` do pacote.
+3. Manutenção ativa: release nos últimos 12 meses.
+4. Sem vulnerabilidade conhecida: `npm audit` limpo depois de instalar.
+5. Compatível com o Angular 22 e com a versão do Node do `.nvmrc`.
+6. Mede o peso no build. O orçamento do `angular.json` vale para o pacote novo também.
+
+O pacote novo é dito na PR, com o motivo.
+
+## Versões
+
+- Um `package-lock.json` na raiz, commitado. O CI e quem monta o ambiente usam `npm ci`.
+- Ferramenta roda pela versão fixada no `package.json`, nunca solta: nada de `npx <ferramenta>@latest` no CI nem nas
+  skills. Uma ferramenta que muda toda semana quebra o CI sem ninguém ter mexido no código. Vale para o Supabase CLI, o
+  Playwright e o axe.
+- A versão do Node fica no `.nvmrc` e no `engines` do `package.json`, e o CI lê a mesma.
+- Atualização de versão principal do Angular só por `ng update`, nunca trocando o número no `package.json` à mão.
+
+## Dependabot
+
+- PR semanal agrupada contra a `main`, uma para npm e uma para as GitHub Actions.
+- Ler o changelog antes de aprovar. Versão principal nova é decisão, não rotina: entra numa PR própria, com o que mudou.
+- PR do Dependabot também passa pelo Auditor, com o CI verde.
+
+## Quando uma vulnerabilidade trava o CI
+
+Acontece de um alerta novo cair numa dependência transitiva e o `npm audit` do CI passar a falhar sem mudança nenhuma no
+código.
+
+1. Achar quem puxa a versão vulnerável: `npm ls <pacote>`.
+2. Se a dependência direta já tem versão que corrige, subir ela.
+3. Se não tem, um `overrides` no `package.json` da raiz com a versão corrigida, numa PR própria que cita o alerta (o GHSA).
+4. O `overrides` sai quando a dependência direta corrigir. A PR que o cria diz isso, para ninguém esquecer.
