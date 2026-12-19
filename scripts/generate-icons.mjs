@@ -38,7 +38,7 @@ async function renderPng(browser, size, sourceFile) {
     `<style>html,body{margin:0;background:#121417}img{display:block;width:${size}px;height:${size}px}</style>` +
       `<img src="data:image/jpeg;base64,${imageBase64}">`,
   );
-  await page.evaluate(() => document.querySelector('img').decode());
+  await page.locator('img').evaluate((image) => image.decode());
   const png = await page.screenshot({ type: 'png' });
   await page.close();
   return png;
