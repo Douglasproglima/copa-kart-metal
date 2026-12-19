@@ -539,6 +539,65 @@ O que se faz:
    estiver desligado, o comando que liga de novo é o `gh workflow enable keep-alive.yml`.
 4. Se pausar mesmo assim, o dono reativa no painel, e o app mostra o cache enquanto isso (ADR-0005).
 
+## O roteiro nos celulares do dono (T2.7)
+
+Em 19/12/2026, antes da `v1.0.0`, o dono fez o roteiro do `.claude/rules/testes.md` nos celulares dele. Ele escolheu,
+com o Orquestrador, um túnel temporário da Cloudflare e os dados do seed do banco local. A produção não foi tocada.
+
+O que se montou, nada disso em commit:
+
+- Um worktree de prova, sem branch, no 1275f68. O build de prova pede `/rest/v1/` na própria origem
+  (`supabaseUrl: ''`), com a chave publicável local. O `dataGroup` ganhou o padrão relativo `/rest/v1/**`, para a
+  leitura entrar no cache. Assim, o build não depende do endereço do túnel, que muda a cada subida.
+- Um servidor de prova em Node, só em `127.0.0.1`. Ele serve o build em `/copa-kart-metal/`, como o Pages, e repassa ao
+  banco local só o `GET` em `/rest/v1/`, fora o `rpc/`. Ele troca o `apikey` pela chave publicável local e apaga o
+  `Authorization` do cliente. Qualquer outro método dá 405, e qualquer outro caminho dá 404.
+- O `cloudflared` 2026.12.2, do release oficial do GitHub da Cloudflare, com o SHA-256 conferido, rodando da pasta
+  temporária, sem instalar nada. O quick tunnel dá um endereço `*.trycloudflare.com` aleatório.
+
+O que se mediu antes de passar o endereço ao dono:
+
+- No navegador com o perfil Pixel 7:
+  - o Chrome não aponta erro de instalação;
+  - no modo avião, a classificação aparece com "Sem internet. Mostrando os dados de 19/12, 19:19.";
+  - o aviso "Nova versão disponível" aparece, e o "Atualizar" carrega a versão nova;
+  - o `POST` dá 405.
+- Pelo túnel, de fora: o app e o `GET` dão 200; o `POST` dá 405; o `/auth/v1/` e o `/storage/v1/` dão 404.
+- Um `Authorization: Bearer` forjado pelo túnel dá 200 com os dados anônimos. O mesmo token direto no banco local dá
+  401 (`PGRST301`). Isso prova que o servidor apaga o cabeçalho.
+
+Uma nota de método: com uma sessão CDP aberta antes do `setOffline` do Playwright, o aviso de sem internet não
+apareceu. Com a sessão CDP no fim, ou sem ela, ele aparece. O e2e do projeto não abre sessão CDP.
+
+O resultado:
+
+| Passo | Android | iPhone |
+|---|---|---|
+| 1 e 2. Instalar e abrir pelo ícone | Sem a barra do navegador | Conferido pelo dono, sem print |
+| 3. Modo avião | As quatro telas com "Sem internet. Mostrando os dados de 19/12, 19:28." | Conferido pelo dono, sem print |
+| 4. Versão nova | "Nova versão disponível" e o "Atualizar" | Conferido pelo dono, sem print |
+| 5. Do lançamento ao celular | Cerca de 5 s, medido pelo dono | |
+
+A versão nova foi um segundo build, que muda só o `appData` do `ngsw-config.json`. Ela entrou às 23:26:39 UTC, no mesmo
+endereço. No log do servidor, depois disso, vieram 6 pedidos do `ngsw.json`, 2 do `ngsw-worker.js`, o `index.html` e
+as quatro tabelas de novo.
+
+O passo 5 tem uma lacuna: o dono não disse se os 5 s foram com o app aberto ou fechado. O plano pede os dois.
+
+Os prints estão em `docs/images/`:
+
+| Tela | Arquivo |
+|---|---|
+| Início, sem internet | `t27-android-inicio.jpeg` |
+| Classificação Geral, sem internet | `t27-android-classificacao-geral.jpeg` |
+| Classificação Por etapa, sem internet | `t27-android-classificacao-por-etapa.jpeg` |
+| Etapas, sem internet | `t27-android-etapas.jpeg` |
+| Regras, a tabela, sem internet | `t27-android-regras.jpeg` |
+| Regras, o texto, sem internet | `t27-android-regras-texto.jpeg` |
+| Nova versão disponível | `t27-android-nova-versao.jpeg` |
+
+No fim, o túnel e o servidor foram parados pelo PID, e o worktree de prova saiu.
+
 ## A saída de emergência do service worker
 
 É para quando um service worker com defeito for publicado e o app parar de abrir nos celulares. Pela documentação do
