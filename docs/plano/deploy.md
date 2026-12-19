@@ -330,6 +330,28 @@ da `v0.1.0`.
   push aplicou.
 - Depois do merge do hotfix, o `migrations` roda pelo `apply_migrations`, e a tag é a `v0.2.1`. A `v0.2.0` fica sem
   tag.
+
+O `apply_migrations` (run 50533906093) passou do TLS e parou de novo no passo do diff, com o exit 4 do `jq -e` ("no
+valid result was ever produced"). Nada foi aplicado. Duas diferenças entre o runner e a máquina onde se testou:
+
+- **O formato da saída do CLI.** O CLI 3.7.0 tem `--agent` (padrão `auto`) e `--output-format` (padrão `text`). Dentro
+  de um agente de IA, com `AI_AGENT` ou `CLAUDECODE` no ambiente, o `auto` liga o modo agente e a saída sai em JSON. No
+  runner, sai texto. Todos os testes tinham rodado dentro do Claude Code. O job agora passa `--agent no
+  --output-format json` aos comandos cujo resultado ele lê, e `--agent no` ao push.
+- **O shell.** Sem `shell`, o GitHub roda o passo com `bash -e {0}`, sem `pipefail`. Com `shell: bash`, roda com
+  `bash --noprofile --norc -eo pipefail {0}` (documentação do `workflow-syntax`). Sem `pipefail`, um CLI que falha no
+  meio de `npx ... | tail | tee` não derruba o passo. O job agora tem `defaults.run.shell: bash`.
+
+A prova do segundo hotfix rodou no próprio runner (run 50535376211), numa sonda temporária que saiu da branch antes do
+merge. Ela roda os passos do `migrations` tirados do YAML, sem as variáveis de agente e com o shell que o YAML define,
+contra a imagem do Supabase com TLS:
+
+- com o `deploy.yml` da `main` (d46a3d8): o mesmo exit 4 da produção;
+- com o do hotfix: o diff vazio, a trava liberada e o push aplicado;
+- com o shell do job, um CLI que falha no meio do pipe derruba o passo. Só com `bash -e`, o mesmo pipe passa.
+
+A lição para o que vier: o que se prova fora do runner precisa rodar sem as variáveis de agente e com o mesmo shell. O
+que depende do runner se prova no runner.
 - O dump nunca vira artefato do Actions. Num repositório público, quem tem leitura do repositório baixa os artefatos.
 
 ### A primeira migration
