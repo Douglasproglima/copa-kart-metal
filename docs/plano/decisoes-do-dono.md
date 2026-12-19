@@ -57,6 +57,7 @@ diz qual linha ela substitui.
 | DD-045 | 19/12/2026 | A Fase 1 fecha com a release `v0.2.0`, que leva o esquema à produção pelo `deploy.yml`. Para o piloto, o app publicado não muda. |
 | DD-046 | 19/12/2026 | O keep-alive roda uma vez por dia. |
 | DD-047 | 19/12/2026 | A confirmação do dono para mexer no esquema de produção passa a ser o ok da release na conversa mais a aprovação dele no Environment `supabase-production`. Sessão nenhuma aprova deploy. |
+| DD-048 | 19/12/2026 | A segunda sessão de desenvolvimento se chama `DESENVELVEDOR-AUXILIAR-KART-METAL-1.0`, com "DESENVELVEDOR", o nome com que o dono a abriu. Ela ocupa a vaga do `DESENVOLVEDOR-2-KART-METAL-1.0` da DD-103. Se o dono renomear a sessão, o `CLAUDE.md` e o `.claude/rules/sessoes.md` acompanham. |
 
 ## Processo
 
