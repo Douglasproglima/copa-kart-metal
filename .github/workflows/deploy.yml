@@ -9,6 +9,10 @@ on:
         description: Publish the Angular safety worker to unregister a broken service worker
         type: boolean
         default: false
+      dump_done:
+        description: The owner dumped the production data, so the migrations job may apply a destructive migration
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -26,11 +30,28 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    outputs:
+      has-new-migrations: ${{ steps.new-migrations.outputs.found }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - name: Look for migrations added by this push
+        id: new-migrations
+        env:
+          BEFORE: ${{ github.event.before }}
+          DUMP_DONE: ${{ inputs.dump_done }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "found=$DUMP_DONE" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          added=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- supabase/migrations/)
+          echo "${added:-No new migration}"
+          if [ -n "$added" ]; then echo "found=true"; else echo "found=false"; fi >> "$GITHUB_OUTPUT"
 
       - name: Install dependencies
         uses: ./.github/actions/install-dependencies
@@ -49,9 +70,71 @@ jobs:
         with:
           path: dist
 
+  migrations:
+    name: migrations
+    needs: build
+    if: needs.build.outputs.has-new-migrations == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    environment: supabase-production
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PGSSLMODE: require
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: The database secret is set and its password is masked
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Environment secret SUPABASE_DB_URL is empty"; exit 1; }
+          password=${SUPABASE_DB_URL#*://*:}
+          echo "::add-mask::${password%@*}"
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+
+      - name: List the migrations production already has
+        run: npx supabase migration list --remote="$SUPABASE_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/migration-list.json"
+
+      - name: List the migrations this release would apply
+        run: npx supabase db push --dry-run --remote="$SUPABASE_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/dry-run.json"
+
+      - name: Stop if the production schema changed outside the migrations
+        run: |
+          applied="$RUNNER_TEMP/applied"
+          mkdir -p "$applied/supabase/migrations"
+          cp supabase/config.jsonc "$applied/supabase/"
+          for version in $(jq -r '.migrations[] | select(.remote != "") | .remote' "$RUNNER_TEMP/migration-list.json"); do
+            cp supabase/migrations/"$version"_*.sql "$applied/supabase/migrations/"
+          done
+          drift=$(npx supabase db diff --remote="$SUPABASE_DB_URL" --workdir "$applied" | tail -n 1 | jq -er '.diff')
+          if [ -n "$(printf '%s' "$drift" | tr -d '[:space:]')" ]; then
+            echo "::error::Production differs from the migrations it already has. Someone changed the schema in the dashboard. The owner decides what to do."
+            printf '%s\n' "$drift"
+            exit 1
+          fi
+
+      - name: Stop if a pending migration drops or deletes data
+        if: ${{ !inputs.dump_done }}
+        run: |
+          pending=$(jq -r '.migrations[] | "supabase/migrations/" + .' "$RUNNER_TEMP/dry-run.json")
+          if [ -n "$pending" ] && grep --line-number --ignore-case --extended-regexp \
+            'drop[[:space:]]+(table|column|schema)|truncate|delete[[:space:]]+from' $pending; then
+            echo "::error::A pending migration drops or deletes data. The owner dumps production first, then the workflow runs again with dump_done."
+            exit 1
+          fi
+
+      - name: Apply the pending migrations
+        run: npx supabase db push --remote="$SUPABASE_DB_URL" --yes
+
   pages:
     name: pages
-    needs: build
+    needs: [build, migrations]
+    if: ${{ !cancelled() && needs.build.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.migrations.result) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -68,6 +151,7 @@ jobs:
   smoke:
     name: smoke
     needs: pages
+    if: ${{ !cancelled() && needs.pages.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: {}
