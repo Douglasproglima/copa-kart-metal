@@ -96,7 +96,8 @@ As camadas, a direção das dependências e o que testar estão no `.claude/rule
 - O brasão: `scripts/generate-brand.mjs` converte `docs/plano/apoio/marca/logo-oficial.png` em
   `apps/web/public/brand/brasao.webp`, no tamanho que a tela usa em 2x. Ele aparece na tela de abertura e no estado
   vazio (DD-021), nunca abaixo de 160 px. O pack de ilustrações não entra.
-- A tela de abertura: o brasão no centro, enquanto o primeiro dado carrega.
+- A tela de abertura: o brasão no centro, enquanto o primeiro dado carrega. Na v1.0.0 ela ganha a animação da DD-054,
+  descrita no `ckm-splash` do `.claude/rules/design-system.md`.
 - As fontes dos ícones do app: os dois JPG de `docs/plano/apoio/icones/` vão para `scripts/assets/`, e o
   `scripts/generate-icons.mjs` passa a ler de lá. O `npm run icons` roda de novo, e a PR diz o peso de cada PNG. Hoje o
   `icon-512.png` e o `icon-maskable-512.png` têm 427 KB cada. Se der para reduzir sem perder a arte, reduz.
