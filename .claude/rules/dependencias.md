@@ -25,9 +25,19 @@ O pacote novo é dito na PR, com o motivo.
 
 ## Dependabot
 
-- PR semanal agrupada contra a `develop`, uma para npm e uma para as GitHub Actions.
-- Ler o changelog antes de aprovar. Versão principal nova é decisão, não rotina: entra numa PR própria, com o que mudou.
-- PR do Dependabot também passa pelo Orquestrador, com o CI verde.
+O Dependabot só avisa (DD-049). O commit dele sairia com o autor `dependabot[bot]`, e todo commit do projeto é da conta
+Douglasproglima (`.claude/rules/git-workflow.md`).
+
+- Ele abre uma PR semanal agrupada contra a `develop`, uma para npm e uma para as GitHub Actions.
+- A PR do bot nunca é mergeada. O Orquestrador passa a atualização a quem é dono do arquivo:
+  - npm, ao Desenvolvedor;
+  - GitHub Actions, ao DevOps.
+- Quem recebe refaz a atualização numa PR própria, numa branch `chore/<nome>`, com a conta Douglasproglima. O corpo cita
+  a PR do bot pelo número.
+- Ler o changelog antes. Versão principal nova é decisão, não rotina: entra numa PR própria, com o que mudou.
+- A PR refeita passa pelo Orquestrador, com o CI verde, como qualquer outra.
+- Depois do merge da refeita, o Orquestrador fecha a do bot sem merge, com um comentário que aponta a refeita. Fechar
+  antes faz o aviso sumir sem a atualização ter entrado.
 
 ## Quando uma vulnerabilidade trava o CI
 

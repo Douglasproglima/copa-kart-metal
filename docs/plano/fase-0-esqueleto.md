@@ -153,8 +153,8 @@ Toca: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `.github/pull_reques
 - Roda em `pull_request` para `develop` e para `main`.
 - `permissions: contents: read` no topo. Um job que precisar de mais pede só o que precisa.
 - Actions fixadas por SHA do commit, porque o repositório é público e tag de action se move. Sem comentário no YAML
-  (regra de ouro): a versão vai no `name` do step, como `name: Checkout (actions/checkout vX.Y.Z)`, com a versão que o
-  SHA aponta.
+  (regra de ouro) e sem a versão no `name` do step: o Dependabot troca o SHA e não mexe no `name`, que mentiria depois
+  da primeira atualização. O SHA é a versão, e o título da PR do Dependabot diz de qual para qual.
 - `concurrency` por branch, cancelando a rodada anterior da mesma PR.
 - Os jobs abaixo, com estes nomes. O Orquestrador liga os nomes como checks obrigatórios nos rulesets, então ninguém os
   renomeia sem avisar.
