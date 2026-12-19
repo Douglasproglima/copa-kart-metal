@@ -35,34 +35,65 @@ describe('tie-break criteria, each one deciding alone', () => {
     expect(orderOf(standings.rows)).toEqual(['second', 'thirds']);
   });
 
-  it('2. goes on rank by rank, down to the last place launched in the championship', () => {
+  it('2. goes on to the third place when wins and second places are equal', () => {
     const standings = rankStandings(
       [stage(1), stage(2, { isFinal: true })],
-      [driver('fourths'), driver('thirds')],
+      [driver('two-fourths'), driver('third-and-fifth')],
       [
-        completed('thirds', 1, 3),
-        completed('thirds', 2, 4),
-        completed('fourths', 1, 4),
-        completed('fourths', 2, 5),
-        completed('other', 1, 2),
+        completed('third-and-fifth', 1, 3),
+        completed('third-and-fifth', 2, 5),
+        completed('two-fourths', 1, 4),
+        completed('two-fourths', 2, 4),
       ],
     );
-    expect(orderOf(standings.rows)).toEqual(['thirds', 'fourths']);
+    expect(standings.rows.map((row) => row.total)).toEqual([56, 56]);
+    expect(orderOf(standings.rows)).toEqual(['third-and-fifth', 'two-fourths']);
   });
 
-  it('3. with the same placements, the better position in the Final is ahead', () => {
+  it('2. goes on down to a low position, up to the last place launched in the championship', () => {
     const standings = rankStandings(
       [stage(1), stage(2, { isFinal: true })],
-      [driver('worse-final'), driver('better-final')],
+      [driver('tenth-and-eleventh'), driver('ninth-and-twelfth')],
       [
-        completed('worse-final', 1, 3),
-        completed('worse-final', 2, 4),
-        completed('better-final', 1, 4),
-        completed('better-final', 2, 3),
+        completed('ninth-and-twelfth', 1, 9),
+        completed('ninth-and-twelfth', 2, 12),
+        completed('tenth-and-eleventh', 1, 10),
+        completed('tenth-and-eleventh', 2, 11),
       ],
     );
-    expect(standings.rows.map((row) => row.total)).toEqual([58, 58]);
-    expect(orderOf(standings.rows)).toEqual(['better-final', 'worse-final']);
+    expect(standings.rows.map((row) => row.total)).toEqual([41, 41]);
+    expect(orderOf(standings.rows)).toEqual(['ninth-and-twelfth', 'tenth-and-eleventh']);
+  });
+
+  it('3. the Final decides before the most recent stage, when the Final is not the last stage', () => {
+    const standings = rankStandings(
+      [stage(1), stage(2, { isFinal: true }), stage(3), stage(4)],
+      [driver('late-strong'), driver('final-strong')],
+      [
+        completed('final-strong', 2, 3),
+        completed('final-strong', 4, 6),
+        completed('late-strong', 2, 6),
+        completed('late-strong', 4, 3),
+      ],
+    );
+    expect(standings.rows.map((row) => row.total)).toEqual([55, 55]);
+    expect(orderOf(standings.rows)).toEqual(['final-strong', 'late-strong']);
+  });
+
+  it('1. counts the wins of every finished stage, including the stage that was discarded', () => {
+    const standings = rankStandings(
+      [stage(1, { weightTenths: 1 }), stage(2)],
+      [driver('no-win'), driver('win-in-discarded')],
+      [
+        completed('win-in-discarded', 1, 1),
+        { ...completed('win-in-discarded', 2, 4), pole: true },
+        completed('no-win', 1, 2),
+        completed('no-win', 2, 3),
+      ],
+    );
+    expect(standings.rows.map((row) => row.total)).toEqual([30, 30]);
+    expect(standings.rows.map((row) => row.discardedStageNumbers)).toEqual([[1], [1]]);
+    expect(orderOf(standings.rows)).toEqual(['win-in-discarded', 'no-win']);
   });
 
   it('4. without a Final, the Final criterion is skipped and the most recent stage decides', () => {

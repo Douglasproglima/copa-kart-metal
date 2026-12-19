@@ -134,6 +134,17 @@ describe('computeStandings, the size of the championship', () => {
     expect(standings.rows.map((row) => row.driverId)).toEqual(['B', 'A']);
   });
 
+  it('keeps the Final even when it is the worst stage of a driver, who did not complete it', () => {
+    const standings = computeStandings({
+      stages: [stage(1), stage(2, { isFinal: true }), stage(3), stage(4)],
+      drivers: [driver('A')],
+      results: [completed('A', 1, 1), notCompleted('A', 2), completed('A', 3, 1), completed('A', 4, 1)],
+    });
+    const finalScore = standings.rows[0].stageScores.find((score) => score.isFinal);
+    expect(finalScore).toMatchObject({ total: 0, discarded: false });
+    expect(standings.rows[0]).toMatchObject({ grossTotal: 105, total: 70, discardedStageNumbers: [1] });
+  });
+
   it('works without a Final', () => {
     const standings = computeStandings({
       stages: [stage(1), stage(2)],
@@ -142,6 +153,29 @@ describe('computeStandings, the size of the championship', () => {
     });
     expect(standings.rows.map((row) => row.total)).toEqual([35, 35]);
     expect(standings.rows.map((row) => row.driverId)).toEqual(['B', 'A']);
+  });
+});
+
+describe('computeStandings, the disqualified driver', () => {
+  it('launched in last place among 8 Copa drivers, scores the points of the 8th place and stays ahead of who did not complete', () => {
+    const drivers = [
+      ...Array.from({ length: 8 }, (_, index) => driver(`driver-${String(index + 1)}`)),
+      driver('did-not-complete'),
+    ];
+    const results = [
+      ...Array.from({ length: 8 }, (_, index) => completed(`driver-${String(index + 1)}`, 1, index + 1)),
+      notCompleted('did-not-complete', 1),
+    ];
+    const standings = computeStandings({ stages: [stage(1)], drivers, results });
+    expect(rowOf(standings.rows, 'driver-8')).toMatchObject({ total: 23, position: 8 });
+    expect(rowOf(standings.rows, 'did-not-complete')).toMatchObject({ total: 0, position: 9 });
+  });
+
+  it('launched in last place among 35 Copa drivers, scores the minimum of 1 point', () => {
+    const drivers = Array.from({ length: 35 }, (_, index) => driver(`driver-${String(index + 1)}`));
+    const results = drivers.map((current, index) => completed(current.id, 1, index + 1));
+    const standings = computeStandings({ stages: [stage(1)], drivers, results });
+    expect(rowOf(standings.rows, 'driver-35').total).toBe(1);
   });
 });
 
