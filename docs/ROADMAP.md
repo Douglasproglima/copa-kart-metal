@@ -25,7 +25,7 @@ Prazo do dono: as quatro telas no ar antes de 10/01/2027. A Etapa 1 é em 16/01/
 
 Plano: `docs/plano/fase-0-esqueleto.md`.
 
-- [ ] T0.1 · O monorepo · Desenvolvedor
+- [x] T0.1 · O monorepo · Desenvolvedor · #9 · 19/12/2026
 - [ ] T0.2 · O Supabase local · Desenvolvedor
 - [ ] T0.4 · A tela vazia publicável · Desenvolvedor
 - [ ] T0.3 · O CI e o Dependabot · Desenvolvedor
