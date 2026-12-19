@@ -92,6 +92,34 @@ Os oito jobs, com os nomes que o Orquestrador liga nos rulesets:
 
 O `ci.yml` só entra depois da T0.2 mergeada. Sem a pasta `supabase/`, o `db-test` e o `db-types` não teriam o que rodar.
 
+### PR só de documentação
+
+Pedido do dono: a PR que só muda documentação não roda os oito jobs. O job `changes` roda primeiro e diz se a PR mexe
+em algo além de documentação. Os oito têm `needs: changes` e só pulam quando ele diz que não.
+
+- O `changes` faz `git diff --name-only HEAD^1 HEAD` no merge commit da PR, com `fetch-depth: 2`. O primeiro pai é a
+  ponta da base, então a lista é o que a PR traz. Sem action de terceiro.
+- Conta como documentação: `*.md` em qualquer pasta, `docs/**` e o `LICENSE`. Não conta nada de `.github/**` nem de
+  `.githooks/**`, nem qualquer `.json`, `.yml`, `.yaml` ou `.ts`, mesmo dentro de `docs/`. Qualquer outro arquivo
+  também roda os oito.
+- O `if` dos oito é `!cancelled() && needs.changes.outputs.code != 'false'`. Se o `changes` falhar, a saída fica vazia,
+  e os oito rodam. Sem o `!cancelled()`, um `changes` com falha pularia os oito, e pulado conta como verde.
+- Sem `paths-ignore` no `on:`. A documentação do GitHub diz que, com o workflow pulado por filtro de caminho, os
+  checks ficam "Pending" e travam a PR. Já o job pulado por `if`: "A job that is skipped will report its status as
+  "Success". It will not prevent a pull request from merging, even if it is a required check"
+  (`using-conditions-to-control-job-execution`).
+
+A prova rodou em duas PRs de teste, fechadas sem merge, contra a branch do CI, com um gatilho temporário para o diff
+ter só o arquivo de teste:
+
+| PR | O que mudou | Resultado |
+|---|---|---|
+| #68 (run 50543911110) | `docs/plano/achados.md` | "Runs the checks: false", os oito `skipped` |
+| #69 (run 50543915060) | `packages/shared/src/probe-ci-changes.ts` | "Runs the checks: true", os oito `success` |
+
+O merge liberado com os checks obrigatórios do ruleset só se vê numa PR contra a `develop`. A prova é a primeira PR só
+de documentação depois do merge, com o `mergeStateStatus` `CLEAN` e os oito `skipped`.
+
 ### O cache e o tempo
 
 O `npm ci` leva uns 8 minutos na máquina do dono, segundo o Orquestrador. No runner `ubuntu-24.04`, a T0.3 mediu, em
