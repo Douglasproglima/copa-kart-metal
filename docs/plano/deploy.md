@@ -302,12 +302,20 @@ Por isso:
   metade disso. O plano roda **uma vez por dia**, com `cron: '17 9 * * *'` (9h17 UTC, 6h17 em Brasília). A folga cobre
   rodadas que o GitHub atrasa ou pula sob carga, que se concentram na virada da hora.
 - `workflow_dispatch` para rodar à mão.
-- `permissions: {}`, sem checkout e sem action. Só um `curl`, que falha se a resposta não for 200:
-  `GET ${{ vars.SUPABASE_URL }}/rest/v1/championships?select=id&limit=1`, com a chave publicável no cabeçalho `apikey`.
-  A documentação manda a chave publicável no `apikey`, e não no `Authorization: Bearer`.
+- `permissions: {}`, sem checkout e sem action. O job `read-production` tem dois passos:
+  - confere que as duas variáveis existem, com uma mensagem clara se faltar uma;
+  - faz o `GET ${{ vars.SUPABASE_URL }}/rest/v1/championships?select=id&limit=1`, com a chave publicável no cabeçalho
+    `apikey`, e falha se a resposta não for 200 com uma lista JSON. A documentação manda a chave publicável no
+    `apikey`, e não no `Authorization: Bearer`.
+- O `curl` tenta 3 vezes, com 20 s entre elas, para uma falha de rede passageira não acender o vermelho. Com o projeto
+  pausado, as 3 falham, e a rodada fica vermelha.
+- Rodada agendada vermelha manda aviso a quem mexeu por último no `cron`, que é a conta do dono. O keep-alive vira
+  também o alarme do projeto pausado.
 - O agendamento roda na branch padrão, a `develop`. O arquivo vale assim que entra nela, sem esperar release.
-- A tabela `championships` nasce na T1.1, e a T1.4 vem depois da T1.3. Se o projeto pausar antes, o dono o reativa no
-  painel. A documentação diz que um projeto pausado pode ser restaurado durante 1 ano.
+- A tabela `championships` só chega à produção na release `v0.2.0` (DD-045). Por isso a PR da T1.4 fica em rascunho e
+  entra logo depois dela, com as variáveis criadas. Antes disso, cada rodada daria vermelho.
+- Até lá, o projeto, criado em 19/12/2026 e sem requisição, deve pausar por volta de 26/12 (achado A-012). O dono o
+  reativa no painel antes da `v0.2.0`. A documentação diz que um projeto pausado pode ser restaurado durante 1 ano.
 
 ### Os 60 dias (achado A-007)
 
@@ -385,6 +393,37 @@ Em Settings, Environments, criado pelo dono ou pelo Orquestrador:
 - Sem wait timer.
 - O secret `SUPABASE_DB_URL` mora aqui, e não nos secrets do repositório. Assim só o job que cita o Environment o
   recebe, e só depois da aprovação.
+
+### O roteiro do dono: o secret `SUPABASE_DB_URL`
+
+Antes da release `v0.2.0`. O dono faz tudo nas telas do Supabase e do GitHub. O valor não passa pela conversa, por
+arquivo nem por terminal.
+
+1. **Copiar a URL do pooler.** No painel do Supabase, no projeto `api-copa-kart-metal`, o botão **Connect** no topo.
+   Na aba da string de conexão, escolher o tipo **URI** e o método **Session pooler**. A URL tem a forma
+   `postgresql://postgres.xdueknsmytkbqqvrlqr:[YOUR-PASSWORD]@<host do pooler>:5432/postgres`. Conferir a porta 5432,
+   que é a do Session pooler. A 6543 é a do Transaction pooler e não serve para migration.
+2. **Pôr a senha no lugar de `[YOUR-PASSWORD]`**, sem os colchetes. É a senha do banco escolhida ao criar o projeto. Se
+   ela tiver `@`, `:`, `/`, `?`, `#` ou `%`, a URL quebra. Nesse caso, gerar uma senha nova só de letras e números em
+   Project Settings, Database, "Reset database password".
+3. **Criar o secret.** No GitHub, no repositório: Settings, Environments, `supabase-production`, "Environment secrets",
+   "Add environment secret". Nome `SUPABASE_DB_URL`, valor a URL do passo 2, e "Add secret".
+4. **Avisar a sessão.** Ela confere só o nome, nunca o valor:
+   `gh api repos/Douglasproglima/copa-kart-metal/environments/supabase-production/secrets --jq '.secrets[].name'`.
+
+A URL só é testada de verdade na primeira rodada do job `migrations`, na `v0.2.0`. Se a conexão falhar ali, o job para
+antes de aplicar qualquer coisa.
+
+### O roteiro do dono: as variáveis do keep-alive
+
+Depois da release `v0.2.0`, que cria a tabela `championships` na produção. Os dois valores são públicos por desenho
+(vão no app), mas o dono os cria na tela, como os outros.
+
+1. No GitHub: Settings, "Secrets and variables", Actions, aba **Variables**, "New repository variable".
+2. `SUPABASE_URL` com o valor `https://xdueknsmytkbqqvrlqr.supabase.co`.
+3. `SUPABASE_PUBLISHABLE_KEY` com a **Publishable key** (`sb_publishable_...`), em Project Settings, API Keys, no
+   Supabase. Nunca a **Secret key** (`sb_secret_...`): ela ignora a RLS e não sai do painel.
+4. A sessão confere com `gh variable list`, roda o keep-alive à mão e manda o link da rodada.
 
 ## O que o Orquestrador liga no GitHub
 
