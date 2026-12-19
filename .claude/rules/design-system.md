@@ -81,6 +81,23 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 Proibido também: laranja como texto pequeno sobre `--ckm-bg-elevated` (4,38:1), `muted` sobre `elevated`, e
 `--ckm-border-steel` como borda de controle. Controle usa `--ckm-border-input`.
 
+## Acessibilidade (WCAG 2.2 AA)
+
+Além das regras acima, cada tela cumpre:
+
+- Contraste de 4,5:1 para texto, 3:1 para texto grande e 3:1 para borda de controle, ícone ativo e foco (1.4.3 e
+  1.4.11).
+- Zoom de 200% sem perder conteúdo (1.4.4) e nada de rolagem horizontal em 320 px (1.4.10).
+- Nada corta nem se sobrepõe com o espaçamento de texto aumentado: linha 1,5x, parágrafo 2x, letra 0,12x e palavra
+  0,16x (1.4.12).
+- Imagem que informa tem `alt`. Ícone decorativo tem `aria-hidden="true"` (1.1.1).
+- Tudo funciona pelo teclado, sem armadilha de foco (2.1.1 e 2.1.2).
+- O foco nunca fica todo escondido atrás do cabeçalho, da barra inferior ou de um aviso fixo (2.4.11).
+- Cada rota troca o `<title>` pela `TitleStrategy` do Angular, e a ordem do foco segue a da tela (2.4.2 e 2.4.3).
+- `lang="pt-BR"` no `index.html` (3.1.1).
+- Aviso que aparece sozinho, como sem internet e versão nova, é anunciado com `aria-live="polite"` (4.1.3).
+- HTML nativo antes de ARIA. O `@angular/cdk/a11y` só para foco preso em modal e anúncio dinâmico complexo.
+
 ## Os componentes
 
 Prefixo `ckm-`, standalone, `OnPush`, entradas com `input()`. Componente novo, ou entrada nova que muda o que a tela
@@ -112,7 +129,7 @@ mostra, passa pelo Planejador antes.
   seta. O `aria-label` diz "Subiu 2 posições", "Caiu 1 posição" ou "Manteve a posição".
 - `nickname`: o apelido. Nunca o nome completo.
 - `points`: inteiro, com o sufixo "pts".
-- `bonuses`: "Pole +2" e "VMR +2", em `--ckm-accent`. O `aria-label` do segundo diz "volta mais rápida".
+- `bonuses`: "Pole +2" e "Volta + rápida +2", em `--ckm-accent` (DD-029).
 - Selos: "Descarte ativo" e "empate".
 - Selo da posição de 34 x 34 px: ouro, prata e bronze no pódio, com o texto em `--ckm-on-podium`. Os demais,
   transparentes com borda `steel`.
@@ -181,5 +198,6 @@ direita.
 | Os três banners | §6.12 | Textos sem travessão nem gíria |
 | Marca e ícones | §7.1 a §7.4 | Brasão também na tela de abertura e na tela sem dados (DD-021). Manifesto com caminhos relativos e nome sem o ano (T0.4). Pack de ilustrações fora |
 | Checklist de cada tela | §9 | Saiu o Lighthouse, entrou o axe (ADR-0007). 320 px |
+| Acessibilidade (WCAG 2.2 AA) | `FRONTEND_ANGULAR.md` §6 | Saíram o arrastar (2.5.7), a ajuda consistente (3.2.6), o erro de formulário (3.3.1 a 3.3.3) e a autenticação (3.3.7 e 3.3.8): o app não tem arrastar, formulário nem login. O toque de 48 px já está nas regras. O Lighthouse saiu (ADR-0007) |
 | Nenhuma | §8, regras de negócio na tela | Estão no ADR-0008 e no `docs/plano/regulamento.md` |
 | Nenhuma | §10, histórico | Fica na pasta do dono |
