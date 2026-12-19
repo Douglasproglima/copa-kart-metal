@@ -2,7 +2,7 @@
 message_file="$1"
 scissors_line='^# -+ >8 -+$'
 
-message_without_diff=$(sed -E "/$scissors_line/,\$d" "$message_file")
+message_without_diff=$(tr -d '\r' < "$message_file" | sed -E "/$scissors_line/,\$d")
 
 has_co_author=$(printf '%s\n' "$message_without_diff" | grep -ciE '^[[:space:]]*co-authored-by:')
 has_tool_signature=$(printf '%s\n' "$message_without_diff" | sed 1d | grep -ciE 'generated with \[?claude code')
