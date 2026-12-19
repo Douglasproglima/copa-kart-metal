@@ -44,27 +44,13 @@ describe('toStageCards', () => {
     expect(toStageCards({ stages: [stage(1), stage(2)], drivers: [], results: [] })).toHaveLength(2);
   });
 
-  it('picks as next the first upcoming stage with a date, in stage-number order', () => {
-    const cards = toStageCards({
-      stages: [
-        stage(1, { status: 'finished' }),
-        stage(2, { status: 'cancelled' }),
-        stage(3, { startsAt: null }),
-        stage(4),
-        stage(5),
-      ],
-      drivers: [],
-      results: [],
-    });
-    expect(cards.filter((card) => card.isNext).map((card) => card.number)).toEqual([4]);
+  it('marks as next only the stage the store points to', () => {
+    const cards = toStageCards({ stages: [stage(1), stage(2), stage(3)], drivers: [], results: [] }, 2);
+    expect(cards.filter((card) => card.isNext).map((card) => card.number)).toEqual([2]);
   });
 
-  it('has no next stage when every stage is finished or cancelled', () => {
-    const cards = toStageCards({
-      stages: [stage(1, { status: 'finished' }), stage(2, { status: 'cancelled' })],
-      drivers: [],
-      results: [],
-    });
+  it('has no next stage when the store points to none', () => {
+    const cards = toStageCards({ stages: [stage(1), stage(2)], drivers: [], results: [] });
     expect(cards.some((card) => card.isNext)).toBe(false);
   });
 

@@ -1,6 +1,6 @@
 .card {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
   gap: var(--ckm-space-3);
   padding: var(--ckm-space-4);
@@ -21,7 +21,12 @@
 
 .card__title {
   margin: 0 0 var(--ckm-space-1);
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
   font-size: var(--ckm-font-size-lg);
+  line-height: var(--ckm-line-height-tight);
+  text-transform: uppercase;
+  letter-spacing: var(--ckm-letter-spacing-heading);
 }
 
 .card__line {
@@ -41,4 +46,13 @@
   font-size: var(--ckm-font-size-sm);
   text-transform: uppercase;
   letter-spacing: 0.06em;
+}
+
+.card__extra {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.card__extra:empty {
+  display: none;
 }

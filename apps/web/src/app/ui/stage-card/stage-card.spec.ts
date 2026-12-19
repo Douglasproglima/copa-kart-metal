@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StageCard, StageCardView } from './stage-card';
 
@@ -27,17 +28,36 @@ describe('StageCard', () => {
 
   it('shows the number, the title, the place and the weight', async () => {
     await render();
-    expect(element().querySelector('h3')?.textContent).toBe('Etapa 3');
+    expect(element().querySelector('[role="heading"]')?.textContent).toBe('Etapa 3');
     expect(element().querySelector('.card__number')?.textContent).toBe('3');
     expect(text()).toContain('Kartódromo Exemplo');
     expect(text()).toContain('Peso 1,2x');
   });
 
-  it('writes the start at 18:00 of São Paulo for 21:00 UTC, with the weekday', async () => {
+  it('writes the start at 18:00 of São Paulo for 21:00 UTC, in the same format as the rest of the app', async () => {
     await render();
-    expect(element().querySelector('.card__start')?.textContent).toContain('16/01/2027');
-    expect(element().querySelector('.card__start')?.textContent).toContain('18:00');
-    expect(element().querySelector('.card__start')?.textContent).toMatch(/sáb/i);
+    expect(element().querySelector('.card__start')?.textContent).toBe('16/01 às 18:00');
+  });
+
+  it('lets the screen put extra content in the card, such as the countdown', async () => {
+    @Component({
+      imports: [StageCard],
+      template: '<ckm-stage-card [stage]="stage"><span class="extra">contagem</span></ckm-stage-card>',
+    })
+    class Host {
+      protected readonly stage = baseStage;
+    }
+    await TestBed.configureTestingModule({ imports: [Host] }).compileComponents();
+    const host = TestBed.createComponent(Host);
+    await host.whenStable();
+    expect((host.nativeElement as HTMLElement).querySelector('.card__extra .extra')?.textContent).toBe('contagem');
+  });
+
+  it('writes the heading at the level the screen asks for', async () => {
+    await render();
+    fixture.componentRef.setInput('headingLevel', 2);
+    await fixture.whenStable();
+    expect(element().querySelector('[role="heading"]')?.getAttribute('aria-level')).toBe('2');
   });
 
   it('says "Data a definir" for a stage without date', async () => {
@@ -52,7 +72,7 @@ describe('StageCard', () => {
 
   it('marks the next stage and highlights it', async () => {
     await render({ isNext: true });
-    expect(text()).toContain('Próxima etapa');
+    expect(text()).toContain('Próxima corrida');
     expect(element().querySelector('.ckm-steel-card--active')).not.toBeNull();
   });
 

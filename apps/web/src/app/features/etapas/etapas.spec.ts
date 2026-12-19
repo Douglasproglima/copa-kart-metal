@@ -41,6 +41,7 @@ const stage = (
 
 describe('Etapas', () => {
   const state = signal<ChampionshipState>({ status: 'loading' });
+  const nextStage = signal<{ id: number } | null>(null);
   const load = vi.fn();
   let fixture: ComponentFixture<Etapas>;
   const element = () => fixture.nativeElement as HTMLElement;
@@ -48,10 +49,11 @@ describe('Etapas', () => {
 
   beforeEach(async () => {
     state.set({ status: 'loading' });
+    nextStage.set(null);
     load.mockClear();
     await TestBed.configureTestingModule({
       imports: [Etapas],
-      providers: [{ provide: ChampionshipStore, useValue: { state: state.asReadonly(), load } }],
+      providers: [{ provide: ChampionshipStore, useValue: { state: state.asReadonly(), nextStage, load } }],
     }).compileComponents();
     fixture = TestBed.createComponent(Etapas);
     await fixture.whenStable();
@@ -99,6 +101,7 @@ describe('Etapas', () => {
   });
 
   it('lists all stages in order: the finished with the winner, the cancelled, the next one and the one without date', async () => {
+    nextStage.set({ id: 102 });
     await show(
       readySnapshot([
         stage(4, { startsAt: null }),
@@ -114,7 +117,7 @@ describe('Etapas', () => {
     expect(cards).toHaveLength(5);
     expect(cards[0]).toContain('Vencedor: Piloto 01');
     expect(cards[1]).toContain('Cancelada');
-    expect(cards[2]).toContain('Próxima etapa');
+    expect(cards[2]).toContain('Próxima corrida');
     expect(cards[3]).toContain('Data a definir');
     expect(cards[4]).toContain('Peso 2,0x');
   });

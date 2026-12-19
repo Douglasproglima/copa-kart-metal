@@ -34,7 +34,7 @@ export class Etapas {
     if (state.snapshot.championship === null) {
       return { kind: 'no-championship' };
     }
-    const cards = toStageCards(state.snapshot);
+    const cards = toStageCards(state.snapshot, this.store.nextStage()?.id);
     return cards.length === 0 ? { kind: 'no-stages' } : { kind: 'stages', cards };
   });
 

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { formatStageDate } from '@copa-kart-metal/shared';
 import { WeightBadge } from '../weight-badge/weight-badge';
 
 export interface StageCardView {
@@ -13,15 +14,32 @@ export interface StageCardView {
   readonly winnerNickname: string | null;
 }
 
-const startFormat = new Intl.DateTimeFormat('pt-BR', {
-  weekday: 'short',
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'America/Sao_Paulo',
-});
+interface StageLike {
+  readonly stageNumber: number;
+  readonly title: string;
+  readonly startsAt: Date | null;
+  readonly location: string | null;
+  readonly weightTenths: number;
+  readonly isFinal: boolean;
+  readonly status: StageCardView['status'];
+}
+
+export function toStageCardView(
+  stage: StageLike,
+  situation: { readonly isNext: boolean; readonly winnerNickname: string | null },
+): StageCardView {
+  return {
+    number: stage.stageNumber,
+    title: stage.title,
+    startsAt: stage.startsAt,
+    location: stage.location,
+    weightTenths: stage.weightTenths,
+    isFinal: stage.isFinal,
+    status: stage.status,
+    isNext: situation.isNext,
+    winnerNickname: situation.winnerNickname,
+  };
+}
 
 @Component({
   selector: 'ckm-stage-card',
@@ -32,11 +50,12 @@ const startFormat = new Intl.DateTimeFormat('pt-BR', {
 })
 export class StageCard {
   readonly stage = input.required<StageCardView>();
+  readonly headingLevel = input(3);
 
   protected readonly highlighted = computed(() => this.stage().isNext || this.stage().isFinal);
   protected readonly startText = computed(() => {
     const startsAt = this.stage().startsAt;
-    return startsAt === null ? 'Data a definir' : startFormat.format(startsAt);
+    return startsAt === null ? 'Data a definir' : formatStageDate(startsAt);
   });
   protected readonly statusText = computed(() => {
     const { status, winnerNickname, isNext } = this.stage();
@@ -46,6 +65,6 @@ export class StageCard {
     if (status === 'finished') {
       return winnerNickname === null ? 'Concluída' : `Vencedor: ${winnerNickname}`;
     }
-    return isNext ? 'Próxima etapa' : 'Em breve';
+    return isNext ? 'Próxima corrida' : 'Em breve';
   });
 }
