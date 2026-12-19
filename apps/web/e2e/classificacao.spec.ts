@@ -2,6 +2,7 @@ import { test, expect, type APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { computeStandings, type RaceResultInput, type StandingsInput } from '@copa-kart-metal/shared';
 import { anyApikey, localSupabaseRestUrl } from './support/supabase-rest';
+import { expectNoHorizontalScroll } from './support/horizontal-scroll';
 
 const phoneViewport = { width: 390, height: 844 };
 const narrowestViewport = { width: 320, height: 640 };
@@ -147,11 +148,7 @@ test.describe('tela Classificação', () => {
     await page.setViewportSize(narrowestViewport);
     for (const tab of ['Geral', 'Por etapa']) {
       await page.getByRole('tab', { name: tab }).click();
-      const { scrollWidth, innerWidth } = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        innerWidth: window.innerWidth,
-      }));
-      expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+      await expectNoHorizontalScroll(page);
     }
   });
 });

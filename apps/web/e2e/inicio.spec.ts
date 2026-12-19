@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { localSupabaseRestUrl } from './support/supabase-rest';
+import { expectNoHorizontalScroll } from './support/horizontal-scroll';
 
 const phoneViewport = { width: 390, height: 844 };
 const narrowestViewport = { width: 320, height: 640 };
@@ -87,11 +88,7 @@ test.describe('tela Início, com o seed', () => {
     expect(blocking.map((violation) => violation.id)).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath(`inicio-${testInfo.project.name}.png`) });
     await page.setViewportSize(narrowestViewport);
-    const { scrollWidth, innerWidth } = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }));
-    expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+    await expectNoHorizontalScroll(page);
   });
 });
 

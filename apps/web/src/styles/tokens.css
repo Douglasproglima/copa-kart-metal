@@ -112,6 +112,7 @@ h3,
   line-height: var(--ckm-line-height-tight);
   text-transform: uppercase;
   letter-spacing: var(--ckm-letter-spacing-heading);
+  hyphens: auto;
   overflow-wrap: anywhere;
 }
 

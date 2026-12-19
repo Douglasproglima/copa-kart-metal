@@ -49,5 +49,6 @@
   font-size: clamp(12px, var(--ckm-font-size-xs), 16px);
   text-transform: uppercase;
   letter-spacing: 0.02em;
+  hyphens: auto;
   overflow-wrap: anywhere;
 }
