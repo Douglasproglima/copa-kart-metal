@@ -38,14 +38,23 @@ test.describe('tela Etapas, com o seed', () => {
     await expect(page.locator('ckm-stage-card').nth(5)).toContainText('Data a definir');
   });
 
-  test('highlights the final, with its weight', async ({ page }) => {
+  test('stands out the final by its orange badge, without the glow (DD-052)', async ({ page }) => {
     const final = page.locator('ckm-stage-card').nth(6);
+    await final.scrollIntoViewIfNeeded();
     await expect(final).toContainText('Peso 2,0x');
-    await expect(final.locator('.ckm-steel-card--active')).toHaveCount(1);
+    await expect(final.locator('.ckm-steel-card--active')).toHaveCount(0);
     await expect(final.locator('.badge--final')).toHaveCount(1);
+    await expect(final.locator('.badge--final')).toHaveCSS('box-shadow', 'none');
   });
 
-  test('prints the screen at 390x844', async ({ page }, testInfo) => {
+  test('has a single glow on the whole screen, on the next stage', async ({ page }) => {
+    await expect(page.locator('.ckm-steel-card--active')).toHaveCount(1);
+    await expect(page.locator('ckm-stage-card').nth(4).locator('.ckm-steel-card--active')).toHaveCount(1);
+  });
+
+  test('prints the screen at 390x844, at the top and scrolled to the final', async ({ page }, testInfo) => {
     await page.screenshot({ path: testInfo.outputPath(`etapas-${testInfo.project.name}.png`) });
+    await page.locator('ckm-stage-card').nth(6).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath(`etapas-final-${testInfo.project.name}.png`) });
   });
 });
