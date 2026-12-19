@@ -3,7 +3,9 @@ import { anyApikey, readCurrentChampionship, rejectRestCallsWithoutApikey } from
 
 const currentChampionshipName = 'Copa Exemplo 2027';
 
-test.describe('leitura do Supabase', () => {
+test.describe('leitura do Supabase sem service worker', () => {
+  test.use({ serviceWorkers: 'block' });
+
   test('answers 401 to a REST call without apikey, as production does, and 200 with it', async ({ page }) => {
     await rejectRestCallsWithoutApikey(page);
     await page.goto('./');
@@ -13,7 +15,9 @@ test.describe('leitura do Supabase', () => {
     expect(withKey.status).toBe(200);
     expect(withKey.names).toEqual([currentChampionshipName]);
   });
+});
 
+test.describe('leitura do Supabase', () => {
   test('exposes the Date header of the response to the app', async ({ page }) => {
     await page.goto('./');
     const read = await readCurrentChampionship(page, anyApikey);
