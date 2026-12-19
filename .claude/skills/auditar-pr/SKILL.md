@@ -61,4 +61,4 @@ Audite a PR $ARGUMENTS. Desconfie do resumo de quem implementou e confira a evid
 - `gh pr merge <n> --merge --match-head-commit <head> --subject "<título da PR>" --body ""`.
 - Crie a tag `vX.Y.Z` no merge commit e o GitHub Release com a mesma lista.
 - Confira o run de publicação do GitHub Pages e abra o app publicado.
-- Hotfix: depois do merge dele na `main`, abra a PR da `main` para a `develop`, com merge commit.
+- Hotfix: depois do merge dele na `main`, abra a PR da `main` para a `develop`, com squash. A `develop` só aceita squash.

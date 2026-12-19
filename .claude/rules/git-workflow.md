@@ -35,15 +35,23 @@ Nome em minúsculo, sem acento, palavras separadas por hífen. Não existe `rele
 - Só para defeito em produção que não pode esperar a próxima release.
 - `hotfix/<nome>` sai da `main` atualizada e volta por PR para a `main`, com squash e o ok do dono. Depois do merge, uma
   tag de correção (`vX.Y.Z` com o último número somado).
-- Logo depois, o Orquestrador abre a PR da `main` para a `develop`, com merge commit, para a correção não se perder na
-  próxima release.
+- Logo depois, o Orquestrador abre a PR da `main` para a `develop`, com squash, para a correção não se perder na próxima
+  release. A `develop` só aceita squash. Depois de uma release, a base comum das duas é a ponta da `develop`, então o
+  squash leva só a correção. Na release seguinte, o merge commit encontra a mesma mudança dos dois lados e não dá
+  conflito.
 
 ## Proteção das branches
 
-- `main` e `develop`: PR obrigatória, CI verde obrigatório, sem force-push, sem apagar a branch. Vale até para quem
-  administra o repositório.
-- Configurar no GitHub, em Settings, Branches. Os checks obrigatórios entram na proteção assim que o primeiro workflow
-  existir. Quem configura é o Orquestrador.
+A proteção é por ruleset, em Settings, Rules. Quem configura é o Orquestrador. Em vigor:
+
+| Alvo | Regras |
+|---|---|
+| `develop` | PR obrigatória, só squash, histórico linear, sem force-push e sem apagar |
+| `main` | PR obrigatória, merge commit (release) ou squash (hotfix), sem force-push e sem apagar |
+| Tags `v*` | Não podem ser apagadas nem movidas |
+
+- Nenhuma exceção (bypass), nem para quem administra o repositório.
+- O CI verde obrigatório entra nos rulesets quando o primeiro workflow existir.
 
 ## Antes do primeiro commit
 
