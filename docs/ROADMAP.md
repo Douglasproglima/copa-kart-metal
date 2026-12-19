@@ -54,6 +54,7 @@ Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 Plano: `docs/plano/fase-2-telas.md`.
 
 - [x] Plano da Fase 2 · Planejador · #11 · 19/12/2026
+- [x] O e2e do CI com o Supabase local · DevOps · #34 · 19/12/2026
 - [ ] T2.1 · Os dados no app · Desenvolvedor
 - [ ] T2.2 · O casco do app, com o brasão e os avisos de PWA · Desenvolvedor
 - [ ] T2.5 · A tela Etapas · Desenvolvedor
