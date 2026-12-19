@@ -30,20 +30,20 @@ const ready = (stages: ChampionshipSnapshot['stages'], updatedAt = new Date()): 
 
 describe('Shell', () => {
   const state = signal<ChampionshipState>({ status: 'loading' });
-  const load = vi.fn();
+  const ensureLoaded = vi.fn();
   let fixture: ComponentFixture<Shell>;
   const element = () => fixture.nativeElement as HTMLElement;
   const text = () => element().textContent.replace(/\s+/g, ' ');
 
   beforeEach(async () => {
     state.set({ status: 'loading' });
-    load.mockClear();
+    ensureLoaded.mockClear();
     await TestBed.configureTestingModule({
       imports: [Shell],
       providers: [
         provideRouter([{ path: 'inicio', component: Screen }]),
         { provide: SwUpdate, useValue: { isEnabled: false } },
-        { provide: ChampionshipStore, useValue: { state: state.asReadonly(), load } },
+        { provide: ChampionshipStore, useValue: { state: state.asReadonly(), ensureLoaded } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(Shell);
@@ -55,8 +55,8 @@ describe('Shell', () => {
     await fixture.whenStable();
   }
 
-  it('loads the championship once, when it starts', () => {
-    expect(load).toHaveBeenCalledOnce();
+  it('asks for the championship when it starts', () => {
+    expect(ensureLoaded).toHaveBeenCalledOnce();
   });
 
   it('keeps the splash until the first screen is ready AND the first data has arrived', async () => {

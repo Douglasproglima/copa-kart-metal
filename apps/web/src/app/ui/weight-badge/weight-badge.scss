@@ -1,5 +1,10 @@
+:host {
+  flex-shrink: 0;
+}
+
 .badge {
   display: inline-block;
+  white-space: nowrap;
   padding: var(--ckm-space-1) var(--ckm-space-2);
   border-radius: var(--ckm-radius-sm);
   background-color: var(--ckm-accent);
