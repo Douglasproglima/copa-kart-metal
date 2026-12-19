@@ -209,8 +209,8 @@ O plano grátis pausa o projeto depois de dias sem requisição. Um workflow age
 - `permissions: {}`, a action fixada por SHA, sem comentário no YAML.
 
 Um risco a vigiar: o GitHub desliga workflow agendado em repositório público depois de 60 dias sem atividade no
-repositório. Na temporada, as PRs semanais do Dependabot devem manter a atividade. A PR confere isso na documentação do
-GitHub e diz o que encontrou.
+repositório. Na temporada, as atualizações semanais que refazem as PRs do Dependabot (DD-049) devem manter a
+atividade. A PR confere isso na documentação do GitHub e diz o que encontrou.
 
 Pronto quando:
 

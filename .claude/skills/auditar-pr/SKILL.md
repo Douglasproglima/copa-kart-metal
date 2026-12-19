@@ -1,6 +1,6 @@
 ---
 name: auditar-pr
-description: A revisão do Orquestrador numa PR do Copa Kart Metal, usando o produto e não só o diff, até a decisão, o merge travado na head conferida e a limpeza. Use quando o Desenvolvedor ou o Planejador avisar que abriu uma PR, para uma PR do Dependabot e para a release da develop para a main.
+description: A revisão do Orquestrador numa PR do Copa Kart Metal, usando o produto e não só o diff, até a decisão, o merge travado na head conferida e a limpeza. Use quando o Desenvolvedor ou o Planejador avisar que abriu uma PR, para a PR que refaz a do Dependabot (DD-049) e para a release da develop para a main.
 argument-hint: "<número da PR>"
 ---
 
