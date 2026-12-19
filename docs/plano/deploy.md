@@ -66,9 +66,14 @@ O que vale para todos os jobs:
 
 - `runs-on: ubuntu-24.04`, fixo, e não `ubuntu-latest`, para a imagem não trocar sem aviso.
 - `permissions: contents: read` no topo. Nenhum job do CI usa secret.
-- `concurrency` com o grupo `ci-${{ github.head_ref }}` e `cancel-in-progress: true`.
+- `concurrency` com o grupo `${{ github.workflow }}-${{ github.head_ref }}` e `cancel-in-progress: true`.
 - `actions/checkout` com `persist-credentials: false`. O job não precisa do token depois do checkout.
-- `actions/setup-node` com `node-version-file: .nvmrc` e `cache: npm`.
+- A instalação mora numa action local, `.github/actions/install-dependencies`: o `actions/setup-node` com
+  `node-version-file: .nvmrc` e `cache: npm`, e o `npm ci`. Sete jobs do CI e o `build` do `deploy.yml` usam a mesma.
+  Action local não precisa de SHA: ela vem do próprio commit.
+- O SHA é a versão. O `name` do step não leva a versão da action, porque o Dependabot troca o SHA e não mexe no
+  `name`, e a versão escrita ficaria errada depois do primeiro bump. A versão nova aparece no título da PR do
+  Dependabot.
 - `timeout-minutes` em cada job, com o tempo medido na T0.3 somado de uma folga.
 - O Supabase CLI roda pelo `npx supabase`, na versão do `package.json`. Não entra a action `supabase/setup-cli`.
 
@@ -89,20 +94,27 @@ O `ci.yml` só entra depois da T0.2 mergeada. Sem a pasta `supabase/`, o `db-tes
 
 ### O cache e o tempo
 
-O `npm ci` leva uns 8 minutos na máquina do dono, segundo o Orquestrador. No runner ainda não foi medido. O plano:
+O `npm ci` leva uns 8 minutos na máquina do dono, segundo o Orquestrador. No runner `ubuntu-24.04`, a T0.3 mediu, em
+19/12/2026:
 
-1. `cache: npm` do `setup-node`. Ele guarda o cache global do npm, com o hash do `package-lock.json` na chave. Não guarda
-   o `node_modules` (README do `setup-node`). O `npm ci` continua rodando, mas sem baixar da rede.
-2. A T0.3 mede o `npm ci` de cada job com o cache quente e põe o número na PR.
-3. Se passar de 3 minutos, entra o `actions/cache` do `node_modules`, com a chave feita do sistema, da versão do Node e
-   do hash do lock. Com o cache encontrado, o job pula o `npm ci`. Essa troca só entra com a medida que a justifica.
-4. No `e2e`, os navegadores ficam em cache com a versão do `@playwright/test` na chave. Com o cache encontrado, roda só
-   o `npx playwright install-deps chromium webkit`, que instala as bibliotecas do sistema.
-5. No `db-test` e no `db-types`, a T0.3 mede o `npm run db:start`, que baixa as imagens do Docker. Se pesar, o DevOps
-   propõe ao Orquestrador subir sem os serviços que os testes não usam, como o Studio. Isso mexe no `package.json` e passa
-   pelo Desenvolvedor.
+| Passo | Sem cache (run 50513095944) | Com cache (run 50513677552) |
+|---|---|---|
+| Instalação (`setup-node` e `npm ci`), por job | 8 a 13 s | 9 a 15 s |
+| Navegadores do Playwright | 43 s, tudo | 43 s, só as bibliotecas do sistema, com os navegadores do cache |
+| `npm run db:start` | 41 a 46 s | não medido de novo |
+| Job mais lento, o `e2e` | 80 s | 83 s |
 
-Os oito jobs rodam em paralelo. O tempo da PR é o do job mais lento, não a soma.
+O que ficou, pela medida:
+
+1. `cache: npm` do `setup-node`. Ele guarda o cache global do npm, com o hash do `package-lock.json` na chave, e não o
+   `node_modules` (README do `setup-node`). Custa uma linha.
+2. Sem o cache do `node_modules`. A regra era cachear se a instalação passasse de 3 minutos, e ela leva menos de 15 s.
+3. Sem o cache dos navegadores. Com ele, as bibliotecas do sistema ainda levam os mesmos 43 s, e o job não ganha nada.
+   Saíram o `actions/cache` e dois passos condicionais.
+4. O `db:start` fica como está. O `config.jsonc` da T0.2 já desliga o auth, o realtime, o storage e o resto que os
+   testes não usam.
+
+Os oito jobs rodam em paralelo. O tempo da PR é o do job mais lento, perto de 1 min 30 s, e não a soma.
 
 ### O e2e com o banco
 
@@ -116,8 +128,8 @@ entra numa PR do DevOps, antes da T2.1 ou junto dela. O Orquestrador decide quan
 
 - `npm` na raiz, que tem o único `package-lock.json`, e `github-actions`. Os dois semanais, com `target-branch: develop`.
 - Um grupo para as atualizações `minor` e `patch` de cada ecossistema, numa PR só por semana.
-- Versão principal fica fora do grupo e vem numa PR própria (`.claude/rules/dependencias.md`). Os pacotes `@angular/*`
-  ignoram a versão principal, porque ela só entra pelo `ng update`.
+- Versão principal fica fora do grupo e vem numa PR própria (`.claude/rules/dependencias.md`). Os pacotes `@angular/*` e o
+  `angular-eslint` ignoram a versão principal, porque ela só entra pelo `ng update`.
 - `commit-message` com o prefixo `chore` e o escopo `deps`. O título continua em inglês, porque é o Dependabot que
   escreve. O Orquestrador acerta o título da PR antes do squash, se quiser a descrição em português.
 - As PRs do Dependabot não precisam de secret. O CI não usa nenhum.
@@ -134,8 +146,8 @@ entra numa PR do DevOps, antes da T2.1 ou junto dela. O Orquestrador decide quan
 - `concurrency` com o grupo `deploy` e `cancel-in-progress: false`. Dois deploys nunca rodam juntos, e o que está em
   andamento termina.
 - As actions oficiais: `actions/upload-pages-artifact` com `path: dist`, e `actions/deploy-pages` no Environment
-  `github-pages`. Todas fixadas por SHA, com a versão no `name` do step. O GitHub recusa action sem SHA completo: o
-  Orquestrador ligou o `sha_pinning_required`.
+  `github-pages`. Todas fixadas por SHA. O GitHub recusa action sem SHA completo: o Orquestrador ligou o
+  `sha_pinning_required`.
 - Sem o `actions/configure-pages`, que o plano da Fase 0 cita. Ele descobre o caminho base para geradores de site, como
   o Next e o Nuxt. O build do Angular já recebe o `--base-href /copa-kart-metal/`, e a action pediria a permissão de
   ler a configuração do Pages sem uso.
