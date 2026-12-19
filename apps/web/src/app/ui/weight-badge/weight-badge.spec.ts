@@ -20,6 +20,17 @@ describe('WeightBadge', () => {
     expect((await render(tenths)).textContent).toContain(text);
   });
 
+  it('can stack "Peso" over the value, for a narrow table header, keeping the same text', async () => {
+    await TestBed.configureTestingModule({ imports: [WeightBadge] }).compileComponents();
+    const fixture = TestBed.createComponent(WeightBadge);
+    fixture.componentRef.setInput('weightTenths', 12);
+    fixture.componentRef.setInput('stacked', true);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.badge--stacked')).not.toBeNull();
+    expect(element.textContent.replace(/\s+/g, ' ').trim()).toBe('Peso 1,2x');
+  });
+
   it('highlights the final', async () => {
     expect((await render(20, true)).querySelector('.badge--final')).not.toBeNull();
   });

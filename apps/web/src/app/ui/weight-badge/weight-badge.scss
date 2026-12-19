@@ -11,7 +11,7 @@
   color: var(--ckm-on-accent);
   font-family: var(--ckm-font-heading);
   font-weight: var(--ckm-font-weight-bold);
-  font-size: var(--ckm-weight-badge-size, var(--ckm-font-size-sm));
+  font-size: var(--ckm-font-size-sm);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -20,4 +20,13 @@
   background-color: var(--ckm-primary);
   color: var(--ckm-on-primary);
   box-shadow: var(--ckm-shadow-fire-glow);
+}
+
+.badge--stacked {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: var(--ckm-space-1);
+  font-size: var(--ckm-font-size-xs);
+  line-height: var(--ckm-line-height-tight);
 }

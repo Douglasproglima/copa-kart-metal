@@ -1,1 +1,3 @@
-<span class="badge ckm-num" [class.badge--final]="isFinal()">{{ label() }}</span>
+<span class="badge ckm-num" [class.badge--final]="isFinal()" [class.badge--stacked]="stacked()">
+  <span>Peso</span>&ngsp;<span>{{ value() }}</span>
+</span>

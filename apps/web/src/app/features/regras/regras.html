@@ -26,7 +26,11 @@
               <th scope="col" class="table__position">Posição</th>
               @for (column of current.table.columns; track column.weightTenths) {
                 <th scope="col" class="table__weight">
-                  <ckm-weight-badge [weightTenths]="column.weightTenths" [isFinal]="column.includesFinal" />
+                  <ckm-weight-badge
+                    [weightTenths]="column.weightTenths"
+                    [isFinal]="column.includesFinal"
+                    [stacked]="true"
+                  />
                   @if (column.includesFinal) {
                     <span class="table__final">Final</span>
                   }
