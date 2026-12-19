@@ -1,0 +1,13 @@
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ckm-z-modal);
+  display: grid;
+  place-items: center;
+  background-color: var(--ckm-bg-canvas);
+}
+
+.splash__crest {
+  width: 12rem;
+  height: 12rem;
+}

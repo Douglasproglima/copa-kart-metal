@@ -1,0 +1,7 @@
+<p class="banner" role="status">
+  @if (dataMoment(); as moment) {
+    Sem internet. Mostrando os dados de <span class="ckm-num">{{ moment }}</span>.
+  } @else {
+    Sem internet.
+  }
+</p>

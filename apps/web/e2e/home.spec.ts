@@ -9,13 +9,13 @@ test.describe('tela vazia', () => {
   test('opens at the Pages base path', async ({ page }) => {
     await page.goto('./');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('campeonato');
-    await expect(page).toHaveTitle('Copa Kart Metal');
+    await expect(page).toHaveTitle('Início · Copa Kart Metal');
   });
 
   test('opens the same screen on a deep route served by 404.html', async ({ page }) => {
     const response = await page.goto(deepRoute);
     expect(response?.status()).toBe(404);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('campeonato');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Classificação');
   });
 
   test('serves a manifest with relative start_url and scope', async ({ request }) => {
