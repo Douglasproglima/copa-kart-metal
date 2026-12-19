@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
   selector: 'ckm-app-header',
@@ -6,4 +6,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './app-header.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppHeader {}
+export class AppHeader {
+  readonly context = input<string | null>(null);
+}

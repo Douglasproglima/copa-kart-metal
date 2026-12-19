@@ -1,0 +1,22 @@
+.skeleton {
+  display: grid;
+  gap: var(--ckm-space-2);
+}
+
+.skeleton__bar {
+  height: var(--ckm-touch-min);
+  border-radius: var(--ckm-radius-md);
+  background: linear-gradient(90deg, var(--ckm-bg-surface) 0%, var(--ckm-bg-elevated) 50%, var(--ckm-bg-surface) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s var(--ckm-ease-out) infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}

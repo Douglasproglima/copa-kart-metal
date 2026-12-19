@@ -1,0 +1,17 @@
+@if (starting()) {
+  <ckm-splash />
+}
+<ckm-app-header />
+@if (!connectivity.online()) {
+  <ckm-offline-banner />
+}
+@if (update.updateReady()) {
+  <ckm-update-banner (refresh)="update.apply()" />
+}
+@if (install.platform(); as platform) {
+  <ckm-install-prompt [platform]="platform" (install)="install.install()" (dismiss)="install.dismiss()" />
+}
+<main class="content ckm-container">
+  <router-outlet />
+</main>
+<ckm-bottom-nav />
