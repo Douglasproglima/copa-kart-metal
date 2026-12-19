@@ -85,3 +85,14 @@ describe('stagePoints with the 2027 weights', () => {
     },
   );
 });
+
+describe('stagePoints, the minimum of 1 point after the weight', () => {
+  it('gives the 30th place 1 point, and not 0, with weight 0.4', () => {
+    expect(stagePoints(4, 30)).toBe(1);
+  });
+
+  it('gives 1 point to every completed position when the weight is 0.1', () => {
+    const points = Array.from({ length: 35 }, (_, index) => stagePoints(1, index + 1));
+    expect(Math.min(...points)).toBe(1);
+  });
+});

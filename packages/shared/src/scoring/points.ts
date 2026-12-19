@@ -18,5 +18,5 @@ export function applyWeight(base: number, weightTenths: number): number {
 }
 
 export function stagePoints(weightTenths: number, position: number): number {
-  return applyWeight(basePoints(position), weightTenths);
+  return Math.max(MINIMUM_BASE_POINTS, applyWeight(basePoints(position), weightTenths));
 }
