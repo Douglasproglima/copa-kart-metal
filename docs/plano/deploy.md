@@ -468,7 +468,8 @@ Por isso:
   metade disso. O plano roda **uma vez por dia**, com `cron: '17 9 * * *'` (9h17 UTC, 6h17 em Brasília). A folga cobre
   rodadas que o GitHub atrasa ou pula sob carga, que se concentram na virada da hora.
 - `workflow_dispatch` para rodar à mão.
-- `permissions: {}`, sem checkout e sem action. O job `read-production` tem dois passos:
+- `permissions: {}`, sem checkout e sem action. O job roda com `shell: bash`, que dá `pipefail`, como o `migrations`
+  depois do hotfix 2. O job `read-production` tem dois passos:
   - confere que as duas variáveis existem, com uma mensagem clara se faltar uma;
   - faz o `GET ${{ vars.SUPABASE_URL }}/rest/v1/championships?select=id&limit=1`, com a chave publicável no cabeçalho
     `apikey`, e falha se a resposta não for 200 com uma lista JSON. A documentação manda a chave publicável no
@@ -478,10 +479,21 @@ Por isso:
 - Rodada agendada vermelha manda aviso a quem mexeu por último no `cron`, que é a conta do dono. O keep-alive vira
   também o alarme do projeto pausado.
 - O agendamento roda na branch padrão, a `develop`. O arquivo vale assim que entra nela, sem esperar release.
-- A tabela `championships` só chega à produção na release `v0.2.0` (DD-045). Por isso a PR da T1.4 fica em rascunho e
-  entra logo depois dela, com as variáveis criadas. Antes disso, cada rodada daria vermelho.
-- Até lá, o projeto, criado em 19/12/2026 e sem requisição, deve pausar por volta de 26/12 (achado A-012). O dono o
-  reativa no painel antes da `v0.2.0`. A documentação diz que um projeto pausado pode ser restaurado durante 1 ano.
+- A tabela `championships` chegou à produção na run 50540925563, a da `v0.2.1`. Antes, cada rodada daria vermelho, e
+  por isso a PR da T1.4 esperou em rascunho.
+
+Medido na produção em 19/12/2026, com o mesmo `curl --fail` do job: a chave publicável dá 200 e `[]`, e uma chave
+errada dá 401, com o `curl` saindo em 22.
+
+A prova no runner (run 50543246934) rodou numa sonda temporária, que saiu da branch antes do merge. Ela roda os passos
+do `keep-alive.yml` tirados do próprio arquivo, com o shell que ele define e as variáveis do repositório:
+
+- com a chave publicável: os dois passos passam, e a rodada fica verde;
+- com uma chave errada: as 4 tentativas do `curl` dão 401, e o passo da leitura cai com exit 22. A rodada fica
+  vermelha, que é o alarme.
+
+O `workflow_dispatch` e o `schedule` só valem para o arquivo que está na branch padrão. Por isso, a rodada manual do
+próprio workflow e a primeira agendada se conferem depois do merge.
 
 ### Os 60 dias (achado A-007)
 
