@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const phoneViewport = { width: 390, height: 844 };
+const narrowestViewport = { width: 320, height: 640 };
 const deepRoute = 'classificacao';
 
 test.describe('tela vazia', () => {
@@ -45,6 +46,17 @@ test.describe('tela vazia', () => {
     expect(
       requestedHosts.filter((host) => host.includes('fonts.googleapis.com') || host.includes('fonts.gstatic.com')),
     ).toEqual([]);
+  });
+
+  test('does not scroll horizontally at 320px', async ({ page }) => {
+    await page.setViewportSize(narrowestViewport);
+    await page.goto('./');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 
   test('has no contrast or critical accessibility violations at 390x844', async ({ page }, testInfo) => {
