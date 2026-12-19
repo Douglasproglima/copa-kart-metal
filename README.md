@@ -21,7 +21,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/tela-inicial.png" alt="Tela inicial do app, com o cabeçalho Copa Kart Metal e o texto de apresentação" width="260">
+  <img src="docs/images/tela-inicio.png" alt="Tela Início, com a próxima corrida e a contagem regressiva" width="200">
+  <img src="docs/images/tela-classificacao.png" alt="Tela Classificação, aba Geral, com a variação de posição e os bônus" width="200">
+  <img src="docs/images/etapas-390x844.png" alt="Tela Etapas, com o cartão de cada etapa" width="200">
+  <img src="docs/images/regras-390x844.png" alt="Tela Regras, com a tabela de pontos por peso" width="200">
 </p>
 
 ## O que é
@@ -32,15 +35,33 @@ navegador e foi feito para ser instalado na tela inicial do Android e do iPhone.
 O app só lê. Quem lança o resultado de cada etapa é o admin, pelo painel do Supabase. Não existe login nem tela de
 edição.
 
-O app mostra:
+O app tem quatro telas, na barra inferior:
 
-- as etapas do campeonato, com data, peso e situação;
-- o resultado de cada etapa;
-- a classificação geral dos pilotos;
-- as regras de pontuação.
+- **Início:** a próxima corrida, com o peso e a contagem regressiva.
+- **Classificação:** a classificação geral, com o descarte aplicado, e o resultado de cada etapa.
+- **Etapas:** a lista das etapas do campeonato, com data, peso e situação.
+- **Regras:** os pontos por posição e o regulamento.
 
-Nesta fase o app mostra só a tela inicial. As quatro telas chegam nas próximas fases, antes da primeira corrida, marcada
-para 16/01/2027.
+Os pontos, o descarte e o desempate são calculados no próprio aparelho, a partir dos dados brutos do campeonato.
+
+## Instalar no celular
+
+O app funciona no navegador e pode ficar na tela inicial, como um aplicativo.
+
+**Android, pelo Chrome**
+
+1. Abra o endereço do app.
+2. Toque em "Instalar" no aviso que o app mostra, ou no menu do Chrome (os três pontos) e em "Instalar app".
+3. Abra pelo ícone novo na tela inicial. O app abre sem a barra do navegador.
+
+**iPhone, pelo Safari**
+
+1. Abra o endereço do app no Safari. Outro navegador não instala.
+2. Toque em Compartilhar, na barra de baixo.
+3. Escolha "Adicionar à Tela de Início" e confirme.
+4. Abra pelo ícone novo na tela inicial.
+
+Sem internet, o app abre com a última classificação que ele carregou e avisa de quando ela é.
 
 ## Stack
 
@@ -65,6 +86,10 @@ npm run e2e
 
 O `npm run e2e` serve o build sob `/copa-kart-metal/`, como o GitHub Pages, e roda nos dois navegadores. Antes da
 primeira vez, instale-os com `npx playwright install chromium webkit`.
+
+Com o computador ocupado (outra compilação, o Docker, outras sessões), o teste de acessibilidade do iPhone pode estourar os
+30 s. Rode o e2e local com `npx playwright test --workers=2`. Para rodar duas vezes ao mesmo tempo, mude a porta do servidor:
+`E2E_PORT=4311 npm run e2e`.
 
 O banco local sobe com `npm run db:start` e precisa do Docker. O passo a passo está em
 [`.claude/rules/testes.md`](.claude/rules/testes.md).
@@ -210,6 +235,17 @@ sem número, a apuração os mantém na mesma posição.
 
 O plano grátis do Supabase pausa o projeto depois de dias sem uso. Para reativar, abra o painel, entre no projeto e use o
 botão de restaurar.
+
+## Limitações
+
+- O app só lê. O resultado de cada etapa é digitado à mão pelo admin, no painel do Supabase. Não há importação do site do
+  kartódromo.
+- Não há login, tela de edição, tema claro nem notificação.
+- Os dados são públicos. O app mostra só o apelido dos pilotos.
+- O plano grátis do Supabase pausa o projeto depois de dias sem uso. Enquanto ele está pausado, o app mostra a última
+  classificação guardada no aparelho, ou uma tela de erro, se nunca abriu antes.
+- Cada leitura traz até 1000 linhas por tabela. Um campeonato de 35 pilotos e 7 etapas usa uma fração disso.
+- A tela mostra o campeonato marcado como atual. Os outros campeonatos ficam no banco, mas o app não os lista.
 
 ## Como contribuir
 
