@@ -77,21 +77,36 @@ O admin lança tudo pelo Table Editor do painel do Supabase. O app só lê. Quat
 Para treinar sem tocar nos dados de verdade, suba o banco local com `npm run db:start` e abra o Studio em
 `http://127.0.0.1:15323`. Ele já vem com dois campeonatos de exemplo, com nomes fictícios.
 
+### Como usar o Table Editor
+
+- Para criar uma linha: abra a tabela, clique no botão verde **Insert** (canto superior direito) e depois em **Insert row**. O
+  formulário abre do lado direito.
+- Para mudar uma linha que já existe: dê duplo clique na célula, edite e confirme.
+- Os campos de verdadeiro ou falso (`is_current`, `is_final`, `completed`, `pole`, `fastest_lap`) são um menu
+  **TRUE** ou **FALSE**. Não é uma caixa de marcar.
+- O `status` da etapa é texto livre: digite exatamente `upcoming`, `finished` ou `cancelled`.
+- Número com casa decimal leva ponto, e não vírgula: o peso 1,2 se digita `1.2`. Com vírgula, o Studio responde
+  `invalid input syntax for type numeric`.
+- O `id` de cada linha o banco gera sozinho. Deixe o campo `id` em branco.
+
 ### 1. Criar o campeonato
 
 Na tabela `championships`, crie uma linha com o `name` (por exemplo, `Copa 2027`). O campeonato que o app mostra é o que
-tem `is_current` marcado. Só um campeonato pode ficar marcado. Para trocar, primeiro desmarque o anterior e depois marque o
-novo.
+tem `is_current` marcado. Só um campeonato pode ficar marcado. Para trocar, primeiro desmarque o anterior (`FALSE`) e depois marque o
+novo (`TRUE`).
+
+Marque o campeonato novo como atual só quando ele já tiver os pilotos e as etapas cadastrados e você quiser que o app passe a
+mostrá-lo. Enquanto isso, o app continua no campeonato anterior.
 
 <p align="center">
-  <img src="docs/images/admin-championships.png" alt="Tabela championships no Table Editor do Supabase, com os dois campeonatos de exemplo" width="720">
+  <img src="docs/images/admin-championships.png" alt="Tabela championships no Table Editor do Supabase, com os dois campeonatos de exemplo" width="900">
 </p>
 
 ### 2. Cadastrar os pilotos
 
 Na tabela `drivers`, uma linha por piloto do campeonato:
 
-- `championship_id`: o `id` do campeonato.
+- `championship_id`: o `id` do campeonato. Veja o `id` na coluna `id` da tabela `championships`.
 - `nickname`: o apelido. É o único nome que o app mostra, e não se repete dentro do campeonato.
 - `photo_path`: deixe vazio. A foto só entra com o ok da pessoa.
 - `draw_order`: deixe vazio. Veja o sorteio, mais abaixo.
@@ -99,7 +114,7 @@ Na tabela `drivers`, uma linha por piloto do campeonato:
 O mesmo amigo em dois campeonatos são dois cadastros.
 
 <p align="center">
-  <img src="docs/images/admin-drivers.png" alt="Tabela drivers no Table Editor, com pilotos de exemplo" width="720">
+  <img src="docs/images/admin-drivers.png" alt="Tabela drivers no Table Editor, com pilotos de exemplo" width="900">
 </p>
 
 ### 3. Cadastrar as etapas
@@ -108,17 +123,27 @@ Na tabela `stages`, uma linha por etapa:
 
 - `championship_id`, `stage_number` (a partir de 1, único no campeonato) e `title`.
 - `location`: o local. Pode ficar vazio.
-- `starts_at`: a data e a hora, **sempre com o fuso**: `2027-01-16 18:00-03`. O banco guarda em UTC. Se digitar
-  `2027-01-16 18:00` sem o `-03`, ele assume UTC e a hora volta como 15:00 em Brasília. Deixe vazio se a data ainda não
-  existe.
-- `weight`: o peso, de 0,1 a 5,0, com uma casa decimal. Sem informar, é 1,0.
+- `starts_at`: a data e a hora. Deixe vazio se a data ainda não existe. O banco guarda em UTC, então o fuso importa. Há dois
+  caminhos, e o resultado certo para as 18:00 de Brasília é o mesmo: `21:00:00+00`.
+  - **Formulário Insert row.** O campo é um seletor de data e hora, com a nota "Your local timezone will be automatically
+    applied (-0300)". Ele não aceita o texto com o fuso. Escolha a data e a hora de Brasília, e o Studio aplica o fuso do
+    seu navegador. Isso só está certo se o seu computador estiver no fuso de Brasília (-03).
+  - **Edição na grade.** Dê duplo clique na célula `starts_at` e digite `2027-01-16 18:00-03`, sempre com o `-03`. A prévia
+    mostra `Invalid Date` antes de salvar. É normal, e grava certo. Sem o `-03`, o banco assume UTC e a hora volta 3 horas
+    adiantada (15:00 em Brasília).
+  - **Para conferir** depois de gravar: a célula tem de mostrar `2027-01-16 21:00:00+00`.
+- `weight`: o peso, de 0,1 a 5,0, com uma casa decimal e **ponto**: `1.2`. Sem informar, é 1,0.
 - `is_final`: marque na Final. No máximo uma por campeonato, em qualquer etapa. O campeonato pode não ter Final.
 - `status`: começa em `upcoming`. Não mude à mão antes da hora (veja o passo 5).
 
 O Studio mostra a hora em UTC: as 18:00 de Brasília aparecem como `21:00:00+00`. Isso é o esperado.
 
 <p align="center">
-  <img src="docs/images/admin-stages.png" alt="Tabela stages no Table Editor, com as etapas de exemplo e a hora em UTC" width="720">
+  <img src="docs/images/admin-insert-stages.png" alt="Formulário Insert row da tabela stages, com o seletor de data e hora e a nota do fuso" width="360">
+</p>
+
+<p align="center">
+  <img src="docs/images/admin-stages.png" alt="Tabela stages no Table Editor, com as etapas de exemplo e a hora em UTC" width="900">
 </p>
 
 ### 4. Lançar o resultado de uma etapa
@@ -128,7 +153,7 @@ lado:
 
 | Coluna | O que colocar |
 |---|---|
-| `championship_id`, `stage_id`, `driver_id` | Os `id` do campeonato, da etapa e do piloto |
+| `championship_id`, `stage_id`, `driver_id` | Os `id` do campeonato, da etapa e do piloto. Olhe a coluna `id` de cada tabela (dá para ordenar por ela ou filtrar por coluna no topo da grade) |
 | `completed` | Marcado para quem completou a corrida. Desmarcado para quem não completou |
 | `finish_position` | A posição, a partir de 1. Vazia se `completed` está desmarcado. Não se repete na etapa |
 | `pole` | Marcado no piloto da pole. No máximo um por etapa |
@@ -136,7 +161,19 @@ lado:
 | `kart_number` | O número do kart, de 1 a 999. Opcional |
 
 <p align="center">
-  <img src="docs/images/admin-race-results.png" alt="Tabela race_results no Table Editor, com os resultados de exemplo" width="720">
+  <img src="docs/images/admin-race-results.png" alt="Tabela race_results no Table Editor, com os resultados de exemplo" width="900">
+</p>
+
+Dicas do formulário:
+
+- O menu `completed` começa em "Select a value": escolha TRUE ou FALSE em toda linha.
+- A chave **Create more**, embaixo, mantém o formulário aberto para a próxima linha. Com ela ligada, a segunda linha pode perder
+  o valor de `completed` (`null value in column "completed"`), mesmo que a tela mostre TRUE. Escolha o valor de novo em cada
+  linha, ou deixe o **Create more** desligado.
+- A busca com IA do Studio não funciona no banco local. Use o filtro por coluna.
+
+<p align="center">
+  <img src="docs/images/admin-insert-race-results.png" alt="Formulário Insert row da tabela race_results, com o menu de completed" width="360">
 </p>
 
 De onde vem cada dado:
