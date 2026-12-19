@@ -72,6 +72,14 @@ A PR traz um print de cada passo. Leitura de código, `curl` e teste unitário n
 - **Esperar trabalho longo por arquivo de sentinela.** Apagar o resultado da rodada anterior antes de rodar de novo, para o
   aviso não disparar no arquivo velho.
 
+## Limitações conhecidas do ambiente local
+
+- **O banco local não valida o `apikey`.** O Kong do Supabase CLI 3.7.0 responde 200 sem a chave, com a chave certa e
+  com a errada, com o auth ligado ou desligado: o `kong.yml` gerado não tem o `key-auth`. A produção recusa sem a chave.
+  Por isso o `apikey` se prova de dois jeitos: o teste de cada serviço confere o cabeçalho com o
+  `HttpTestingController`, e o e2e usa uma rota do Playwright (`page.route`) que responde 401 a `/rest/v1/` sem a chave
+  (A-013, T2.1).
+
 ## No Windows, com o Git Bash
 
 - Argumento que começa com `/` vira caminho do Windows (`/copa-kart-metal/` vira `C:/Program Files/Git/copa-kart-metal/`).

@@ -175,7 +175,9 @@ fim desta fase (DD-045), e não por um `db push` à mão.
 
 Fora do código, antes da release:
 
-- o dono cria o projeto no supabase.com, na região mais perto de São Paulo, se ainda não criou;
+- o dono cria o projeto no supabase.com, na região mais perto de São Paulo, se ainda não criou. O projeto criado em
+  19/12/2026 pode estar pausado, porque o plano grátis pausa depois de 1 semana sem requisição (A-012). O dono confere
+  no painel e restaura, se precisar, antes da release;
 - o dono cria o Environment `supabase-production` e o secret `SUPABASE_DB_URL` nele. O DevOps nunca vê a senha;
 - o dono desconecta a integração nativa do Supabase com o GitHub (DD-044);
 - o seed não vai para a produção. O campeonato de verdade é lançado pelo admin, na Fase 3.
