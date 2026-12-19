@@ -62,7 +62,7 @@ const INPUT: StandingsInput = {
 
 type StoreState =
   | { status: 'loading' }
-  | { status: 'error'; error: 'network' | 'server' }
+  | { status: 'error'; error: 'network' | 'paused' | 'server' }
   | { status: 'ready'; snapshot: { championship: object | null; stages: readonly StoreStage[] }; updatedAt: Date };
 
 function readyState(championship: object | null, stages: readonly StoreStage[]): StoreState {
@@ -115,6 +115,17 @@ describe('Classificacao', () => {
     expect(root.querySelector('ckm-error-state')).not.toBeNull();
     root.querySelector<HTMLButtonElement>('ckm-error-state button')?.click();
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells the driver the server is asleep when the project is paused', async () => {
+    const root = await open({ status: 'error', error: 'paused' }, null, null);
+    expect(root.querySelector('ckm-error-state')?.textContent).toContain('O servidor está dormindo');
+  });
+
+  it.each(['network', 'server'] as const)('asks to check the connection when the error is %s', async (error) => {
+    const root = await open({ status: 'error', error: error }, null, null);
+    expect(root.querySelector('ckm-error-state')?.textContent).toContain('Não deu para carregar');
+    expect(root.querySelector('ckm-error-state')?.textContent).not.toContain('dormindo');
   });
 
   it('shows the empty state when there is no current championship', async () => {
