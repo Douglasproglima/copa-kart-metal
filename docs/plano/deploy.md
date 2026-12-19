@@ -251,10 +251,12 @@ production" continua desligado.
 Entra no `deploy.yml` pela T1.3, entre o `build` e o `pages`.
 
 1. O `build` confere se o push trouxe arquivo novo em `supabase/migrations/`, comparando `github.event.before` com o
-   commit. Se não trouxe, o `migrations` é pulado sem pedir aprovação, e o `pages` segue.
+   commit. Se não trouxe, o `migrations` é pulado sem pedir aprovação, e o `pages` segue. No `workflow_dispatch`, o
+   `migrations` roda com a entrada `apply_migrations` ou com a `dump_done` (seção "Rodar o `migrations` à mão").
 2. O `migrations` roda no Environment `supabase-production`, que espera o dono aprovar.
-3. Os passos, com o Supabase CLI do `package.json` e `--remote="$SUPABASE_DB_URL"`:
-   - o secret existe, e a senha dele entra no `::add-mask::`, para não aparecer sozinha num log;
+3. Os passos, com o Supabase CLI do `package.json` e `--remote="$PRODUCTION_DB_URL"`, que é o secret com
+   `?sslmode=require` no fim (item 6):
+   - o secret existe e não tem `?`, e a senha dele entra no `::add-mask::`, para não aparecer sozinha num log;
    - `npx supabase migration list --remote=...`, para a rodada mostrar o que já está lá e o que é novo;
    - `npx supabase db push --dry-run --remote=...`, para mostrar o que vai rodar;
    - `npx supabase db diff --remote=...`, só com as migrations que a produção já tem (abaixo). Saída com qualquer SQL
@@ -264,8 +266,14 @@ Entra no `deploy.yml` pela T1.3, entre o `build` e o `pages`.
 4. O `--remote=<url>` dispensa o `link` e o token de acesso da conta. Pelo `--help` da 3.7.0, as permissões de token só
    se aplicam ao `--remote` sem URL. O `--linked` e o `--db-url` estão obsoletos na versão 3 e saem na 4.
 5. O `db diff` cria um banco de sombra no Docker. O runner `ubuntu-24.04` tem Docker.
-6. O job roda com `PGSSLMODE=require`. Medido com o CLI 3.7.0: sem ele, o CLI aceita conexão sem TLS e só avisa. Com
-   ele, recusa o servidor sem TLS, com exit 1 e sem a senha na mensagem.
+6. A conexão com a produção exige TLS pelo `sslmode=require` **na URL**, e não pelo `PGSSLMODE`. Medido com o CLI
+   3.7.0:
+   - sem nenhum dos dois, o CLI aceita conexão sem TLS e só avisa;
+   - com o `?sslmode=require` na URL, recusa o servidor sem TLS, com exit 1 e sem a senha na mensagem, e aceita o
+     servidor com TLS;
+   - o `PGSSLMODE=require` no env do job vale para **toda** conexão do CLI, inclusive a do banco de sombra local
+     (`127.0.0.1`), que não tem TLS. Foi o que derrubou o `migrations` da `v0.2.0` (run 50531525436) no passo do diff,
+     antes de aplicar qualquer coisa. A seção "O hotfix da `v0.2.0`" conta o caso.
 7. O `pages` roda se o `build` passou e o `migrations` passou ou foi pulado. O `smoke`, se o `pages` passou. Sem isso,
    o GitHub pula o `pages` toda vez que o `migrations` é pulado. Se o dono recusar a aprovação, o `migrations` falha, e
    o app novo não publica.
@@ -295,7 +303,33 @@ Medido em 19/12/2026, com o CLI 3.7.0, contra um Postgres descartável na imagem
   "não achou" e deixaria passar, o que se viu num teste.
 - O dono faz o dump na máquina dele: `npx supabase db dump --data-only --remote=<url> -f <arquivo fora do repositório>`.
 - Depois, o Orquestrador roda o `deploy.yml` pelo `workflow_dispatch` com a entrada `dump_done: true`, e o dono aprova
-  de novo no Environment.
+  de novo no Environment. O `dump_done` é o único jeito de desligar a trava.
+
+### Rodar o `migrations` à mão
+
+Quando um push na `main` já passou sem aplicar a migration, como depois de um hotfix do próprio workflow, o push
+seguinte não traz migration nova, e o `build` pula o `migrations`. O "Re-run failed jobs" também não serve, porque
+repete a rodada com o workflow do commit antigo. O caminho:
+
+`gh workflow run deploy.yml --ref main -f apply_migrations=true`
+
+O `migrations` roda com a trava destrutiva ligada, e o dono aprova no Environment, como numa release. O `pages`
+publica de novo a mesma versão.
+
+### O hotfix da `v0.2.0`
+
+Em 19/12/2026, o `migrations` da `v0.2.0` (run 50531525436) parou no passo do diff com `tls error (The server does
+not support SSL connections)` em `host=127.0.0.1`. Os passos do `migration list` e do `--dry-run`, que falam só com
+a produção, tinham passado com TLS. O banco não mudou, o `pages` e o `smoke` foram pulados, e o app no ar continuou o
+da `v0.1.0`.
+
+- A causa: o `PGSSLMODE=require` no env do job (item 6 da seção "O job `migrations`"). Na prova local da T1.3, o falso
+  remoto não tinha TLS, e o teste rodou com `PGSSLMODE=disable`. O caso não foi exercitado.
+- A prova do hotfix usou um falso remoto **com** TLS, na imagem do Supabase, e o banco de sombra sem TLS, como no CI.
+  Com o `deploy.yml` da `main`, o passo do diff falhou com a mesma mensagem. Com o do hotfix, o diff saiu vazio e o
+  push aplicou.
+- Depois do merge do hotfix, o `migrations` roda pelo `apply_migrations`, e a tag é a `v0.2.1`. A `v0.2.0` fica sem
+  tag.
 - O dump nunca vira artefato do Actions. Num repositório público, quem tem leitura do repositório baixa os artefatos.
 
 ### A primeira migration
