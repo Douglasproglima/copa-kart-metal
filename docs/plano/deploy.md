@@ -254,20 +254,45 @@ Entra no `deploy.yml` pela T1.3, entre o `build` e o `pages`.
    commit. Se não trouxe, o `migrations` é pulado sem pedir aprovação, e o `pages` segue.
 2. O `migrations` roda no Environment `supabase-production`, que espera o dono aprovar.
 3. Os passos, com o Supabase CLI do `package.json` e `--remote="$SUPABASE_DB_URL"`:
+   - o secret existe, e a senha dele entra no `::add-mask::`, para não aparecer sozinha num log;
    - `npx supabase migration list --remote=...`, para a rodada mostrar o que já está lá e o que é novo;
    - `npx supabase db push --dry-run --remote=...`, para mostrar o que vai rodar;
-   - `npx supabase db diff --remote=...`. Saída com qualquer SQL para o job. Alguém mexeu no esquema pelo painel, e quem
-     resolve é o dono;
+   - `npx supabase db diff --remote=...`, só com as migrations que a produção já tem (abaixo). Saída com qualquer SQL
+     para o job. Alguém mexeu no esquema pelo painel, e quem resolve é o dono;
    - a trava de migration destrutiva (abaixo);
-   - `npx supabase db push --remote=...`.
+   - `npx supabase db push --remote=... --yes`.
 4. O `--remote=<url>` dispensa o `link` e o token de acesso da conta. Pelo `--help` da 3.7.0, as permissões de token só
    se aplicam ao `--remote` sem URL. O `--linked` e o `--db-url` estão obsoletos na versão 3 e saem na 4.
 5. O `db diff` cria um banco de sombra no Docker. O runner `ubuntu-24.04` tem Docker.
+6. O job roda com `PGSSLMODE=require`. Medido com o CLI 3.7.0: sem ele, o CLI aceita conexão sem TLS e só avisa. Com
+   ele, recusa o servidor sem TLS, com exit 1 e sem a senha na mensagem.
+7. O `pages` roda se o `build` passou e o `migrations` passou ou foi pulado. O `smoke`, se o `pages` passou. Sem isso,
+   o GitHub pula o `pages` toda vez que o `migrations` é pulado. Se o dono recusar a aprovação, o `migrations` falha, e
+   o app novo não publica.
+
+### O `db diff` antes do push, o que se mediu
+
+Medido em 19/12/2026, com o CLI 3.7.0, contra um Postgres descartável na imagem do Supabase, no lugar da produção:
+
+- O banco de sombra recebe **todas** as migrations locais, as pendentes inclusive. Com uma migration nova, o diff contra
+  a produção sai com um `DROP TABLE` da tabela nova. Rodado como estava no plano, o job pararia em toda release com
+  migration.
+- Por isso o job monta uma pasta com o `config.jsonc` do projeto e só as migrations que o `migration list` diz que a
+  produção já tem, e roda o `db diff --workdir` nela. Com a produção em dia, o diff sai vazio. Com uma tabela criada
+  pelo painel, sai o `CREATE TABLE` dela.
+- O `db diff` sai com exit 0 nos dois casos. O job lê o campo `diff` do JSON que o CLI escreve na última linha.
+- O banco de sombra só tem o schema `storage` com o storage ligado na config. Com ele desligado, a migration da T1.1
+  falha no `insert into storage.buckets`. O `config.jsonc` do projeto o liga.
+- Nesta máquina, o banco de sombra às vezes não fica pronto a tempo, e o CLI sai sem JSON. O job para antes do push,
+  porque o `jq -e` falha. Para repetir: "Re-run failed jobs", que pede a aprovação do dono de novo.
 
 ### A trava de migration destrutiva
 
-- O job procura, nas migrations novas, `drop table`, `drop column`, `drop schema`, `truncate` e `delete from`, sem
-  diferenciar maiúscula. Se achar, ele para antes do push e diz qual arquivo e qual linha.
+- O job procura `drop table`, `drop column`, `drop schema`, `truncate` e `delete from`, sem diferenciar maiúscula, nas
+  migrations que o `db push --dry-run` lista como pendentes. É a lista exata do que o push vai aplicar, também no
+  `workflow_dispatch`. Se achar, ele para antes do push e diz qual arquivo e qual linha.
+- A trava falha fechada: se o `grep` não conseguir ler um arquivo, o job para. Um `if grep` simples trataria o erro como
+  "não achou" e deixaria passar, o que se viu num teste.
 - O dono faz o dump na máquina dele: `npx supabase db dump --data-only --remote=<url> -f <arquivo fora do repositório>`.
 - Depois, o Orquestrador roda o `deploy.yml` pelo `workflow_dispatch` com a entrada `dump_done: true`, e o dono aprova
   de novo no Environment.
@@ -302,12 +327,20 @@ Por isso:
   metade disso. O plano roda **uma vez por dia**, com `cron: '17 9 * * *'` (9h17 UTC, 6h17 em Brasília). A folga cobre
   rodadas que o GitHub atrasa ou pula sob carga, que se concentram na virada da hora.
 - `workflow_dispatch` para rodar à mão.
-- `permissions: {}`, sem checkout e sem action. Só um `curl`, que falha se a resposta não for 200:
-  `GET ${{ vars.SUPABASE_URL }}/rest/v1/championships?select=id&limit=1`, com a chave publicável no cabeçalho `apikey`.
-  A documentação manda a chave publicável no `apikey`, e não no `Authorization: Bearer`.
+- `permissions: {}`, sem checkout e sem action. O job `read-production` tem dois passos:
+  - confere que as duas variáveis existem, com uma mensagem clara se faltar uma;
+  - faz o `GET ${{ vars.SUPABASE_URL }}/rest/v1/championships?select=id&limit=1`, com a chave publicável no cabeçalho
+    `apikey`, e falha se a resposta não for 200 com uma lista JSON. A documentação manda a chave publicável no
+    `apikey`, e não no `Authorization: Bearer`.
+- O `curl` tenta 3 vezes, com 20 s entre elas, para uma falha de rede passageira não acender o vermelho. Com o projeto
+  pausado, as 3 falham, e a rodada fica vermelha.
+- Rodada agendada vermelha manda aviso a quem mexeu por último no `cron`, que é a conta do dono. O keep-alive vira
+  também o alarme do projeto pausado.
 - O agendamento roda na branch padrão, a `develop`. O arquivo vale assim que entra nela, sem esperar release.
-- A tabela `championships` nasce na T1.1, e a T1.4 vem depois da T1.3. Se o projeto pausar antes, o dono o reativa no
-  painel. A documentação diz que um projeto pausado pode ser restaurado durante 1 ano.
+- A tabela `championships` só chega à produção na release `v0.2.0` (DD-045). Por isso a PR da T1.4 fica em rascunho e
+  entra logo depois dela, com as variáveis criadas. Antes disso, cada rodada daria vermelho.
+- Até lá, o projeto, criado em 19/12/2026 e sem requisição, deve pausar por volta de 26/12 (achado A-012). O dono o
+  reativa no painel antes da `v0.2.0`. A documentação diz que um projeto pausado pode ser restaurado durante 1 ano.
 
 ### Os 60 dias (achado A-007)
 
@@ -363,8 +396,8 @@ O dono cria os secrets. O DevOps nunca vê nem escreve chave secreta, senha ou t
 
 | Nome | Tipo | Onde | Valor | Usado por |
 |---|---|---|---|---|
-| `SUPABASE_DB_URL` | secret | Environment `supabase-production` | A URI do **Session pooler**, porta 5432, com a senha do banco: `postgresql://postgres.xdueknsmytkbqqvrlqr:<senha>@<host do pooler>:5432/postgres`. No painel: botão Connect, Session pooler | Job `migrations` |
-| `SUPABASE_URL` | variável | Repositório | `https://xdueknsmytkbqqvrlqr.supabase.co` | `keep-alive.yml` |
+| `SUPABASE_DB_URL` | secret | Environment `supabase-production` | A URI do **Session pooler**, porta 5432, com a senha do banco: `postgresql://postgres.xndueknsmytkbqqvrlqr:<senha>@<host do pooler>:5432/postgres`. No painel: botão Connect, Session pooler | Job `migrations` |
+| `SUPABASE_URL` | variável | Repositório | `https://xndueknsmytkbqqvrlqr.supabase.co` | `keep-alive.yml` |
 | `SUPABASE_PUBLISHABLE_KEY` | variável | Repositório | A chave publicável (`sb_publishable_...`), em Settings, API Keys | `keep-alive.yml` |
 
 - O pooler, e não a conexão direta. No Free, a conexão direta é só IPv6, e o GitHub Actions só conecta por IPv4. O
@@ -385,6 +418,41 @@ Em Settings, Environments, criado pelo dono ou pelo Orquestrador:
 - Sem wait timer.
 - O secret `SUPABASE_DB_URL` mora aqui, e não nos secrets do repositório. Assim só o job que cita o Environment o
   recebe, e só depois da aprovação.
+
+### O roteiro do dono: o secret `SUPABASE_DB_URL`
+
+Antes da release `v0.2.0`. O dono faz tudo nas telas do Supabase e do GitHub.
+
+**O dono nunca cola a senha nem a URI na conversa com uma sessão, nem no terminal de uma sessão do Claude Code.** O
+valor vai do painel do Supabase direto para a tela do GitHub. Também não passa por arquivo nem por mensagem.
+
+1. **Copiar a URL do pooler.** No painel do Supabase, no projeto `api-copa-kart-metal`, o botão **Connect** no topo.
+   Na aba da string de conexão, escolher o tipo **URI** e o método **Session pooler**. A URL tem a forma
+   `postgresql://postgres.xndueknsmytkbqqvrlqr:[YOUR-PASSWORD]@<host do pooler>:5432/postgres`. Conferir a porta 5432,
+   que é a do Session pooler. A 6543 é a do Transaction pooler e não serve para migration.
+2. **Pôr a senha no lugar de `[YOUR-PASSWORD]`**, sem os colchetes. É a senha do banco escolhida ao criar o projeto. Se
+   ela tiver `@`, `:`, `/`, `?`, `#` ou `%`, a URL quebra. Nesse caso, a senha se troca em Project Settings, Database,
+   "Reset database password", com o gerador do próprio painel, e não uma senha inventada. A senha nova:
+   - tem só letras e números;
+   - tem 32 caracteres ou mais. Se o gerador der menos, ou der algum símbolo, gerar de novo.
+3. **Criar o secret.** No GitHub, no repositório: Settings, Environments, `supabase-production`, "Environment secrets",
+   "Add environment secret". Nome `SUPABASE_DB_URL`, valor a URL do passo 2, e "Add secret".
+4. **Avisar a sessão.** Ela confere só o nome, nunca o valor:
+   `gh api repos/Douglasproglima/copa-kart-metal/environments/supabase-production/secrets --jq '.secrets[].name'`.
+
+A URL só é testada de verdade na primeira rodada do job `migrations`, na `v0.2.0`. Se a conexão falhar ali, o job para
+antes de aplicar qualquer coisa.
+
+### O roteiro do dono: as variáveis do keep-alive
+
+Depois da release `v0.2.0`, que cria a tabela `championships` na produção. Os dois valores são públicos por desenho
+(vão no app), mas o dono os cria na tela, como os outros.
+
+1. No GitHub: Settings, "Secrets and variables", Actions, aba **Variables**, "New repository variable".
+2. `SUPABASE_URL` com o valor `https://xndueknsmytkbqqvrlqr.supabase.co`.
+3. `SUPABASE_PUBLISHABLE_KEY` com a **Publishable key** (`sb_publishable_...`), em Project Settings, API Keys, no
+   Supabase. Nunca a **Secret key** (`sb_secret_...`): ela ignora a RLS e não sai do painel.
+4. A sessão confere com `gh variable list`, roda o keep-alive à mão e manda o link da rodada.
 
 ## O que o Orquestrador liga no GitHub
 

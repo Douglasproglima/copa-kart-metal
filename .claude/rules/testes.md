@@ -20,14 +20,31 @@ Na ordem. A skill `/subir-ambiente` faz o mesmo e confere cada passo.
 1. **Node** na versão do `.nvmrc`, a mesma do CI. `node -v` confere.
 2. **Dependências:** `npm ci` na raiz. Nunca `npm install` para montar o ambiente, porque ele reescreve o lock.
 3. **Docker Desktop rodando:** `docker info` responde. O Supabase local é um conjunto de contêineres.
-4. **Supabase local:** `npm run db:start`. Na primeira vez ele baixa as imagens e demora. `npx supabase status` mostra a URL
-   da API (porta 15321), o banco (15322), o Studio (15323) e a chave publicável local. As portas não são as padrão do
-   Supabase (54321 a 54323) porque o Windows reserva essa faixa. Estão no `supabase/config.jsonc`.
-5. **Banco com dados:** `npm run db:reset` aplica as migrations e o `seed.sql`.
+4. **Supabase local:** se o `npx supabase status` mostra o banco de pé, use esse, que é o mesmo de todas as sessões
+   (seção abaixo). Se não, `npm run db:start`. Na primeira vez ele baixa as imagens e demora. `npx supabase status`
+   mostra a URL da API (porta 15321), o banco (15322), o Studio (15323) e a chave publicável local. As portas não são as
+   padrão do Supabase (54321 a 54323) porque o Windows reserva essa faixa. Estão no `supabase/config.jsonc`.
+5. **Banco com dados:** `npm run db:reset` aplica as migrations e o `seed.sql`. Com outra sessão no banco, avise antes
+   (seção abaixo).
 6. **Banco provado:** `npm run db:test`.
 7. **Navegadores do Playwright:** `npx playwright install chromium webkit`, na versão do Playwright fixada no
    `package.json`.
 8. **Tudo junto:** `npm test`, `npm run build` e `npm run e2e`.
+
+## O Supabase local é um só
+
+Todas as sessões usam os mesmos contêineres, porque o `project_id` do `supabase/config.jsonc` é o mesmo em todo
+worktree. Um `db:stop` de uma sessão derrubou o banco no meio da prova de outra (Orquestrador, 19/12/2026).
+
+- Banco de pé se usa como está. O `db:start` é só para o banco parado.
+- O `db:reset` apaga o que a outra sessão lançou e troca o esquema pelo da branch de quem rodou. O `db:stop` derruba o
+  banco de todas.
+- Antes de qualquer um dos dois, a sessão avisa por mensagem o Orquestrador e as sessões que estão em tarefa. Só roda
+  depois que nenhuma disser que está usando o banco. Quando o Orquestrador roda, ele avisa as sessões em tarefa.
+- Ao fim da tarefa, o banco fica de pé. Quem o para é o Orquestrador, no fim do dia ou antes de uma pausa, depois do
+  mesmo aviso.
+- Depois do `db:reset` de outra sessão, o banco tem as migrations da branch dela. Antes de uma prova que depende do
+  esquema, conferir com o `db:test`, ou pedir a vez para um `db:reset` próprio.
 
 ## O Playwright
 

@@ -1,0 +1,93 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { computeStandings, type Standings } from '@copa-kart-metal/shared';
+import { forkJoin, map, Observable, of, Subscription, switchMap } from 'rxjs';
+import { Championship, ChampionshipService } from '../data/championship.service';
+import { DriverService } from '../data/driver.service';
+import { RaceResultService } from '../data/race-result.service';
+import { StageService } from '../data/stage.service';
+import { toStandingsInput, type ChampionshipData } from './standings-input';
+
+export interface ChampionshipSnapshot extends ChampionshipData {
+  readonly championship: Championship | null;
+}
+
+export type LoadError = 'network' | 'server';
+
+export type ChampionshipState =
+  | { readonly status: 'loading' }
+  | { readonly status: 'error'; readonly error: LoadError }
+  | { readonly status: 'ready'; readonly snapshot: ChampionshipSnapshot; readonly updatedAt: Date };
+
+interface LoadedSnapshot {
+  readonly snapshot: ChampionshipSnapshot;
+  readonly updatedAt: Date;
+}
+
+const LOADING: ChampionshipState = { status: 'loading' };
+
+function oldest(dates: readonly Date[]): Date {
+  return new Date(Math.min(...dates.map((date) => date.getTime())));
+}
+
+function toLoadError(error: unknown): LoadError {
+  return error instanceof HttpErrorResponse && error.status === 0 ? 'network' : 'server';
+}
+
+@Injectable({ providedIn: 'root' })
+export class ChampionshipStore {
+  private readonly championships = inject(ChampionshipService);
+  private readonly drivers = inject(DriverService);
+  private readonly stages = inject(StageService);
+  private readonly results = inject(RaceResultService);
+
+  private readonly currentState = signal<ChampionshipState>(LOADING);
+  private loading: Subscription | undefined;
+
+  readonly state = this.currentState.asReadonly();
+
+  readonly standings = computed<Standings | null>(() => {
+    const state = this.currentState();
+    if (state.status !== 'ready' || state.snapshot.championship === null) {
+      return null;
+    }
+    return computeStandings(toStandingsInput(state.snapshot));
+  });
+
+  load(): void {
+    this.loading?.unsubscribe();
+    this.currentState.set(LOADING);
+    this.loading = this.fetchSnapshot().subscribe({
+      next: ({ snapshot, updatedAt }) => {
+        this.currentState.set({ status: 'ready', snapshot, updatedAt });
+      },
+      error: (error: unknown) => {
+        this.currentState.set({ status: 'error', error: toLoadError(error) });
+      },
+    });
+  }
+
+  private fetchSnapshot(): Observable<LoadedSnapshot> {
+    return this.championships.fetchCurrent().pipe(
+      switchMap((current) => {
+        const championship = current.data;
+        if (championship === null) {
+          return of({
+            snapshot: { championship, stages: [], drivers: [], results: [] },
+            updatedAt: current.fetchedAt,
+          });
+        }
+        return forkJoin({
+          stages: this.stages.fetchByChampionship(championship.id),
+          drivers: this.drivers.fetchByChampionship(championship.id),
+          results: this.results.fetchByChampionship(championship.id),
+        }).pipe(
+          map(({ stages, drivers, results }) => ({
+            snapshot: { championship, stages: stages.data, drivers: drivers.data, results: results.data },
+            updatedAt: oldest([current.fetchedAt, stages.fetchedAt, drivers.fetchedAt, results.fetchedAt]),
+          })),
+        );
+      }),
+    );
+  }
+}

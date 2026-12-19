@@ -8,7 +8,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/index.ts', 'src/database.types.ts', 'src/**/*.test.ts'],
+      exclude: ['src/index.ts', 'src/database.types.ts', 'src/**/*.test.ts', 'src/**/*.test-support.ts'],
       thresholds: { branches: 100 },
     },
   },

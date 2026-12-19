@@ -30,7 +30,7 @@ Plano: `docs/plano/fase-0-esqueleto.md`.
 - [x] T0.4 · A tela vazia publicável · Desenvolvedor · #15 · 19/12/2026
 - [x] Plano do deploy e da integração com o GitHub e o Supabase · DevOps · #23 · 19/12/2026
 - [x] T0.3 · O CI e o Dependabot · DevOps · #28 · 19/12/2026
-- [ ] T0.5 · A publicação no GitHub Pages · DevOps
+- [x] T0.5 · A publicação no GitHub Pages · DevOps · #26 · 19/12/2026
 - [x] T0.6 · O README da Fase 0 e o `LICENSE` · Desenvolvedor · #37 · 19/12/2026
 - [ ] Criar o projeto de produção no Supabase · dono
 - [ ] Ligar os checks no ruleset e a fonte do Pages · Orquestrador
@@ -41,12 +41,12 @@ Plano: `docs/plano/fase-0-esqueleto.md`.
 Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 
 - [x] T1.0 · As regras de arquitetura no lint e na cobertura · Desenvolvedor · #31 · 19/12/2026
-- [ ] T1.1 · O esquema com campeonatos · Desenvolvedor
-- [ ] T1.2 · A apuração em `packages/shared` · Desenvolvedor
+- [x] T1.1 · O esquema com campeonatos · Desenvolvedor · #39 · 19/12/2026
+- [x] T1.2 · A apuração em `packages/shared` · Desenvolvedor · #42 · 19/12/2026
 - [ ] O projeto de produção, o Environment `supabase-production` com o secret, e a integração nativa desconectada · dono
 - [ ] T1.3 · O job `migrations` e o banco de produção · DevOps
 - [ ] T1.4 · O keep-alive · DevOps
-- [ ] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor
+- [x] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor · #45 · 19/12/2026
 - [ ] Release `v0.2.0`, que leva o esquema à produção, com o ok do dono · Orquestrador
 
 ## Fase 2: as quatro telas e a v1.0.0 (meta 08/01/2027)
@@ -55,7 +55,7 @@ Plano: `docs/plano/fase-2-telas.md`.
 
 - [x] Plano da Fase 2 · Planejador · #11 · 19/12/2026
 - [x] O e2e do CI com o Supabase local · DevOps · #34 · 19/12/2026
-- [ ] T2.1 · Os dados no app · Desenvolvedor
+- [x] T2.1 · Os dados no app · Desenvolvedor · #41 e #48 · 19/12/2026
 - [ ] T2.2 · O casco do app, com o brasão e os avisos de PWA · Desenvolvedor
 - [ ] T2.5 · A tela Etapas · Desenvolvedor
 - [ ] T2.3 · A tela Início · Desenvolvedor

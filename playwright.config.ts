@@ -17,7 +17,7 @@ export default defineConfig({
     { name: 'iphone', use: { ...devices['iPhone 15'] } },
   ],
   webServer: {
-    command: 'npm run build && node scripts/serve-pages.mjs',
+    command: 'npm run build:e2e -w apps/web && node scripts/serve-pages.mjs',
     url: appUrl,
     env: { PORT: String(port) },
     reuseExistingServer: false,
