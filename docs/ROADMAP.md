@@ -41,7 +41,7 @@ Plano: `docs/plano/fase-0-esqueleto.md`.
 Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 
 - [x] T1.0 · As regras de arquitetura no lint e na cobertura · Desenvolvedor · #31 · 19/12/2026
-- [ ] T1.1 · O esquema com campeonatos · Desenvolvedor
+- [x] T1.1 · O esquema com campeonatos · Desenvolvedor · #39 · 19/12/2026
 - [ ] T1.2 · A apuração em `packages/shared` · Desenvolvedor
 - [ ] O projeto de produção, o Environment `supabase-production` com o secret, e a integração nativa desconectada · dono
 - [ ] T1.3 · O job `migrations` e o banco de produção · DevOps
