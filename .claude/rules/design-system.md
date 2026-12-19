@@ -55,7 +55,7 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 - Sombra: `--ckm-shadow-steel-card` nos cards. O `--ckm-shadow-fire-glow` vem do `.ckm-steel-card--active`, que é só o
   card da próxima etapa: a Final não brilha (DD-052). O `--ckm-shadow-amber-glow` vai no 1º lugar e na contagem.
 - Movimento: `--ckm-duration-fast` (120 ms) em toque e abas, `--ckm-duration-base` (200 ms) em telas, sempre com
-  `--ckm-ease-out`.
+  `--ckm-ease-out`. A abertura (`ckm-splash`) é a única tela com animação longa (DD-054).
 - Camadas: `--ckm-z-nav` 100, `--ckm-z-modal` 200, `--ckm-z-toast` 300.
 
 ## As regras que não se quebram
@@ -76,7 +76,8 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 9. O `prefers-reduced-motion` do `tokens.css` não se sobrescreve.
 10. Conteúdo e barra inferior limitados a `var(--ckm-container-max)` (480 px), centralizados no desktop. Nada de rolagem
     horizontal a partir de 320 px de largura.
-11. No máximo um elemento com brilho (`glow`) por tela.
+11. No máximo um elemento com brilho (`glow`) por tela. Vale também para a abertura: lá, o brilho é o laranja que
+    pulsa atrás do brasão.
 
 Proibido também: laranja como texto pequeno sobre `--ckm-bg-elevated` (4,38:1), `muted` sobre `elevated`, e
 `--ckm-border-steel` como borda de controle. Controle usa `--ckm-border-input`.
@@ -121,6 +122,7 @@ mostra, passa pelo Planejador antes.
 | `ckm-discard-badge` | Selo "Descarte ativo" | Um selo só, no topo da lista Geral, quando o descarte já vale (DD-030). Não se repete na linha. No detalhe do piloto, a etapa descartada aparece riscada |
 | `ckm-stage-card` | Uma etapa: número, título, data, local, peso e situação | Ver abaixo |
 | `ckm-countdown` | Contagem até a próxima etapa, em dias, horas e minutos | Atualiza a cada 60 s. Sem animação com `prefers-reduced-motion` |
+| `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. Fica 2,5 s a cada vez que o app abre, ou até o primeiro dado chegar, se demorar mais. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima |
 | `ckm-skeleton` | Bloco de carregando | Sem brilho com `prefers-reduced-motion` |
 | `ckm-empty-state` | Tela sem dados | O brasão, um título, um texto e uma ação opcional (DD-021) |
 | `ckm-toast` | Aviso curto | `role="status"` |
@@ -165,7 +167,7 @@ mostra, passa pelo Planejador antes.
 |---|---|---|
 | Wordmark | Cabeçalho | HTML e CSS: quadrado quadriculado de 24 px com borda de 2 px em `--ckm-primary`, e "COPA KART **METAL**" em Oswald 700, caixa alta, com "METAL" em `--ckm-primary` |
 | Brasão | Tela de abertura e tela sem dados, nunca abaixo de 160 px | `docs/plano/apoio/marca/logo-oficial.png`, convertido para WebP, com o peso medido |
-| Ícone do app e favicons | Manifesto, `index.html` | T0.4 (`docs/plano/fase-0-esqueleto.md`) |
+| Ícone do app e favicons | Manifesto, `index.html` | T0.4 (`docs/plano/fase-0-esqueleto.md`). O ícone `any` do manifesto é o brasão sem fundo, transparente, porque é o que o Android mostra na tela de abertura do sistema. O `maskable` e o `apple-touch-icon` continuam o desenho da T0.4 (DD-054) |
 | Ícones de interface | Barra inferior, botões, listas | `docs/plano/apoio/icones/ui/`: SVG de traço, 24 x 24, `stroke="currentColor"`. O `helmet.svg` e o `flag.svg` ficam fracos em 24 px: redesenhar ou trocar pelo equivalente do Lucide (ISC) |
 
 O pack de ilustrações não entra no app (DD-021).
