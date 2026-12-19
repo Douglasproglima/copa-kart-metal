@@ -5,12 +5,20 @@ tarefa indicada. Depois do merge dessa tarefa, o Planejador remove a cópia daqu
 
 | Cópia | Destino final | Tarefa |
 |---|---|---|
+| `icones/icon-pwa-maskable-proposta.jpg` e `icones/monograma-favicon-proposta.jpg` | `scripts/assets/`, como fonte do `npm run icons` (`scripts/generate-icons.mjs`) | T2.2 |
 | `marca/logo-oficial.png` | origem do logo otimizado de `docs/images/` e do brasão em WebP do app | T0.6 e Fase 2 |
 | `icones/ui/*.svg` | `apps/web/src/assets/icons/` | Fase 2 |
 
 Já saíram daqui, depois da T0.4 (PR #15), porque chegaram ao destino: o `tokens.css`, que foi para
-`apps/web/src/styles/tokens.css` com os mesmos 70 valores e sem comentário; o `favicon.svg`, que foi para
-`apps/web/public/favicon.svg`; e os dois JPG, que deram origem aos PNG de `apps/web/public/icons/`.
+`apps/web/src/styles/tokens.css` com os mesmos 70 valores e sem comentário, e o `favicon.svg`, que foi para
+`apps/web/public/favicon.svg`.
+
+Os dois JPG ficam até a T2.2. O `scripts/generate-icons.mjs` os lê daqui para gerar os PNG de `apps/web/public/icons/`.
+Na T2.2, o Desenvolvedor copia os dois para `scripts/assets/` e aponta o script para lá. Depois do merge, o Planejador
+remove as cópias daqui.
+
+Antes de remover um arquivo daqui, procure pelo nome do arquivo, não só pelo caminho. O `generate-icons.mjs` monta o
+caminho com `join('docs', 'plano', 'apoio', 'icones')`, e a busca por `apoio/` não o achou.
 
 Fora de `apoio/`, a referência visual `docs/plano/referencias/05-tela-classificacao-proposta.png` fica no repositório
 como modelo da tela de Classificação. Ela não tem destino e não sai.
