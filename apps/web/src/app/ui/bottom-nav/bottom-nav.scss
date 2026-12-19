@@ -17,6 +17,7 @@
 
 .nav__item {
   flex: 1;
+  min-width: 0;
 }
 
 .nav__link {
@@ -25,8 +26,11 @@
   align-items: center;
   justify-content: center;
   gap: var(--ckm-space-1);
+  min-width: 0;
   min-height: var(--ckm-nav-height);
+  padding-inline: var(--ckm-space-1);
   color: var(--ckm-text-secondary);
+  text-align: center;
   text-decoration: none;
 }
 
@@ -42,7 +46,8 @@
 .nav__label {
   font-family: var(--ckm-font-heading);
   font-weight: var(--ckm-font-weight-medium);
-  font-size: var(--ckm-font-size-xs);
+  font-size: clamp(12px, var(--ckm-font-size-xs), 16px);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
 }

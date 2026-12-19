@@ -1,6 +1,7 @@
 .countdown {
   display: flex;
-  gap: var(--ckm-space-4);
+  flex-wrap: wrap;
+  gap: var(--ckm-space-2) var(--ckm-space-4);
   margin: 0;
 }
 
