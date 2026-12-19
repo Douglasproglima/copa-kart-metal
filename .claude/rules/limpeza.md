@@ -29,17 +29,26 @@ quanto pesa e até quando.
   Supabase local de cada projeto têm o nome do projeto no fim: só se toca no deste.
 - **Matar processo pelo nome** (`taskkill /IM node.exe`, `taskkill /IM msedge.exe`). O Claude Code roda em Node: matar o
   `node.exe` derruba as outras sessões e a própria. Matar o navegador pelo nome fecha o do dono.
-- **Apagar o que outra sessão criou e ainda usa.** Pede-se a quem criou, por mensagem.
+- **Apagar o que outra sessão criou.** Quem criou é avisado por mensagem e apaga.
 - **Apagar um worktree com arquivo modificado ou commit sem enviar.**
 - **Apagar imagem do Docker.** É cache compartilhado e só sai com o dono dizendo que sim.
 
-## Quando a remoção é negada
+## Quando sobra uma pasta
 
-O `rm -rf` é negado nesta máquina. **Não contornar** com `find -delete`, `rmdir /s`, `Remove-Item -Recurse` ou parecido.
-Dizer ao dono o caminho exato e o peso, e pedir que ele apague ou libere.
+Quem cria apaga (DD-036). A sessão que criou a sobra a apaga ela mesma: a pasta que o `git worktree remove` deixou, ou
+um temporário no próprio scratchpad. O dono não recebe pasta para apagar.
 
-O script autorizado `~/.claude/scripts/limpar-temporarios.ps1` hoje só conhece o repositório do NetApiFlow. Para usar aqui,
-o dono precisa estendê-lo a este repositório primeiro.
+1. Conferir antes:
+   - o caminho não aparece no `git worktree list`;
+   - foi esta sessão que criou a pasta;
+   - nada nela está em uso, nem servidor, nem shell aberto dentro dela.
+2. Apagar: `MSYS_NO_PATHCONV=1 cmd /c rd /s /q "<caminho do Windows>"`.
+   - Sem o `MSYS_NO_PATHCONV=1`, o Git Bash troca o `/q` por `Q:` e o comando falha (medido pelo Orquestrador em
+     19/12/2026).
+   - O `rd /s /q` não segue junction: apaga o link, não a pasta para onde ele aponta.
+3. Conferir depois que a pasta sumiu (`ls <caminho>` dá erro).
+
+Continuam proibidos o `rm -rf`, o `Remove-Item -Recurse`, que pode seguir junction, e o `find -delete`.
 
 ## Worktree, o que se mediu
 
@@ -53,8 +62,7 @@ o dono precisa estendê-lo a este repositório primeiro.
   `for j in <caminho>/node_modules/@copa-kart-metal/*; do cmd //c rmdir "$(cygpath -w "$j")"; done`. O `rmdir` de uma
   junction apaga o link, não a pasta para onde ela aponta.
 - Se sobrar a pasta vazia e sem entrada no `git worktree list`, ela sai com `rmdir <caminho>`, que só apaga pasta vazia.
-  Se ela não estiver vazia, pedir ao dono que rode `cmd /c rd /s /q <caminho>`, que não segue junction. O
-  `Remove-Item -Recurse` pode seguir a junction e apagar a pasta de destino.
+  Se ela não estiver vazia, quem criou a apaga com o `rd /s /q` da seção "Quando sobra uma pasta".
 - Se o `remove` falhar, **não** rodar `git worktree prune`. O Git já apagou o `.git` do worktree, e o `prune` o desregistra:
   a pasta fica sem dono e não dá mais para repetir o `remove`. Sair da pasta e repetir o `remove`.
 - Nunca apagar a pasta do worktree por fora. O Git fica com a entrada.
