@@ -1,0 +1,53 @@
+name: Probe keep-alive on the runner
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - .github/workflows/keep-alive.yml
+      - .github/workflows/probe-keep-alive.yml
+      - .github/probe/**
+
+permissions:
+  contents: read
+
+jobs:
+  keep-alive-steps:
+    name: keep-alive-steps (${{ matrix.key }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        key: [publishable, wrong]
+    env:
+      PROBE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      KEY_UNDER_TEST: ${{ matrix.key }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install PyYAML for the probe script
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyyaml==6.0.3
+
+      - name: Run the keep-alive steps and check the expected outcome
+        run: |
+          key=$PUBLISHABLE_KEY
+          if [ "$KEY_UNDER_TEST" = wrong ]; then key=sb_publishable_wrong-on-purpose; fi
+          status=0
+          "$RUNNER_TEMP/venv/bin/python" .github/probe/run-keep-alive-steps.py .github/workflows/keep-alive.yml "$key" || status=$?
+          echo "keep-alive steps exit status: $status"
+          case "$KEY_UNDER_TEST:$status" in
+            publishable:0) echo "With the publishable key, the keep-alive reads production" ;;
+            wrong:0) echo "::error::With a wrong key, the keep-alive should fail"; exit 1 ;;
+            wrong:*) echo "With a wrong key, the keep-alive fails, so a broken key turns the run red" ;;
+            *) echo "::error::With the publishable key, the keep-alive failed"; exit 1 ;;
+          esac
