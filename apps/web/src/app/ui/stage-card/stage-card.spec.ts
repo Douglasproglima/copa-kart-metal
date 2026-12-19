@@ -82,10 +82,15 @@ describe('StageCard', () => {
     expect(element().querySelector('.ckm-steel-card--active')).toBeNull();
   });
 
-  it('highlights the final even when it is not the next stage', async () => {
+  it('stands out the final by its orange badge, not by the glow, when it is not the next stage (DD-052)', async () => {
     await render({ isFinal: true, weightTenths: 20 });
-    expect(element().querySelector('.ckm-steel-card--active')).not.toBeNull();
+    expect(element().querySelector('.ckm-steel-card--active')).toBeNull();
     expect(element().querySelector('.badge--final')).not.toBeNull();
+  });
+
+  it('keeps the glow only on the next stage, even when the next stage is the final', async () => {
+    await render({ isFinal: true, isNext: true, weightTenths: 20 });
+    expect(element().querySelectorAll('.ckm-steel-card--active')).toHaveLength(1);
   });
 
   it('shows the winner of a finished stage by nickname', async () => {

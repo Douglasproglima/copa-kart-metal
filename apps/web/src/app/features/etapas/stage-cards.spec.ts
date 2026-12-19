@@ -81,6 +81,14 @@ describe('toStageCards', () => {
     expect(card?.winnerNickname).toBeNull();
   });
 
+  it('does not make the final the next stage just because it is the final (DD-052)', () => {
+    const cards = toStageCards({ stages: [stage(1), stage(2, { isFinal: true })], drivers: [], results: [] }, 1);
+    expect(cards.map((card) => [card.number, card.isFinal, card.isNext])).toEqual([
+      [1, false, true],
+      [2, true, false],
+    ]);
+  });
+
   it('keeps the final marker', () => {
     const card = toStageCards({ stages: [stage(1, { isFinal: true })], drivers: [], results: [] }).at(0);
     expect(card?.isFinal).toBe(true);

@@ -52,7 +52,7 @@ export class StageCard {
   readonly stage = input.required<StageCardView>();
   readonly headingLevel = input(3);
 
-  protected readonly highlighted = computed(() => this.stage().isNext || this.stage().isFinal);
+  protected readonly highlighted = computed(() => this.stage().isNext);
   protected readonly startText = computed(() => {
     const startsAt = this.stage().startsAt;
     return startsAt === null ? 'Data a definir' : formatStageDate(startsAt);
