@@ -1,7 +1,7 @@
 # Plano do deploy e da integração com o GitHub e o Supabase
 
-Escrito pela sessão DevOps (DD-039) em 19/12/2026. Estado: proposto, até o dono decidir os pontos da última seção. O
-rascunho do ADR-0011 está no fim. O Planejador o registra em `docs/adr/` depois do merge.
+Escrito pela sessão DevOps (DD-039) em 19/12/2026. Estado: decidido. O dono aprovou os cinco pontos da última seção
+na conversa, em 19/12/2026. O rascunho do ADR-0011 está no fim, e o Planejador o registra em `docs/adr/`.
 
 Este plano cobre as tarefas T0.3, T0.5, T1.3 e T1.4 e o job `e2e` com o banco, que vem antes da T2.1. O detalhe de cada
 tarefa continua no plano da fase. Onde este plano muda uma tarefa, ele diz qual.
@@ -134,8 +134,12 @@ entra numa PR do DevOps, antes da T2.1 ou junto dela. O Orquestrador decide quan
   - `smoke`: nenhum.
 - `concurrency` com o grupo `deploy` e `cancel-in-progress: false`. Dois deploys nunca rodam juntos, e o que está em
   andamento termina.
-- As actions oficiais: `actions/configure-pages`, `actions/upload-pages-artifact` com `path: dist`, e
-  `actions/deploy-pages` no Environment `github-pages`. Todas fixadas por SHA, com a versão no `name` do step.
+- As actions oficiais: `actions/upload-pages-artifact` com `path: dist`, e `actions/deploy-pages` no Environment
+  `github-pages`. Todas fixadas por SHA, com a versão no `name` do step. O GitHub recusa action sem SHA completo: o
+  Orquestrador ligou o `sha_pinning_required`.
+- Sem o `actions/configure-pages`, que o plano da Fase 0 cita. Ele descobre o caminho base para geradores de site, como
+  o Next e o Nuxt. O build do Angular já recebe o `--base-href /copa-kart-metal/`, e a action pediria a permissão de
+  ler a configuração do Pages sem uso.
 - O job `smoke`, depois do `pages`, faz `curl` e falha se algum não responder 200:
   - `https://douglasproglima.github.io/copa-kart-metal/`;
   - o `manifest.webmanifest`, o `ngsw.json` e o `ngsw-worker.js`, sob `/copa-kart-metal/`.
@@ -298,19 +302,25 @@ Angular:
 O `deploy.yml` ganha na T0.5 a entrada `disable_service_worker` no `workflow_dispatch`. Com ela ligada, depois do
 build e antes do artefato:
 
-- `node_modules/@angular/service-worker/safety-worker.js` é copiado sobre `dist/ngsw-worker.js`;
+- `dist/safety-worker.js` é copiado sobre `dist/ngsw-worker.js`. O build do Angular já põe o `safety-worker.js` no
+  `dist`, igual byte a byte ao do pacote (`cmp`, em 19/12/2026);
 - `dist/ngsw.json` é apagado.
+- O `smoke` passa a conferir o contrário: o `ngsw-worker.js` publicado tem o `unregister`, e o `ngsw.json` dá 404.
 
 O passo a passo:
 
 1. O dono dá o ok na conversa, porque é publicação.
 2. O Orquestrador roda: `gh workflow run deploy.yml --ref main -f disable_service_worker=true`.
-3. Quem abrir o app recebe o desregistro, e o app passa a vir da rede, sem cache.
+3. Quem abrir o app recebe o desregistro, e o app passa a vir da rede, sem cache. O service worker antigo só procura a
+   versão nova depois de uns segundos com a página parada. Na prova, 3 segundos não bastaram, e 10 bastaram. Quem
+   avisa os pilotos pede para abrir o app e esperar uns 10 segundos antes de fechar.
 4. A correção vem por hotfix na `main`. O deploy normal publica o `ngsw-worker.js` de verdade, e o app o registra de
    novo.
 
-A T0.5 prova a saída uma vez, fora da produção. Ela serve o `dist` com a troca feita, abre a página com o service worker
-antigo já registrado e confere que ele saiu. A PR traz a saída.
+A T0.5 provou a saída uma vez, fora da produção, no Chromium do Playwright, com o `dist` servido pelo
+`scripts/serve-pages.mjs`. Com o service worker registrado, havia 1 registro e 5 caches `ngsw:`. A prova trocou os
+arquivos como o `deploy.yml` troca e recarregou a página. Depois da primeira recarga com 10 segundos de espera: 0
+registro e 0 cache. A saída está na PR da T0.5.
 
 ## Os secrets e as variáveis
 
@@ -364,22 +374,25 @@ Em Settings, Environments: o `github-pages` só com a `main`, e o `supabase-prod
 
 ## A ordem das tarefas
 
-1. Esta PR, só com o plano.
+1. O plano, na PR #23. Feito.
 2. T0.5: o `deploy.yml` com `build`, `pages`, `smoke` e a saída de emergência. Entra na `develop` já. O "Pronto quando"
    espera a `v0.1.0`.
 3. T0.3: o `ci.yml` e o `dependabot.yml`, depois da T0.2 mergeada. Com o template da PR.
 4. A PR do `e2e` com o banco, antes da T2.1.
-5. T1.3: o job `migrations`, depois da T1.1 mergeada e das decisões abaixo.
+5. T1.3: o job `migrations`, depois da T1.1 mergeada.
 6. T1.4: o `keep-alive.yml`, logo depois da T1.3.
 
-## O que o dono decide
+## O que o dono decidiu
 
-1. O caminho das migrations: (b), recomendado, ou (a).
-2. Desligar a integração nativa e remover o app do Supabase do repositório. Recomendado se a resposta 1 for (b).
-3. A release `v0.2.0` no fim da Fase 1, que leva o esquema à produção pelo `deploy.yml`. Ou o primeiro `db push` à mão.
-4. O keep-alive uma vez por dia.
-5. Trocar a regra do `.claude/rules/supabase.md`: o "dono confirmando na conversa" passa a ser a aprovação dele no
-   Environment, depois do ok da release na conversa. A troca só vale com o ADR-0011 aceito.
+Na conversa com a sessão DevOps, em 19/12/2026. O Planejador registra cada ponto em `docs/plano/decisoes-do-dono.md`.
+
+1. O caminho das migrations é o (b), o workflow com o Environment `supabase-production`.
+2. A integração nativa sai. O próprio dono a desliga ("Disable integration") e remove o app do Supabase do repositório.
+3. Uma release `v0.2.0` no fim da Fase 1 leva o esquema à produção pelo `deploy.yml`.
+4. O keep-alive roda uma vez por dia.
+5. A trava é a conversa mais o clique. O dono dá o ok da release na conversa. Quando a release traz migration nova, ele
+   também aprova no Environment, no GitHub. A release só com mudança no app publica sem o clique. A regra do
+   `.claude/rules/supabase.md` muda com o ADR-0011 aceito.
 
 ## Rascunho do ADR-0011
 
