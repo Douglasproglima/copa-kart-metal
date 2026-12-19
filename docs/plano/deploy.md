@@ -304,6 +304,7 @@ Medido em 19/12/2026, com o CLI 3.7.0, contra um Postgres descartável na imagem
 - O dono faz o dump na máquina dele: `npx supabase db dump --data-only --remote=<url> -f <arquivo fora do repositório>`.
 - Depois, o Orquestrador roda o `deploy.yml` pelo `workflow_dispatch` com a entrada `dump_done: true`, e o dono aprova
   de novo no Environment. O `dump_done` é o único jeito de desligar a trava.
+- O dump nunca vira artefato do Actions. Num repositório público, quem tem leitura do repositório baixa os artefatos.
 
 ### Rodar o `migrations` à mão
 
@@ -315,6 +316,14 @@ repete a rodada com o workflow do commit antigo. O caminho:
 
 O `migrations` roda com a trava destrutiva ligada, e o dono aprova no Environment, como numa release. O `pages`
 publica de novo a mesma versão.
+
+Quando a produção já tem o que uma migration cria, como as peças do hotfix 3, a migration é marcada como aplicada sem
+rodar:
+
+`gh workflow run deploy.yml --ref main -f repair_applied=<versão>`
+
+A versão precisa ser a pendente mais antiga. O job só marca se a produção bater com ela, e depois aplica as pendentes
+seguintes, com a mesma trava e a mesma aprovação.
 
 ### O hotfix da `v0.2.0`
 
@@ -352,7 +361,46 @@ contra a imagem do Supabase com TLS:
 
 A lição para o que vier: o que se prova fora do runner precisa rodar sem as variáveis de agente e com o mesmo shell. O
 que depende do runner se prova no runner.
-- O dump nunca vira artefato do Actions. Num repositório público, quem tem leitura do repositório baixa os artefatos.
+
+### O hotfix 3: o `ensure_rls` da produção
+
+O `apply_migrations` seguinte (run 50536214257) passou do TLS e do JSON, e parou na trava de drift. Nada foi aplicado.
+O diff impresso mostrou duas peças na produção que nenhuma migration nossa cria:
+
+- a função `public.rls_auto_enable()`, `security definer`, que liga a RLS em cada tabela nova do `public`;
+- o event trigger `ensure_rls`, em `ddl_command_end`, que chama a função a cada `CREATE TABLE`, `CREATE TABLE AS` e
+  `SELECT INTO`.
+
+Quem criou as duas não está provado. A documentação de RLS do Supabase diz só "To enable RLS automatically on every
+new table, see Event triggers". O dono escolheu trazê-las para as migrations.
+
+- A migration `20261219120000_rls_auto_enable.sql` é cópia byte a byte do diff, com o timestamp anterior ao do
+  esquema. Ela traz os GRANTs que o diff mostrou. Um teste pgTAP prova o trigger.
+- Uma migration nova não basta. A sombra do diff tem só as migrations que a produção já registrou, e a produção não
+  tinha nenhuma: a versão nova ficaria pendente, e o drift continuaria. Por isso a entrada `repair_applied` (seção
+  "Rodar o `migrations` à mão").
+- O diff conta a versão do `repair_applied` como aplicada. Só com o diff vazio o job roda o `migration repair
+  <versão> --status applied --yes`. Se o diff não bater, o job para sem escrever nada, nem o histórico.
+
+O que se mediu, com o CLI 3.7.0:
+
+- O `migration repair` pede `--yes` para alvo remoto. Sem ele, dá `HostedMutationConsentRequiredError`.
+- Num banco sem a `supabase_migrations.schema_migrations`, o `repair` cria a tabela e registra a versão.
+- O `db diff` ignora objetos do `supabase_admin`. Com as peças desse dono, ele pede `DROP` das duas. O drift da
+  produção mostrou `CREATE`, então lá o dono das peças é outro.
+- O `enable row level security` que o trigger repete nas nossas tabelas não gera diferença: o diff com todas as
+  migrations, depois do push, veio vazio.
+- A imagem pura do Postgres do Supabase não tem o schema `storage`, e a produção tem. A "produção" da prova roda antes
+  as migrations do storage pela `storage-api:v1.112.4`, como o CLI faz na sombra.
+
+A prova rodou no runner (run 50540004971), numa sonda temporária que saiu da branch antes do merge. A "produção" tinha
+TLS, o storage, as duas peças tiradas do diff da produção e nenhuma migration registrada:
+
+- com o `deploy.yml` da `main` (763720f): o dry-run lista as duas migrations, e o diff para com o `CREATE` das peças,
+  como na produção;
+- com o do hotfix e `repair_applied=20261219120000`: o diff vazio, o `repair`, o dry-run só com o esquema, a trava
+  liberada e o push. Depois, as duas versões no histórico, as quatro tabelas com RLS e o diff com todas as migrations
+  vazio.
 
 ### A primeira migration
 
