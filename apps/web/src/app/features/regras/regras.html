@@ -1,0 +1,127 @@
+<h1 class="title">Regras</h1>
+
+<section class="points" aria-labelledby="points-title">
+  <h2 id="points-title" class="section-title">Pontos por posição</h2>
+  @let current = view();
+  @if (current.kind === 'loading') {
+    <ckm-skeleton [lines]="6" />
+  } @else if (current.kind === 'error') {
+    <ckm-error-state [reason]="current.reason" (retry)="retry()" />
+  } @else if (current.kind === 'empty') {
+    <ckm-empty-state
+      heading="Sem campeonato por aqui"
+      text="Quando o campeonato for cadastrado, a tabela de pontos aparece aqui."
+    />
+  } @else if (current.table.columns.length === 0 || current.table.positions.length === 0) {
+    <p class="note">A tabela aparece quando o campeonato tiver pilotos e etapas.</p>
+  } @else if (current.kind === 'table') {
+    <div class="table-wrapper">
+      <table class="table">
+        <caption class="visually-hidden">
+          Pontos por posição e peso da etapa
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" class="table__position">Posição</th>
+            @for (column of current.table.columns; track column.weightTenths) {
+              <th scope="col" class="table__weight">
+                <ckm-weight-badge [weightTenths]="column.weightTenths" [isFinal]="column.includesFinal" />
+                @if (column.includesFinal) {
+                  <span class="table__final">Final</span>
+                }
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (position of current.table.positions; track position; let row = $index) {
+            <tr>
+              <th scope="row" class="table__position ckm-num">{{ position }}º</th>
+              @for (column of current.table.columns; track column.weightTenths) {
+                <td class="table__points ckm-num">{{ column.pointsByPosition[row] }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    @for (column of current.table.columns; track column.weightTenths) {
+      <section class="weight-list">
+        <h3 class="weight-list__title">
+          <ckm-weight-badge [weightTenths]="column.weightTenths" [isFinal]="column.includesFinal" />
+          @if (column.includesFinal) {
+            <span class="table__final">Final</span>
+          }
+        </h3>
+        <ol class="weight-list__items">
+          @for (position of current.table.positions; track position; let row = $index) {
+            <li class="weight-list__item ckm-num">
+              <span>{{ position }}º</span>
+              <span>{{ column.pointsByPosition[row] }} pts</span>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  }
+</section>
+
+<section class="rule" aria-labelledby="scoring-title">
+  <h2 id="scoring-title" class="section-title">Como os pontos são contados</h2>
+  <p>
+    Cada posição tem uma base. Os pontos da etapa são a base vezes o peso da etapa, arredondados para o inteiro mais
+    perto, e o meio ponto sobe. Quem completa faz pelo menos 1 ponto.
+  </p>
+  <p>
+    Quem não corre ou não completa não faz ponto de posição. Quem é desclassificado fica no último lugar entre os
+    pilotos da Copa e faz os pontos dessa posição.
+  </p>
+</section>
+
+<section class="rule" aria-labelledby="bonus-title">
+  <h2 id="bonus-title" class="section-title">Bônus</h2>
+  <ul>
+    <li>Pole position: +{{ poleBonus }} pontos, mesmo sem completar a corrida.</li>
+    <li>Volta mais rápida: +{{ fastestLapBonus }} pontos, só para quem completa a corrida.</li>
+    <li>Os dois somam, e o bônus não é multiplicado pelo peso.</li>
+  </ul>
+</section>
+
+<section class="rule" aria-labelledby="discard-title">
+  <h2 id="discard-title" class="section-title">Descarte</h2>
+  <ul>
+    <li>Cada piloto descarta {{ discardedStages }}. Conta o total da etapa, e o bônus sai junto.</li>
+    <li>A Final nunca é descartada.</li>
+    <li>
+      Quem faltou a uma etapa tem 0 nela, então ela sai primeiro. Se duas etapas empatam como a pior, sai a de número
+      menor.
+    </li>
+    <li>Etapa cancelada não entra na conta.</li>
+    <li>
+      O descarte só vale quando o campeonato tem pelo menos {{ minimumFinishedStages }} etapas concluídas, sem contar a
+      Final. Antes disso, a classificação mostra o total sem descarte.
+    </li>
+  </ul>
+</section>
+
+<section class="rule" aria-labelledby="tiebreak-title">
+  <h2 id="tiebreak-title" class="section-title">Desempate</h2>
+  <p>
+    Se dois ou mais pilotos fazem os mesmos pontos, vale esta ordem. Cada critério só separa quem ainda está empatado.
+  </p>
+  <ol>
+    <li>Mais vitórias.</li>
+    <li>Mais 2º lugares. Se continuar empatado, mais 3º lugares, e assim por diante.</li>
+    <li>Melhor posição na Final. Se o campeonato não tem Final, este critério não conta.</li>
+    <li>
+      Melhor posição na etapa mais recente em que pelo menos um dos empatados completou a corrida. Se continuar
+      empatado, a etapa anterior, e assim por diante.
+    </li>
+    <li>Sorteio feito pela organização.</li>
+  </ol>
+  <p>
+    Contam todas as etapas, inclusive a descartada, e só as posições de quem completou. Bônus não conta. Até o sorteio
+    sair, os empatados ficam na mesma posição, com o selo "empate".
+  </p>
+</section>

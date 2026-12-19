@@ -1,0 +1,125 @@
+.title {
+  margin: 0 0 var(--ckm-space-4);
+  font-size: var(--ckm-font-size-3xl);
+}
+
+.section-title {
+  margin: 0 0 var(--ckm-space-3);
+  font-size: var(--ckm-font-size-xl);
+}
+
+.points,
+.rule {
+  margin-bottom: var(--ckm-space-6);
+}
+
+.rule {
+  max-width: 65ch;
+  color: var(--ckm-text-primary);
+}
+
+.rule p,
+.rule ul,
+.rule ol {
+  margin-block: 0 var(--ckm-space-3);
+}
+
+.rule li {
+  margin-bottom: var(--ckm-space-2);
+}
+
+.note {
+  margin: 0;
+  color: var(--ckm-text-secondary);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.table-wrapper {
+  border: 1px solid var(--ckm-border-steel);
+  border-radius: var(--ckm-radius-md);
+  overflow: hidden;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background-color: var(--ckm-bg-surface);
+  color: var(--ckm-text-primary);
+}
+
+.table th,
+.table td {
+  padding: var(--ckm-space-2);
+  border-bottom: 1px solid var(--ckm-border-steel);
+  text-align: center;
+}
+
+.table thead th {
+  background-color: var(--ckm-bg-elevated);
+  vertical-align: bottom;
+}
+
+.table__position {
+  position: sticky;
+  left: 0;
+  width: 4.5rem;
+  background-color: var(--ckm-bg-elevated);
+  text-align: left;
+  font-family: var(--ckm-font-heading);
+}
+
+.table__weight {
+  display: table-cell;
+}
+
+.table__final {
+  display: block;
+  margin-top: var(--ckm-space-1);
+  font-size: var(--ckm-font-size-xs);
+  font-weight: var(--ckm-font-weight-bold);
+  text-transform: uppercase;
+  color: var(--ckm-text-primary);
+}
+
+.table__points {
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-lg);
+}
+
+.weight-list {
+  margin-bottom: var(--ckm-space-4);
+}
+
+.weight-list__title {
+  display: flex;
+  align-items: center;
+  gap: var(--ckm-space-2);
+  margin: 0 0 var(--ckm-space-2);
+  font-size: var(--ckm-font-size-base);
+}
+
+.weight-list__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--ckm-border-steel);
+  border-radius: var(--ckm-radius-md);
+  background-color: var(--ckm-bg-surface);
+}
+
+.weight-list__item {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--ckm-space-2) var(--ckm-space-3);
+  border-bottom: 1px solid var(--ckm-border-steel);
+}
