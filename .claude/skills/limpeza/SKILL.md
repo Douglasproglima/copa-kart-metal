@@ -20,5 +20,7 @@ Siga `.claude/rules/limpeza.md`. Remova só o que esta sessão criou.
    - Processo: pelo PID achado na porta, `taskkill /PID <pid> /F`. Nunca pelo nome.
    - Supabase local: `npm run db:stop`.
    - Contêiner avulso: `docker rm -v <nome>`.
-   - Pasta: se o `rm -rf` for negado, não contorne. Diga ao dono o caminho e o peso.
+   - Pasta que sobrou, criada por você (DD-036): confira que ela não está no `git worktree list` e que nada nela está
+     em uso. Apague com `MSYS_NO_PATHCONV=1 cmd /c rd /s /q "<caminho do Windows>"` e confira que sumiu. Nunca `rm -rf`,
+     `Remove-Item -Recurse` nem `find -delete`. Pasta de outra sessão: avise quem criou.
 4. **Relate** o que saiu, quanto liberou (`df -h /c` antes e depois) e o que ficou, com o motivo e até quando.

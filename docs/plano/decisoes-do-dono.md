@@ -45,6 +45,7 @@ diz qual linha ela substitui.
 | DD-033 | 19/12/2026 | A Copa tem tomada de tempo antes de cada corrida, e a pole é de quem faz a melhor volta nela. O admin lança a pole a partir da tomada de tempo, porque o resultado oficial da corrida não a traz. |
 | DD-034 | 19/12/2026 | A integração com o sistema do Kartódromo de Betim é uma fase futura, depois da v1.0, que começa por um estudo. |
 | DD-035 | 19/12/2026 | O piloto desclassificado (DC) segue a folha oficial: entra no último lugar entre os pilotos da Copa, como quem completou, e faz os pontos dessa posição, no mínimo 1. |
+| DD-036 | 19/12/2026 | Quem cria apaga. A sessão que criou uma sobra, como a pasta que o `git worktree remove` deixou, apaga ela mesma com `cmd /c rd /s /q`, depois de conferir que a pasta é dela e não está em uso. O dono não recebe pasta para apagar. O `rm -rf`, o `Remove-Item -Recurse` e o `find -delete` continuam proibidos. |
 
 ## Processo
 

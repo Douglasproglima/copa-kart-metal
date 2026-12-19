@@ -50,7 +50,8 @@ Audite a PR $ARGUMENTS. Desconfie do resumo de quem implementou e confira a evid
 - `gh pr view <n> --json state,mergedAt`. Só com `MERGED` siga.
 - Apague a branch remota, se ela ainda existir.
 - Remova o seu worktree de fora da pasta: primeiro as junctions do npm, depois `git worktree remove --force`, como diz o
-  `.claude/rules/limpeza.md`. Pare o Supabase local, se foi você que subiu.
+  `.claude/rules/limpeza.md`. Se sobrar a pasta, apague-a você mesmo, como diz a seção "Quando sobra uma pasta". Pare o
+  Supabase local, se foi você que subiu.
 - Avise o Desenvolvedor e o Planejador: o número, o squash e o que vem na fila.
 
 ## 7. Release (da `develop` para a `main`)

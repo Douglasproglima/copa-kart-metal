@@ -56,8 +56,8 @@ A PR traz um print de cada passo. Leitura de código, `curl` e teste unitário n
   partir do commit da PR: `git worktree add --detach <raiz>/.claude/worktrees/<sessão>-prova-<n> <sha>`, e ali rodar
   `npm ci` e o resto. Ao terminar, sair da pasta numa chamada anterior, apagar as junctions do npm e rodar
   `git worktree remove --force <caminho>`, como diz o `.claude/rules/limpeza.md`. Sem apagar as junctions, o `remove`
-  deixa o `node_modules` no disco. Um clone numa pasta temporária deixou 491 MB presos, porque o `rm -rf` é negado e
-  não se contorna.
+  deixa o `node_modules` no disco. Se sobrar a pasta, quem criou a apaga (DD-036). Um clone numa pasta temporária já
+  deixou 491 MB presos.
 - **Nenhum "passou" sem o comando rodado agora.** A PR cita o comando e a saída. Número dito de memória já saiu errado
   antes.
 - **Correção nasce do vermelho.** O teste da correção roda e falha antes do conserto, e a PR mostra o vermelho e o verde.
