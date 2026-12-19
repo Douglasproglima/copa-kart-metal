@@ -62,6 +62,7 @@ diz qual linha ela substitui.
 | DD-050 | 19/12/2026 | Quem completa faz no mínimo 1 ponto de posição, com qualquer peso: o mínimo de 1 vale também depois do peso, e não só na base. O peso continua de 0,1 a 5,0 (DD-004). Com os pesos de 0,5 para cima, nada muda. |
 | DD-051 | 19/12/2026 | A função `public.rls_auto_enable()` e o event trigger `ensure_rls`, que a produção tem e nenhuma migration criava, entram nas migrations. Não se apagam na produção, e a trava de drift não ganha exceção. Uma migration com timestamp anterior ao esquema as recria, e a entrada `repair_applied` do `deploy.yml` a marca como aplicada na produção, com a aprovação do dono (A-016, ADR-0011). |
 | DD-052 | 19/12/2026 | Na tela Etapas, brilha só o card da próxima etapa. A Final se destaca pelo selo do peso em `--ckm-primary`, sem o `--ckm-shadow-fire-glow` e sem o `.ckm-steel-card--active`. A regra de no máximo um brilho por tela fica como está. |
+| DD-053 | 19/12/2026 | Os pilotos mudam ao longo do ano. Quando alguém novo aparece no meio do ano, o dono decide caso a caso, na hora de lançar o resultado, sem regra fixa. Se a pessoa é piloto da Copa, ele a cadastra em `drivers`, e as etapas anteriores valem 0 para ela. Se é convidado, ela não entra no app, não vai para `race_results`, e os pilotos da Copa ficam com as posições renumeradas entre eles. |
 
 ## Processo
 
