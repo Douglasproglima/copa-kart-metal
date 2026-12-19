@@ -21,6 +21,8 @@ T2.2 (casco) ──┤                                    ├── T2.7 (aparel
 - A T2.1 e a T2.2 não tocam nenhum arquivo em comum e andam em duas sessões de Desenvolvedor.
 - Depois, cada sessão pega uma trilha. Uma faz a T2.5 e a T2.3, porque o Início usa o `ckm-stage-card` da tela de
   Etapas. A outra faz a T2.4 e a T2.6.
+- Na prática, a T2.3 entrou antes da T2.5 (#56), com um card próprio da tela. A T2.5 troca esse card pelo
+  `ckm-stage-card`.
 - Nenhuma tarefa desta fase mexe no `package.json`. Se uma precisar, diz na PR e avisa a outra sessão.
 
 ## T2.1 · feat(web): os dados no app
@@ -171,7 +173,11 @@ Pronto quando:
 
 ## T2.5 · feat(web): a tela Etapas
 
-Toca: `apps/web/src/app/features/etapas/**`, `apps/web/src/app/ui/stage-card/**`.
+Toca: `apps/web/src/app/features/etapas/**`, `apps/web/src/app/ui/stage-card/**` e o card de
+`apps/web/src/app/features/inicio/**`.
+
+O Início entrou antes desta tarefa, com um card próprio (#56). Esta tarefa cria o `ckm-stage-card` e troca o card do
+Início por ele, para a etapa ter um desenho só nas duas telas.
 
 As camadas, a direção das dependências e o que testar estão no `.claude/rules/arquitetura.md`.
 

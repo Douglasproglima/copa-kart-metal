@@ -14,7 +14,7 @@ describe('App', () => {
         { provide: SwUpdate, useValue: { isEnabled: false } },
         {
           provide: ChampionshipStore,
-          useValue: { state: signal<ChampionshipState>({ status: 'loading' }), load: vi.fn() },
+          useValue: { state: signal<ChampionshipState>({ status: 'loading' }), ensureLoaded: vi.fn() },
         },
       ],
     }).compileComponents();
