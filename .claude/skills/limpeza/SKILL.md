@@ -1,0 +1,22 @@
+---
+name: limpeza
+description: Lista e remove os temporários que esta sessão criou (worktrees, servidores, Supabase local, contêineres, saídas do Playwright e apps de sonda), seguindo .claude/rules/limpeza.md. Use ao terminar cada tarefa ou fase e antes de uma pausa.
+---
+
+Siga `.claude/rules/limpeza.md`. Remova só o que esta sessão criou.
+
+1. **Liste antes de remover.**
+   - `git worktree list` e, para cada worktree seu, `git -C <caminho> status --short` e `git -C <caminho> log origin/main..HEAD --oneline`.
+   - Portas ouvindo: `netstat -ano | grep -E ":(4200|4300|54321|54322|54323) .*LISTENING"`.
+   - `docker ps --format "{{.Names}}"` filtrando pelos nomes deste projeto.
+   - `test-results/`, `playwright-report/`, os seus arquivos em `.playwright-mcp/` e as pastas do scratchpad.
+   - O tamanho de cada item (`du -sh`).
+2. **Não remova** worktree com arquivo modificado ou commit sem enviar, nem o que outra sessão criou. Pergunte a quem criou.
+3. **Remova, um item por comando.**
+   - Worktree: saia da pasta numa chamada anterior e rode `git worktree remove --force <caminho>`. Se falhar, não rode
+     `prune`: saia da pasta e repita.
+   - Processo: pelo PID achado na porta, `taskkill /PID <pid> /F`. Nunca pelo nome.
+   - Supabase local: `npm run db:stop`.
+   - Contêiner avulso: `docker rm -v <nome>`.
+   - Pasta: se o `rm -rf` for negado, não contorne. Diga ao dono o caminho e o peso.
+4. **Relate** o que saiu, quanto liberou (`df -h /c` antes e depois) e o que ficou, com o motivo e até quando.

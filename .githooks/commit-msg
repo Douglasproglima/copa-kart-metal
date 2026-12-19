@@ -1,0 +1,25 @@
+#!/bin/sh
+message_file="$1"
+scissors_line='^# -+ >8 -+$'
+
+message_without_diff=$(tr -d '\r' < "$message_file" | sed -E "/$scissors_line/,\$d")
+
+has_co_author=$(printf '%s\n' "$message_without_diff" | grep -ciE '^[[:space:]]*co-authored-by:')
+has_tool_signature=$(printf '%s\n' "$message_without_diff" | sed 1d | grep -ciE 'generated with \[?claude code')
+if [ "$has_co_author" -gt 0 ] || [ "$has_tool_signature" -gt 0 ]; then
+    echo "" >&2
+    echo "COMMIT BLOQUEADO: a mensagem traz coautor ou assinatura de ferramenta." >&2
+    echo "Neste repositório o commit é só da conta Douglasproglima: sem Co-Authored-By e sem 'Generated with Claude Code'." >&2
+    echo "" >&2
+    exit 1
+fi
+
+message_lines=$(printf '%s\n' "$message_without_diff" | grep -vE '^(#|[[:space:]]*$)' | wc -l)
+if [ "$message_lines" -gt 1 ]; then
+    echo "" >&2
+    echo "COMMIT BLOQUEADO: a mensagem tem $message_lines linhas. Use uma linha só, curta (Conventional Commits)." >&2
+    echo "" >&2
+    exit 1
+fi
+
+exit 0

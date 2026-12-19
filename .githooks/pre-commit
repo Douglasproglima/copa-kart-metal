@@ -1,0 +1,51 @@
+#!/bin/sh
+allowed_email="douglasproglima@gmail.com"
+
+email_of() {
+    git var "$1" | sed -n 's/.*<\(.*\)>.*/\1/p' | tr '[:upper:]' '[:lower:]'
+}
+
+block_foreign_identity() {
+    role="$1"
+    email="$2"
+    if [ "$email" != "$allowed_email" ]; then
+        echo "" >&2
+        echo "COMMIT BLOQUEADO: o $role do commit é '$email'." >&2
+        echo "Este repositório só aceita a conta Douglasproglima. Outra conta obriga a reescrever o histórico." >&2
+        echo "" >&2
+        echo "Corrija antes de commitar:" >&2
+        echo "  git config user.email \"Douglasproglima@gmail.com\"" >&2
+        echo "  git config user.name \"Douglas Lima\"" >&2
+        echo "E confira se GIT_AUTHOR_EMAIL ou GIT_COMMITTER_EMAIL não estão definidas no ambiente." >&2
+        echo "Num --amend de commit com autor errado, use: git commit --amend --reset-author" >&2
+        echo "" >&2
+        exit 1
+    fi
+}
+
+block_foreign_identity "autor" "$(email_of GIT_AUTHOR_IDENT)"
+block_foreign_identity "committer" "$(email_of GIT_COMMITTER_IDENT)"
+
+staged_env_files=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)\.env(\..+)?$' | grep -v '\.env\.example$')
+if [ -n "$staged_env_files" ]; then
+    echo "" >&2
+    echo "COMMIT BLOQUEADO: arquivo de ambiente no commit:" >&2
+    echo "$staged_env_files" >&2
+    echo "Tire do stage com: git restore --staged <arquivo>" >&2
+    echo "" >&2
+    exit 1
+fi
+
+secret_value_pattern='sb_secret_[A-Za-z0-9_-]{10,}|sbp_[A-Za-z0-9]{20,}|(SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY|SUPABASE_DB_PASSWORD|SUPABASE_ACCESS_TOKEN)[[:space:]]*[=:][[:space:]]*[^[:space:]]+|eyJ[A-Za-z0-9_-]*(c2VydmljZV9yb2xl|NlcnZpY2Vfcm9sZ|zZXJ2aWNlX3JvbG)'
+secret_lines=$(git diff --cached -U0 --diff-filter=ACMR -- . ':(exclude).githooks/pre-commit' | grep -E '^\+' | grep -E "$secret_value_pattern")
+if [ -n "$secret_lines" ]; then
+    echo "" >&2
+    echo "COMMIT BLOQUEADO: o diff parece conter uma chave secreta, um token ou a senha do Supabase:" >&2
+    echo "$secret_lines" | cut -c1-120 >&2
+    echo "" >&2
+    echo "A chave secreta fica só no painel do Supabase. Se ela já saiu desta máquina, troque no painel." >&2
+    echo "" >&2
+    exit 1
+fi
+
+exit 0
