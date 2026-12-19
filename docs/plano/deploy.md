@@ -66,9 +66,14 @@ O que vale para todos os jobs:
 
 - `runs-on: ubuntu-24.04`, fixo, e não `ubuntu-latest`, para a imagem não trocar sem aviso.
 - `permissions: contents: read` no topo. Nenhum job do CI usa secret.
-- `concurrency` com o grupo `ci-${{ github.head_ref }}` e `cancel-in-progress: true`.
+- `concurrency` com o grupo `${{ github.workflow }}-${{ github.head_ref }}` e `cancel-in-progress: true`.
 - `actions/checkout` com `persist-credentials: false`. O job não precisa do token depois do checkout.
-- `actions/setup-node` com `node-version-file: .nvmrc` e `cache: npm`.
+- A instalação mora numa action local, `.github/actions/install-dependencies`: o `actions/setup-node` com
+  `node-version-file: .nvmrc` e `cache: npm`, e o `npm ci`. Sete jobs do CI e o `build` do `deploy.yml` usam a mesma.
+  Action local não precisa de SHA: ela vem do próprio commit.
+- O SHA é a versão. O `name` do step não leva a versão da action, porque o Dependabot troca o SHA e não mexe no
+  `name`, e a versão escrita ficaria errada depois do primeiro bump. A versão nova aparece no título da PR do
+  Dependabot.
 - `timeout-minutes` em cada job, com o tempo medido na T0.3 somado de uma folga.
 - O Supabase CLI roda pelo `npx supabase`, na versão do `package.json`. Não entra a action `supabase/setup-cli`.
 
@@ -116,8 +121,8 @@ entra numa PR do DevOps, antes da T2.1 ou junto dela. O Orquestrador decide quan
 
 - `npm` na raiz, que tem o único `package-lock.json`, e `github-actions`. Os dois semanais, com `target-branch: develop`.
 - Um grupo para as atualizações `minor` e `patch` de cada ecossistema, numa PR só por semana.
-- Versão principal fica fora do grupo e vem numa PR própria (`.claude/rules/dependencias.md`). Os pacotes `@angular/*`
-  ignoram a versão principal, porque ela só entra pelo `ng update`.
+- Versão principal fica fora do grupo e vem numa PR própria (`.claude/rules/dependencias.md`). Os pacotes `@angular/*` e o
+  `angular-eslint` ignoram a versão principal, porque ela só entra pelo `ng update`.
 - `commit-message` com o prefixo `chore` e o escopo `deps`. O título continua em inglês, porque é o Dependabot que
   escreve. O Orquestrador acerta o título da PR antes do squash, se quiser a descrição em português.
 - As PRs do Dependabot não precisam de secret. O CI não usa nenhum.
@@ -134,8 +139,8 @@ entra numa PR do DevOps, antes da T2.1 ou junto dela. O Orquestrador decide quan
 - `concurrency` com o grupo `deploy` e `cancel-in-progress: false`. Dois deploys nunca rodam juntos, e o que está em
   andamento termina.
 - As actions oficiais: `actions/upload-pages-artifact` com `path: dist`, e `actions/deploy-pages` no Environment
-  `github-pages`. Todas fixadas por SHA, com a versão no `name` do step. O GitHub recusa action sem SHA completo: o
-  Orquestrador ligou o `sha_pinning_required`.
+  `github-pages`. Todas fixadas por SHA. O GitHub recusa action sem SHA completo: o Orquestrador ligou o
+  `sha_pinning_required`.
 - Sem o `actions/configure-pages`, que o plano da Fase 0 cita. Ele descobre o caminho base para geradores de site, como
   o Next e o Nuxt. O build do Angular já recebe o `--base-href /copa-kart-metal/`, e a action pediria a permissão de
   ler a configuração do Pages sem uso.
