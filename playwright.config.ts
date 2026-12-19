@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4300;
+const port = Number(process.env.E2E_PORT ?? 4300);
 const appUrl = `http://localhost:${String(port)}/copa-kart-metal/`;
 
 export default defineConfig({
