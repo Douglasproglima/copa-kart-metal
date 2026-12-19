@@ -56,11 +56,11 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] Plano da Fase 2 · Planejador · #11 · 19/12/2026
 - [x] O e2e do CI com o Supabase local · DevOps · #34 · 19/12/2026
 - [x] T2.1 · Os dados no app · Desenvolvedor · #41 e #48 · 19/12/2026
-- [ ] T2.2 · O casco do app, com o brasão e os avisos de PWA · Desenvolvedor
+- [x] T2.2 · O casco do app, com o brasão e os avisos de PWA · Desenvolvedor · #47 #53 #62 · 19/12/2026
 - [ ] T2.5 · A tela Etapas · Desenvolvedor
 - [x] T2.3 · A tela Início · Desenvolvedor · #56 · 19/12/2026
 - [x] T2.4 · A tela Classificação · Desenvolvedor · #52 · 19/12/2026
-- [ ] T2.6 · A tela Regras · Desenvolvedor
+- [x] T2.6 · A tela Regras · Desenvolvedor · #62 · 19/12/2026
 - [ ] T2.7 · O roteiro no Android e no iPhone de verdade · dono
 - [ ] T2.8 · O README da Fase 2 · Desenvolvedor
 - [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
