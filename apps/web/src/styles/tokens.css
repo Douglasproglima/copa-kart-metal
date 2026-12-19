@@ -114,6 +114,11 @@ h3,
   letter-spacing: var(--ckm-letter-spacing-heading);
 }
 
+html {
+  scroll-padding-top: calc(var(--ckm-header-height) + var(--ckm-safe-top) + var(--ckm-space-2));
+  scroll-padding-bottom: calc(var(--ckm-nav-height) + var(--ckm-safe-bottom) + var(--ckm-space-2));
+}
+
 :focus-visible {
   outline: var(--ckm-focus-ring-width) solid var(--ckm-focus-ring-color);
   outline-offset: var(--ckm-focus-ring-offset);
