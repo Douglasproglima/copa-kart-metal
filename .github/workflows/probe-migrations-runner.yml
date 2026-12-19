@@ -1,0 +1,98 @@
+name: Probe migrations on the runner
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/deploy.yml
+      - .github/workflows/probe-migrations-runner.yml
+      - .github/probe/**
+
+permissions:
+  contents: read
+
+env:
+  PROBE_SECRET_URL: postgresql://postgres:probe@127.0.0.1:5433/postgres
+  STEP_BASH: bash
+
+jobs:
+  migrations-steps:
+    name: migrations-steps (${{ matrix.workflow }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        workflow: [main-d46a3d8, hotfix]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+
+      - name: Install PyYAML for the probe script
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyyaml==6.0.3
+
+      - name: Start a production-like Postgres with TLS
+        run: |
+          mkdir -p "$RUNNER_TEMP/certs"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
+            -keyout "$RUNNER_TEMP/certs/server.key" -out "$RUNNER_TEMP/certs/server.crt"
+          docker run --rm -d --name production-like -e POSTGRES_PASSWORD=probe -p 5433:5432 \
+            -v "$RUNNER_TEMP/certs:/certs-src:ro" --entrypoint sh public.ecr.aws/supabase/postgres:17.12.0.009 \
+            -c 'mkdir -p /certs && cp /certs-src/* /certs/ && chown postgres:postgres /certs/* && chmod 600 /certs/server.key && exec docker-entrypoint.sh postgres -D /etc/postgresql -c ssl=on -c ssl_cert_file=/certs/server.crt -c ssl_key_file=/certs/server.key'
+          for attempt in $(seq 1 40); do
+            docker exec production-like pg_isready -U postgres -h 127.0.0.1 && break
+            sleep 3
+          done
+          sleep 8
+          docker exec production-like psql -U postgres -h 127.0.0.1 -tAc "show ssl"
+
+      - name: Prepare a project with one pending migration
+        run: |
+          mkdir -p probe-case/supabase/migrations
+          cp supabase/config.jsonc probe-case/supabase/
+          printf 'create table public.a (id int primary key);\n' > probe-case/supabase/migrations/20260101000000_a.sql
+
+      - name: Pick the deploy.yml under test
+        env:
+          WORKFLOW_UNDER_TEST: ${{ matrix.workflow }}
+        run: |
+          if [ "$WORKFLOW_UNDER_TEST" = main-d46a3d8 ]; then
+            git show d46a3d8:.github/workflows/deploy.yml > "$RUNNER_TEMP/deploy-under-test.yml"
+          else
+            cp .github/workflows/deploy.yml "$RUNNER_TEMP/deploy-under-test.yml"
+          fi
+          grep -n "npx supabase\|shell: bash" "$RUNNER_TEMP/deploy-under-test.yml"
+
+      - name: Run the migrations job steps of the deploy.yml under test
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" .github/probe/run-migrations-steps.py \
+            "$RUNNER_TEMP/deploy-under-test.yml" probe-case normal "$PROBE_SECRET_URL"
+
+      - name: Production-like database has the migration
+        run: |
+          docker exec production-like psql -U postgres -h 127.0.0.1 -tAc \
+            "select version from supabase_migrations.schema_migrations; select to_regclass('public.a');"
+
+      - name: A CLI failure in the middle of a pipe fails only with the job shell
+        if: matrix.workflow == 'hotfix'
+        working-directory: probe-case
+        run: |
+          failing='npx supabase migration list --agent no --output-format json --remote="postgresql://postgres:wrong@127.0.0.1:5433/postgres?sslmode=require" | tail -n 1 | tee "$RUNNER_TEMP/failing.json"'
+          if bash --noprofile --norc -eo pipefail -c "$failing"; then
+            echo "::error::The job shell did not stop on the failing CLI"
+            exit 1
+          fi
+          echo "With shell: bash (pipefail), the failing CLI stops the step"
+          if ! bash -e -c "$failing"; then
+            echo "::error::Expected bash -e alone to hide the failing CLI"
+            exit 1
+          fi
+          echo "With bash -e alone, the same pipe passes. This is the hole the job shell closes"
