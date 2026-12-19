@@ -29,6 +29,9 @@ O Dependabot só avisa (DD-049). O commit dele sairia com o autor `dependabot[bo
 Douglasproglima (`.claude/rules/git-workflow.md`).
 
 - Ele abre uma PR semanal agrupada contra a `develop`, uma para npm e uma para as GitHub Actions.
+- Ele não avisa a versão principal do que é preso ao Angular: o `@angular/*`, o `typescript` (também a versão menor) e
+  as ferramentas de lint e de teste. Essas sobem com o `ng update`, numa PR própria. A lista está no
+  `.github/dependabot.yml`.
 - A PR do bot nunca é mergeada. O Orquestrador passa a atualização a quem é dono do arquivo:
   - npm, ao Desenvolvedor;
   - GitHub Actions, ao DevOps.

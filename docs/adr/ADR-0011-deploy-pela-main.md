@@ -29,6 +29,9 @@ DD-047). O plano tem o detalhe de cada job; este ADR guarda a decisão.
   - Não há token de acesso da conta no GitHub.
 - A integração nativa do Supabase com o GitHub fica desligada (DD-044).
 - O esquema da Fase 1 vai à produção pela release `v0.2.0`, que prova o caminho antes da `v1.0.0` (DD-045).
+- O `deploy.yml` também tem a entrada `apply_migrations` no `workflow_dispatch`. Ela roda o job de migrations à mão,
+  com a aprovação do dono e a trava de migration destrutiva ligada. Serve para aplicar o esquema quando o push na
+  `main` não traz migration nova, como depois de um hotfix do próprio workflow (#55).
 - O CI tem oito jobs obrigatórios, todos sem secret. As actions são só as do GitHub, fixadas por SHA.
 - O keep-alive roda uma vez por dia, só com a chave publicável (DD-046). O Orquestrador confere todo mês se o GitHub
   não o desligou pelos 60 dias sem atividade.
@@ -51,3 +54,19 @@ DD-047). O plano tem o detalhe de cada job; este ADR guarda a decisão.
     aprova deploy;
   - o `db reset` com `--remote` também está negado, e o `db push` e o `db dump` pedem confirmação.
 - Se o keep-alive for desligado e ninguém perceber, o projeto pausa, e o app mostra o cache até o dono reativar.
+
+## O que a `v0.2.0` ensinou
+
+O job de migrations falhou fechado duas vezes na `v0.2.0`, sem aplicar nada no banco de produção. As duas correções
+foram hotfix na `main`, com o ok do dono. O detalhe está no `docs/plano/deploy.md`.
+
+| PR | O defeito | A correção |
+|---|---|---|
+| #55 | O `PGSSLMODE: require` valia para toda conexão do CLI, inclusive a do banco de sombra que ele sobe no runner, sem TLS | O TLS vai só na URL da produção, com `?sslmode=require` |
+| #57 | Fora do Claude Code, o CLI do Supabase escreve texto, e o job lia JSON. O passo também rodava com `bash -e`, sem `pipefail` | `--agent no --output-format json` nos comandos que o job lê, e `shell: bash` no job |
+
+Os dois escaparam pelo mesmo motivo: a prova rodou dentro do Claude Code, e não no runner. O CLI detecta o agente pelas
+variáveis de ambiente e muda a saída, e o shell da prova não era o do YAML. A regra virou o `.claude/rules/testes.md`:
+o que roda no GitHub Actions se prova no runner, ou imitando ele, sem as variáveis de agente e com o shell do YAML.
+
+A tag da `v0.2.0` não foi criada. A primeira tag com o esquema na produção é a `v0.2.1`.
