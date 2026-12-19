@@ -90,8 +90,8 @@ Pronto quando: a mensagem foi enviada, e o dono relata as dúvidas de instalaç�
 
 ## T3.4 · O dia da corrida, sábado, 16/01/2027
 
-Quem faz: o dono lança, e o Orquestrador confere. Se o dono correr, alguém de confiança anota a pole e guarda o PDF para
-ele.
+Quem faz: o dono lança, depois da corrida, mesmo quando corre (DD-041). O Orquestrador confere. Se o dono correr,
+alguém de confiança anota a pole e guarda o PDF para ele.
 
 | Horário | O que acontece | Quem |
 |---|---|---|
@@ -111,8 +111,9 @@ Como ler o PDF (guia da T1.5, DD-033 e DD-035):
 - a posição é a da folha, reordenada só entre os pilotos da Copa;
 - NC e EX são "não completou": sem posição e sem volta mais rápida;
 - DC entra no último lugar entre os pilotos da Copa, como quem completou, e faz os pontos dessa posição;
-- a volta mais rápida é a melhor volta da sessão, no rodapé;
-- a pole não está no PDF da corrida: vem da tomada de tempo.
+- a volta mais rápida é a melhor volta entre os pilotos da Copa, na primeira página. Se um convidado fez a melhor volta
+  da sessão, ela vai para o melhor piloto da Copa (DD-040);
+- a pole não está no PDF da corrida: vem da tomada de tempo, e é do melhor piloto da Copa nela (DD-040).
 
 Pronto quando: a etapa está `finished` na produção, e o aviso foi dado no grupo.
 
@@ -160,14 +161,8 @@ sai à mão.
 
 ## A confirmar com o dono
 
-Sem resposta até segunda-feira, 11/01/2027, vale a recomendação.
-
-- **O horário da tomada de tempo em 16/01.** Recomendação: o dono pergunta ao kartódromo na reserva e põe aqui.
-- **A pole e a volta mais rápida quando um convidado de fora da Copa faz a melhor volta.** Recomendação: o bônus fica
-  com o melhor piloto da Copa naquela sessão, como a posição, que já é reordenada só entre os pilotos da Copa. O PDF
-  traz a melhor volta de cada piloto na primeira página.
-- **Quem lança se o dono estiver correndo.** Recomendação: o próprio dono, depois da corrida. Outra pessoa só anota a
-  pole e guarda o PDF.
+- **O horário da tomada de tempo em 16/01.** O dono ainda não sabe. Fica a confirmar com o kartódromo até
+  segunda-feira, 11/01/2027, e entra na tabela da T3.4.
 
 ## O que não entra nesta fase
 
@@ -182,13 +177,14 @@ Sem resposta até segunda-feira, 11/01/2027, vale a recomendação.
 
 ## Anexo A: a folha de exemplo do ensaio
 
-Fictícia, no formato do PDF oficial (A-009). Nenhum nome real. Tomada de tempo: a pole é do Piloto F.
+Fictícia, no formato do PDF oficial (A-009). Nenhum nome real. Na tomada de tempo, a melhor volta é do Convidado X, e a
+melhor entre os pilotos da Copa é do Piloto F: a pole é do Piloto F (DD-040).
 
 | Folha | Kart | Piloto | Melhor volta | Situação |
 | :---: | :---: | --- | --- | --- |
 | 1 | 7 | Piloto C | 46,812 | |
-| 2 | 15 | Convidado X | 46,905 | Não é da Copa |
-| 3 | 3 | Piloto A | 46,511 | Melhor volta da sessão |
+| 2 | 15 | Convidado X | 46,402 | Não é da Copa. Melhor volta da sessão |
+| 3 | 3 | Piloto A | 46,511 | Melhor volta entre os pilotos da Copa: o bônus é dele (DD-040) |
 | 4 | 12 | Piloto F | 46,990 | |
 | 5 | 5 | Piloto B | 47,204 | |
 | 6 | 9 | Piloto H | 47,388 | |

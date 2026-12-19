@@ -221,8 +221,11 @@ O README ganha a seção do admin, escrita para quem lança os dados pelo Table 
   - NC (não classificado) e EX (excluído) são "não completou": sem posição, e 0 ponto de posição;
   - DC (desclassificado) segue a folha: entra no último lugar entre os pilotos da Copa, com `completed = true`, e faz
     os pontos dessa posição, no mínimo 1 (DD-035);
-  - a volta mais rápida é a melhor volta da sessão, do rodapé, e só vale para quem completou;
-  - a pole não está no resultado da corrida: ela vem da tomada de tempo antes dela (DD-033);
+  - a volta mais rápida é a melhor volta entre os pilotos da Copa, e só vale para quem completou. Se um convidado de
+    fora fez a melhor volta da sessão, o bônus vai para o melhor piloto da Copa (DD-040). A melhor volta de cada piloto
+    está na primeira página do PDF;
+  - a pole não está no resultado da corrida: ela vem da tomada de tempo antes dela (DD-033), e é do melhor piloto da
+    Copa nessa sessão, mesmo que um convidado tenha feito a melhor volta (DD-040);
 - marcar a etapa como `finished` só depois de lançar todas as linhas;
 - cancelar uma etapa;
 - registrar o sorteio no `draw_order` quando o app mostrar o selo "empate";
