@@ -191,7 +191,8 @@ O desenho do workflow, com os jobs `build`, `pages` e `smoke` e a saída de emer
 e no ADR-0011. O job `migrations` entra depois, na T1.3.
 
 - Roda só em `push` na `main`, que é a release ou o hotfix.
-- Usa as actions oficiais do Pages (`configure-pages`, `upload-pages-artifact`, `deploy-pages`), fixadas por SHA.
+- Usa as actions oficiais do Pages `upload-pages-artifact` e `deploy-pages`, fixadas por SHA. Sem o `configure-pages`:
+  o `--base-href` já resolve o caminho, e a action pediria permissão sem uso (`docs/plano/deploy.md`).
 - `permissions` mínimas: `pages: write` e `id-token: write`, com `contents: read` para o checkout.
 - `concurrency` com o grupo `pages` e sem cancelar o deploy em andamento, para não haver dois deploys juntos.
 - No GitHub, o Pages tem a fonte "GitHub Actions". Quem configura é o Orquestrador.

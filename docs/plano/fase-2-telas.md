@@ -67,6 +67,10 @@ Pronto quando:
 - Um e2e no projeto `android`, com o seed, lê o campeonato atual. Com `context.setOffline(true)` e a página recarregada,
   o dado continua na tela.
 - O `grep` pela chave secreta e por `service_role` no `dist` e no repositório volta vazio. A PR mostra o comando.
+- O cabeçalho `apikey` é provado fora do banco local, que não o valida (A-013):
+  - o teste de cada serviço de `data/`, com o `HttpTestingController`, confere o `apikey` em toda requisição;
+  - no e2e, uma rota do Playwright (`page.route`) responde 401 a qualquer chamada a `/rest/v1/` sem o `apikey`, como a
+    produção faz. O e2e passa com ela ligada.
 
 ## T2.2 · feat(web): o casco do app
 
