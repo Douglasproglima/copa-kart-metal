@@ -24,3 +24,5 @@ export default defineConfig({
     timeout: 300_000,
   },
 });
+
+export const lintProbe: any = 1;
