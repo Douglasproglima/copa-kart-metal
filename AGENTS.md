@@ -9,9 +9,11 @@ grátis para os dados.
 1. `docs/ESTADO.md`: em que fase estamos, o que está em andamento e o próximo passo de cada sessão.
 2. `docs/ROADMAP.md`: as fases e as tarefas, com o que já terminou.
 3. `CLAUDE.md` e `.claude/rules/`: as regras do projeto. Valem para qualquer agente, não só para o Claude.
-4. `docs/plano/decisoes-do-dono.md`: as decisões do dono, com data. Nos pontos que trata, vale acima do prompt inicial.
-5. `docs/adr/`: as decisões de arquitetura.
-6. `docs/plano/achados.md`: os defeitos e riscos encontrados, e o que foi feito com cada um.
+4. `.claude/rules/arquitetura.md` e o ADR-0010: as camadas, a direção das dependências, o que não se cria e o que
+   testar. Leia antes de escrever código.
+5. `docs/plano/decisoes-do-dono.md`: as decisões do dono, com data. Nos pontos que trata, vale acima do prompt inicial.
+6. `docs/adr/`: as decisões de arquitetura.
+7. `docs/plano/achados.md`: os defeitos e riscos encontrados, e o que foi feito com cada um.
 
 O plano de cada fase está em `docs/plano/`.
 

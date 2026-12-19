@@ -46,6 +46,8 @@ diz qual linha ela substitui.
 | DD-034 | 19/12/2026 | A integração com o sistema do Kartódromo de Betim é uma fase futura, depois da v1.0, que começa por um estudo. |
 | DD-035 | 19/12/2026 | O piloto desclassificado (DC) segue a folha oficial: entra no último lugar entre os pilotos da Copa, como quem completou, e faz os pontos dessa posição, no mínimo 1. |
 | DD-036 | 19/12/2026 | Quem cria apaga. A sessão que criou uma sobra, como a pasta que o `git worktree remove` deixou, apaga ela mesma com `cmd /c rd /s /q`, depois de conferir que a pasta é dela e não está em uso. O dono não recebe pasta para apagar. O `rm -rf`, o `Remove-Item -Recurse` e o `find -delete` continuam proibidos. |
+| DD-037 | 19/12/2026 | Mesmo sendo um projeto simples e para amigos, a engenharia não fica de lado: Clean Code, SOLID, DRY, KISS, YAGNI, teste unitário que entrega valor e E2E, sem overengineering. Está no `.claude/rules/arquitetura.md` e no ADR-0010. |
+| DD-038 | 19/12/2026 | O `packages/shared` tem cobertura mínima de 100% de ramos, e o teste falha abaixo disso. O app Angular não tem limite de cobertura. |
 
 ## Processo
 

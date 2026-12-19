@@ -2,10 +2,13 @@
 
 ## O que cada camada prova
 
+O que testar e o que não testar em cada camada do código está no `.claude/rules/arquitetura.md`. Aqui ficam a
+ferramenta e o comando.
+
 | Camada | Ferramenta | Prova | Comando |
 |---|---|---|---|
-| Regra pura | Vitest, em `packages/shared` | Ordenar a classificação, desempate, formatar tempo | `npm test` |
-| Componente e serviço | Vitest com `TestBed` e `HttpTestingController` | A tela mostra o que o serviço entrega nos três estados | `npm test` |
+| Domínio | Vitest, em `packages/shared`, com 100% de ramos (DD-038) | As regras do regulamento | `npm test` |
+| Dados, estado, telas e UI | Vitest com `TestBed` e `HttpTestingController` | Os três estados de cada tela | `npm test` |
 | Banco | pgTAP, em `supabase/tests/` | RLS ligada, leitura anônima, nenhuma escrita anônima | `npm run db:test` |
 | Ponta a ponta | Playwright, em `apps/web/e2e/` | O build de produção, no caminho do GitHub Pages, contra o Supabase local com seed | `npm run e2e` |
 | Aparelho real | Android e iPhone de verdade | Instalação, abrir sem internet, atualização | Roteiro abaixo |

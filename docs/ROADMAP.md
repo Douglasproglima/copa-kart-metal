@@ -39,6 +39,7 @@ Plano: `docs/plano/fase-0-esqueleto.md`.
 
 Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 
+- [ ] T1.0 · As regras de arquitetura no lint e na cobertura · Desenvolvedor
 - [ ] T1.1 · O esquema com campeonatos · Desenvolvedor
 - [ ] T1.2 · A apuração em `packages/shared` · Desenvolvedor
 - [ ] Ok do dono para o `link` e o `db push` na produção · dono

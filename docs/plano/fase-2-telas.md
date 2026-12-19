@@ -29,6 +29,8 @@ Toca: `apps/web/src/environments/**`, `apps/web/angular.json` (as configuraçõe
 `apps/web/src/app/state/**`, `apps/web/ngsw-config.json`, `apps/web/e2e/support/**`, `.github/workflows/ci.yml` (só o
 job `e2e`).
 
+As camadas, a direção das dependências e o que testar estão no `.claude/rules/arquitetura.md`.
+
 A configuração do Supabase, que a Fase 0 deixou para cá:
 
 - Um arquivo de ambiente por configuração de build, com a URL do projeto e a chave publicável.
@@ -72,6 +74,8 @@ Toca: `apps/web/src/app/app.routes.ts`, `apps/web/src/app/app.config.ts`, `apps/
 `apps/web/src/app/ui/**` (só os componentes listados aqui), `apps/web/src/assets/icons/**`,
 `apps/web/public/brand/**`, `scripts/generate-brand.mjs`.
 
+As camadas, a direção das dependências e o que testar estão no `.claude/rules/arquitetura.md`.
+
 - Rotas com `loadComponent`: `/inicio`, `/classificacao`, `/etapas` e `/regras`. A raiz e qualquer caminho desconhecido
   vão para `/inicio`. Cada rota troca o `<title>`.
 - `ckm-app-header`: o wordmark à esquerda e o contexto à direita, como "Após a Etapa 3". Sem etapa concluída, o
@@ -107,7 +111,9 @@ Pronto quando:
 
 ## T2.3 · feat(web): a tela Início
 
-Toca: `apps/web/src/app/pages/inicio/**`, `apps/web/src/app/ui/countdown/**`.
+Toca: `apps/web/src/app/features/inicio/**`, `apps/web/src/app/ui/countdown/**`.
+
+As camadas, a direção das dependências e o que testar estão no `.claude/rules/arquitetura.md`.
 
 - A próxima etapa: a primeira `upcoming` com data, pela ordem do número. O card mostra o número, o título, o local, o
   peso e a contagem regressiva (`ckm-countdown`, em dias, horas e minutos, atualizando a cada 60 s). A Final aparece em
@@ -125,8 +131,10 @@ Pronto quando:
 
 ## T2.4 · feat(web): a tela Classificação
 
-Toca: `apps/web/src/app/pages/classificacao/**`, `apps/web/src/app/ui/segmented-tabs/**`,
+Toca: `apps/web/src/app/features/classificacao/**`, `apps/web/src/app/ui/segmented-tabs/**`,
 `apps/web/src/app/ui/ranking-row/**`, `apps/web/src/app/ui/discard-badge/**`.
+
+As camadas, a direção das dependências e o que testar estão no `.claude/rules/arquitetura.md`.
 
 O modelo visual é `docs/plano/referencias/05-tela-classificacao-proposta.png`.
 
@@ -155,7 +163,9 @@ Pronto quando:
 
 ## T2.5 · feat(web): a tela Etapas
 
-Toca: `apps/web/src/app/pages/etapas/**`, `apps/web/src/app/ui/stage-card/**`.
+Toca: `apps/web/src/app/features/etapas/**`, `apps/web/src/app/ui/stage-card/**`.
+
+As camadas, a direção das dependências e o que testar estão no `.claude/rules/arquitetura.md`.
 
 - Todas as etapas do campeonato atual, na ordem do número. Não são sempre 7.
 - Cada `ckm-stage-card` mostra:
@@ -174,7 +184,9 @@ Pronto quando:
 
 ## T2.6 · feat(web): a tela Regras
 
-Toca: `apps/web/src/app/pages/regras/**`.
+Toca: `apps/web/src/app/features/regras/**`.
+
+As camadas, a direção das dependências e o que testar estão no `.claude/rules/arquitetura.md`.
 
 - A tabela de pontos do campeonato atual (DD-019):
   - uma coluna por peso distinto, na ordem do peso, com a coluna da Final indicada;
