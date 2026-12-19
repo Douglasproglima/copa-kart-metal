@@ -37,6 +37,7 @@ diz qual linha ela substitui.
 | DD-025 | 19/12/2026 | O README cresce a cada fase. O texto dos Créditos passa pelo dono antes do merge. |
 | DD-026 | 19/12/2026 | A licença é MIT, com o titular Douglasproglima. |
 | DD-027 | 19/12/2026 | A licença MPL-2.0 é liberada só para ferramenta de teste, que fica nas `devDependencies` e não vai para o app. O caso é o `@axe-core/playwright` e o `axe-core`, que ele puxa. |
+| DD-028 | 19/12/2026 | Na v1.0, o resultado da etapa é digitado à mão no Table Editor. Importar o resultado do site do Kartódromo de Betim é evolução posterior. A corrida de 16/01/2027 sai no site do kartódromo com o nome "COPA KART METAL - 2027". |
 
 ## Processo
 

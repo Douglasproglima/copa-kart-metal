@@ -66,6 +66,14 @@ O plano da fase ainda vai ser escrito. As tarefas abaixo são o esboço aprovado
 - [ ] Lançar o resultado da Etapa 1 · dono
 - [ ] Conferir a classificação no celular depois do lançamento · Orquestrador
 
+## Depois da v1.0 (evoluções)
+
+Backlog. Nada daqui entra na v1.0, e nenhum item vira tarefa antes de ter plano e ADR. Se as fases da v1.0 terminarem
+antes de 10/01/2027, as evoluções começam.
+
+- [ ] Importar o resultado da etapa do site de resultados do Kartódromo de Betim. Os riscos estão nos achados A-009 a
+  A-011
+
 ## Mudanças no roadmap
 
 | Data | O que mudou | Por quê |
@@ -76,3 +84,4 @@ O plano da fase ainda vai ser escrito. As tarefas abaixo são o esboço aprovado
 | 19/12/2026 | Node 26 como versão do projeto. | O Angular 22 aceita o Node 22, 24 e 26, e o 26 é LTS desde 28/10/2026. Aprovado pelo Orquestrador. |
 | 19/12/2026 | A licença MPL-2.0 entrou para ferramenta de teste. | Decisão do dono: o `@axe-core/playwright` e o `axe-core` são MPL-2.0 e só rodam nos testes. |
 | 19/12/2026 | Uma segunda sessão de desenvolvimento entrou. | Decisão do dono: a T0.2 e a T0.4 andam juntas. |
+| 19/12/2026 | Entrou a seção "Depois da v1.0 (evoluções)", com a importação do resultado do site do kartódromo. | O dono quer evoluir o app depois da v1.0. Se as fases da v1.0 terminarem antes de 10/01/2027, as evoluções começam. |
