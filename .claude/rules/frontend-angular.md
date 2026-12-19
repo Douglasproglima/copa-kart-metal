@@ -13,10 +13,8 @@
 
 ## Acesso aos dados
 
-- Um serviço por recurso (pilotos, etapas, resultados, classificação). Componente nunca chama o Supabase direto.
-- O serviço é o único lugar que conhece a URL e o formato da resposta. Mudou o formato no banco, muda um serviço só.
-- A regra que dá para escrever sem I/O (ordenar a classificação, calcular a diferença para o líder, formatar o tempo de
-  volta) mora em `packages/shared`, como função pura, com teste no Vitest.
+- Onde mora cada coisa (serviço, store, tela, UI e regra pura) e quem importa quem estão no
+  `.claude/rules/arquitetura.md`.
 - Toda tela trata os três estados que o celular vê de verdade: carregando, sem internet com o dado em cache, e erro. O
   projeto grátis do Supabase pausa depois de dias sem uso, e a tela de erro precisa dizer isso de um jeito que o piloto
   entenda.

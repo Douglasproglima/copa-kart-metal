@@ -10,15 +10,50 @@ Começa depois da T0.1 e da T0.2 mergeadas, porque usa os scripts `db:*`, o Vite
 ```text
 T1.1 (banco) ──── T1.3 (produção) ──┬── T1.4 (keep-alive)
                                     └── T1.5 (README do admin)
-T1.2 (apuração) ─────────────────────────────────────────────
+T1.0 (lint) ── T1.2 (apuração) ──────────────────────────────
 ```
 
+- A T1.0 vem antes da T1.2 e de toda a Fase 2, para o primeiro código de domínio e de tela já nascer dentro da
+  arquitetura. Ela anda junto com a T1.1, que não toca nenhum arquivo dela.
 - A T1.1 e a T1.2 não tocam nenhum arquivo em comum e podem andar em duas sessões de Desenvolvedor. A T1.2 não depende
   dos tipos gerados: ela tem os próprios tipos de entrada, e quem converte a linha do banco nesses tipos é o serviço do
   app, na Fase 2.
 - A T1.3 espera a T1.1 mergeada, o projeto de produção criado pelo dono e o ok dele na conversa.
 - A T1.4 entra logo depois da T1.3, para o projeto não pausar.
-- Nenhuma tarefa desta fase mexe no `package.json`. Se uma precisar, ela diz na PR e avisa a outra sessão.
+- Só a T1.0 mexe no `package.json` e no `package-lock.json`. Se outra precisar, ela diz na PR e avisa a outra sessão.
+
+## T1.0 · chore: as regras de arquitetura no lint e na cobertura
+
+Toca: `eslint.config.js`, `packages/shared/package.json`, `packages/shared/vitest.config.ts`, `package.json` e
+`package-lock.json` (só o `@vitest/coverage-v8`).
+
+A regra é a do `.claude/rules/arquitetura.md`, e o porquê está no ADR-0010. As pastas ainda não existem: o lint vale
+para elas desde já.
+
+No `eslint.config.js`, por pasta, com o `no-restricted-imports` e o `no-restricted-syntax` do próprio ESLint, sem
+pacote novo:
+
+- `packages/shared/src/**`: não importa `@angular/*`, `rxjs`, nada de `apps/` nem o `database.types`. Não usa
+  `Date.now()`, `new Date()` sem argumento nem `Math.random()`. O próprio `database.types.ts` fica fora da regra.
+- `apps/web/src/app/ui/**`: não importa `data/`, `state/`, `features/`, `layout/` nem o `HttpClient`.
+- `apps/web/src/app/features/**` e `apps/web/src/app/layout/**`: não importam `data/` nem o `HttpClient`.
+- `apps/web/src/app/state/**`: não importa `features/`, `layout/` nem `ui/`.
+- Fora de `apps/web/src/app/data/**`: ninguém importa o `database.types` nem o `environment` com a URL do Supabase.
+  Para o lint enxergar quem usa o `database.types`, ele se importa pelo próprio caminho, e não pelo `index.ts` do
+  pacote.
+- Em todo `.ts`: `complexity` até 10, `max-depth` até 3 e `max-params` até 3.
+
+A cobertura: o `npm test` do `packages/shared` roda com o `@vitest/coverage-v8` e falha abaixo de 100% de ramos
+(DD-038). O `database.types.ts` e o `index.ts` ficam fora da conta. Sem exceção por arquivo nem por linha.
+
+Pronto quando:
+
+- Cada regra do lint tem o vermelho na PR. Um arquivo de sonda na pasta proibida, fora do commit, faz o
+  `npm run lint` falhar com a mensagem da regra. Sem a sonda, o lint passa. A PR traz as duas saídas de cada regra.
+- O vermelho da cobertura: uma função com um `if` sem teste em `packages/shared`, fora do commit, faz o `npm test`
+  falhar. A PR traz a saída.
+- `npm run lint`, `npm test` e `npm run build` limpos no esqueleto da Fase 0.
+- `npm audit` limpo, e a PR diz o pacote novo, a licença e o motivo (`.claude/rules/dependencias.md`).
 
 ## T1.1 · feat(db): o esquema com campeonatos
 
@@ -70,6 +105,9 @@ Pronto quando:
 
 Toca: `packages/shared/src/scoring/**` e o `index.ts` de `packages/shared`, se ele exportar o módulo.
 
+As camadas, a direção das dependências e o que testar estão no `.claude/rules/arquitetura.md`. A
+apuração é domínio: não lê o relógio, não sorteia e não importa nada do app nem do banco.
+
 A regra é a do ADR-0008, com a conta do ADR-0003, em funções puras com nomes em inglês. Os nomes abaixo são sugestão:
 
 - `basePoints(position)` e `stagePoints(weightTenths, position)`.
@@ -92,6 +130,7 @@ Os testes:
 - A tabela de 2027 do ADR-0008 inteira, copiada para o teste como dado.
 - O exemplo do regulamento: A = 244 e 215, B = 248 e 232, com a Etapa 5 descartada para o A no empate com a 6.
 - Quem não completou faz 0. A pole sem completar soma 2. A volta mais rápida sem completar não soma.
+- O DC, lançado no último lugar com `completed = true`, faz os pontos dessa posição (DD-035).
 - Etapa futura e etapa cancelada não entram, mesmo com resultado lançado.
 - Descarte:
   - com 1 etapa concluída, não vale;

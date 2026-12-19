@@ -58,6 +58,9 @@ GitHub Pages ──▶ PWA Angular ──▶ service worker: o app em cache e a 
 
 ## Princípios
 
+- **Engenharia sem overengineering.** Pedido do dono: Clean Code, SOLID, DRY, KISS, YAGNI, teste que entrega valor e
+  E2E. As camadas, a direção das dependências, o que não se cria e o que testar estão no `.claude/rules/arquitetura.md`
+  e no ADR-0010.
 - **KISS e YAGNI.** A solução mais simples que atende o pedido. Abstração nova só na terceira repetição real. Nada de
   servidor próprio enquanto uma tabela, uma view ou a própria RLS resolverem.
 - **O que a chave publicável lê é público na internet.** A RLS é a única porta. Toda tabela nasce com RLS ligada e só com
@@ -119,6 +122,7 @@ Douglasproglima, sem coautor e com mensagem de uma linha, no commit e de novo no
 | PWA, service worker e GitHub Pages | `.claude/rules/pwa-github-pages.md` |
 | Supabase, RLS, migrations e segredos | `.claude/rules/supabase.md` |
 | Ambiente de testes e verificação | `.claude/rules/testes.md` |
+| Camadas, dependências e o que testar | `.claude/rules/arquitetura.md` |
 | Limpeza de temporários | `.claude/rules/limpeza.md` |
 | Dependências | `.claude/rules/dependencias.md` |
 | Estilo de escrita | `.claude/rules/escrita.md` |

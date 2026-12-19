@@ -40,5 +40,6 @@ O que fica mais fácil, o que fica mais difícil e o que precisa ser vigiado.
 | [ADR-0006](ADR-0006-um-tema-escuro.md) | Um tema só, escuro, com o design system Dark Industrial | aceito |
 | [ADR-0007](ADR-0007-testes-e-acessibilidade.md) | Testes em quatro camadas e acessibilidade WCAG 2.2 AA medida | aceito |
 | [ADR-0008](ADR-0008-regulamento.md) | O regulamento: pontos, bônus, descarte e desempate, para qualquer número de pilotos e etapas | aceito |
+| [ADR-0010](ADR-0010-arquitetura-do-app.md) | O app em quatro camadas, com a direção das dependências imposta pelo lint | aceito |
 
 O número 0009 não será usado: o rascunho dele foi absorvido pelo ADR-0008.

@@ -76,5 +76,6 @@ Uma mudança de tabela, coluna ou view muda um contrato. A PR que muda prova, el
 
 ## Código no servidor
 
-Nenhum, enquanto uma tabela, uma view ou uma função SQL resolverem. Se um dia precisar, é uma Edge Function do Supabase, que
-roda em Deno e não em Node, e a decisão vira ADR.
+A conta da pontuação nunca vai para o banco: ela é do domínio (`.claude/rules/arquitetura.md`, ADR-0003). Para o resto,
+nenhum código no servidor enquanto uma tabela, uma view ou uma função SQL resolverem. Se um dia precisar, é uma Edge
+Function do Supabase, que roda em Deno e não em Node, e a decisão vira ADR.

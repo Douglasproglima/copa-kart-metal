@@ -27,6 +27,9 @@ Audite a PR $ARGUMENTS. Desconfie do resumo de quem implementou e confira a evid
 - Banco: RLS na tabela nova, política só de leitura, view com `security_invoker`, tipos regenerados, teste pgTAP.
 - Segredo: nenhuma chave secreta, senha ou `.env`.
 - Código sem comentário.
+- Arquitetura (`.claude/rules/arquitetura.md`): a direção das dependências, e os dois desvios, o atalho e a abstração
+  sem uso. O que o lint não pega, a revisão pega.
+- Testes que entregam valor: regra nova com teste, e nenhum teste de getter, snapshot ou mock do domínio.
 
 ## 4. Usar o produto
 
