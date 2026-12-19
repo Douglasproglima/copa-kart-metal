@@ -83,6 +83,10 @@ Na tabela `championships`, crie uma linha com o `name` (por exemplo, `Copa 2027`
 tem `is_current` marcado. Só um campeonato pode ficar marcado. Para trocar, primeiro desmarque o anterior e depois marque o
 novo.
 
+<p align="center">
+  <img src="docs/images/admin-championships.png" alt="Tabela championships no Table Editor do Supabase, com os dois campeonatos de exemplo" width="720">
+</p>
+
 ### 2. Cadastrar os pilotos
 
 Na tabela `drivers`, uma linha por piloto do campeonato:
@@ -93,6 +97,10 @@ Na tabela `drivers`, uma linha por piloto do campeonato:
 - `draw_order`: deixe vazio. Veja o sorteio, mais abaixo.
 
 O mesmo amigo em dois campeonatos são dois cadastros.
+
+<p align="center">
+  <img src="docs/images/admin-drivers.png" alt="Tabela drivers no Table Editor, com pilotos de exemplo" width="720">
+</p>
 
 ### 3. Cadastrar as etapas
 
@@ -107,6 +115,12 @@ Na tabela `stages`, uma linha por etapa:
 - `is_final`: marque na Final. No máximo uma por campeonato, em qualquer etapa. O campeonato pode não ter Final.
 - `status`: começa em `upcoming`. Não mude à mão antes da hora (veja o passo 5).
 
+O Studio mostra a hora em UTC: as 18:00 de Brasília aparecem como `21:00:00+00`. Isso é o esperado.
+
+<p align="center">
+  <img src="docs/images/admin-stages.png" alt="Tabela stages no Table Editor, com as etapas de exemplo e a hora em UTC" width="720">
+</p>
+
 ### 4. Lançar o resultado de uma etapa
 
 Na tabela `race_results`, **uma linha por piloto do campeonato**, com a folha oficial do kartódromo (o PDF ou o site) ao
@@ -120,6 +134,10 @@ lado:
 | `pole` | Marcado no piloto da pole. No máximo um por etapa |
 | `fastest_lap` | Marcado no piloto da volta mais rápida. No máximo um por etapa, e só quem completou |
 | `kart_number` | O número do kart, de 1 a 999. Opcional |
+
+<p align="center">
+  <img src="docs/images/admin-race-results.png" alt="Tabela race_results no Table Editor, com os resultados de exemplo" width="720">
+</p>
 
 De onde vem cada dado:
 
