@@ -61,6 +61,7 @@ diz qual linha ela substitui.
 | DD-049 | 19/12/2026 | O Dependabot só avisa. A PR dele é fechada sem merge, porque o commit sairia com o autor `dependabot[bot]`. Uma sessão refaz a atualização numa PR própria, com a conta Douglasproglima, citando a PR do bot. Regras em `.claude/rules/dependencias.md`. |
 | DD-050 | 19/12/2026 | Quem completa faz no mínimo 1 ponto de posição, com qualquer peso: o mínimo de 1 vale também depois do peso, e não só na base. O peso continua de 0,1 a 5,0 (DD-004). Com os pesos de 0,5 para cima, nada muda. |
 | DD-051 | 19/12/2026 | A função `public.rls_auto_enable()` e o event trigger `ensure_rls`, que a produção tem e nenhuma migration criava, entram nas migrations. Não se apagam na produção, e a trava de drift não ganha exceção. Uma migration com timestamp anterior ao esquema as recria, e a entrada `repair_applied` do `deploy.yml` a marca como aplicada na produção, com a aprovação do dono (A-016, ADR-0011). |
+| DD-052 | 19/12/2026 | Na tela Etapas, brilha só o card da próxima etapa. A Final se destaca pelo selo do peso em `--ckm-primary`, sem o `--ckm-shadow-fire-glow` e sem o `.ckm-steel-card--active`. A regra de no máximo um brilho por tela fica como está. |
 
 ## Processo
 
