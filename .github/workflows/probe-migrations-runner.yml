@@ -1,0 +1,106 @@
+name: Probe migrations on the runner
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/deploy.yml
+      - .github/workflows/probe-migrations-runner.yml
+      - .github/probe/**
+      - supabase/migrations/**
+
+permissions:
+  contents: read
+
+env:
+  PROBE_SECRET_URL: postgresql://postgres:probe@127.0.0.1:5433/postgres
+  STEP_BASH: bash
+
+jobs:
+  migrations-steps:
+    name: migrations-steps (${{ matrix.workflow }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        workflow: [main-763720f, hotfix]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+
+      - name: Install PyYAML for the probe script
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyyaml==6.0.3
+
+      - name: Start a production-like Postgres with TLS
+        run: |
+          mkdir -p "$RUNNER_TEMP/certs"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
+            -keyout "$RUNNER_TEMP/certs/server.key" -out "$RUNNER_TEMP/certs/server.crt"
+          docker run --rm -d --name production-like -e POSTGRES_PASSWORD=probe -p 5433:5432 \
+            -v "$RUNNER_TEMP/certs:/certs-src:ro" --entrypoint sh public.ecr.aws/supabase/postgres:17.12.0.009 \
+            -c 'mkdir -p /certs && cp /certs-src/* /certs/ && chown postgres:postgres /certs/* && chmod 600 /certs/server.key && exec docker-entrypoint.sh postgres -D /etc/postgresql -c ssl=on -c ssl_cert_file=/certs/server.crt -c ssl_key_file=/certs/server.key'
+          for attempt in $(seq 1 40); do
+            docker exec production-like pg_isready -U postgres -h 127.0.0.1 && break
+            sleep 3
+          done
+          sleep 8
+          docker exec production-like psql -U postgres -h 127.0.0.1 -tAc "show ssl"
+
+      - name: Give production-like the storage schema, as the hosted project has
+        run: |
+          docker run --rm --network container:production-like \
+            -e DATABASE_URL=postgresql://supabase_storage_admin:probe@127.0.0.1:5432/postgres \
+            -e TENANT_ID=stub -e REGION=stub -e GLOBAL_S3_BUCKET=stub -e STORAGE_BACKEND=file \
+            -e FILE_STORAGE_BACKEND_PATH=/tmp -e AUTH_JWT_SECRET=stub-secret-stub-secret-stub-secret-12 \
+            -e ANON_KEY=stub -e SERVICE_KEY=stub \
+            public.ecr.aws/supabase/storage-api:v1.112.4 node dist/scripts/migrate-call.js
+          docker exec production-like psql -U postgres -h 127.0.0.1 -tAc "select to_regclass('storage.buckets')"
+
+      - name: Give production-like the two pieces the production diff printed, with no migration history
+        run: |
+          docker cp .github/probe/production-pieces.sql production-like:/tmp/production-pieces.sql
+          docker exec production-like psql -v ON_ERROR_STOP=1 -U postgres -h 127.0.0.1 -q -f /tmp/production-pieces.sql
+          docker exec production-like psql -U postgres -h 127.0.0.1 -tAc \
+            "select pg_get_userbyid(evtowner), evtenabled from pg_event_trigger where evtname = 'ensure_rls'; select to_regclass('supabase_migrations.schema_migrations') is null as no_history;"
+
+      - name: Pick the deploy.yml under test
+        env:
+          WORKFLOW_UNDER_TEST: ${{ matrix.workflow }}
+        run: |
+          if [ "$WORKFLOW_UNDER_TEST" = main-763720f ]; then
+            git show 763720f:.github/workflows/deploy.yml > "$RUNNER_TEMP/deploy-under-test.yml"
+            echo "" > "$RUNNER_TEMP/repair-applied"
+          else
+            cp .github/workflows/deploy.yml "$RUNNER_TEMP/deploy-under-test.yml"
+            echo 20261219120000 > "$RUNNER_TEMP/repair-applied"
+          fi
+          grep -n "repair\|npx supabase" "$RUNNER_TEMP/deploy-under-test.yml"
+
+      - name: Run the migrations job steps of the deploy.yml under test
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" .github/probe/run-migrations-steps.py \
+            "$RUNNER_TEMP/deploy-under-test.yml" . normal "$PROBE_SECRET_URL" "$(cat "$RUNNER_TEMP/repair-applied")"
+
+      - name: Production-like matches every migration, and the tables have RLS
+        run: |
+          docker exec production-like psql -U postgres -h 127.0.0.1 -tAc \
+            "select version from supabase_migrations.schema_migrations order by 1; select relname, relrowsecurity from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' order by 1;"
+          drift=$(npx supabase db diff --agent no --output-format json --remote="$PROBE_SECRET_URL?sslmode=require" | tail -n 1 | jq -er '.diff')
+          if [ -n "$(printf '%s' "$drift" | tr -d '[:space:]')" ]; then
+            echo "::error::Production-like differs from all the migrations"
+            printf '%s\n' "$drift"
+            exit 1
+          fi
+          echo "The shadow with every migration matches production-like"
