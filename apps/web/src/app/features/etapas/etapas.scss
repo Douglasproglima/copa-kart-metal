@@ -1,0 +1,12 @@
+.title {
+  margin: 0 0 var(--ckm-space-4);
+  font-size: var(--ckm-font-size-3xl);
+}
+
+.stages {
+  display: grid;
+  gap: var(--ckm-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

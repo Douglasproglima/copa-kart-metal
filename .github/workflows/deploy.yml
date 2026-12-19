@@ -9,10 +9,18 @@ on:
         description: Publish the Angular safety worker to unregister a broken service worker
         type: boolean
         default: false
+      apply_migrations:
+        description: Run the migrations job, with the destructive migration guard on
+        type: boolean
+        default: false
       dump_done:
         description: The owner dumped the production data, so the migrations job may apply a destructive migration
         type: boolean
         default: false
+      repair_applied:
+        description: Version of a migration production already has outside the history. The job marks it as applied, without running it, only if production matches it
+        type: string
+        default: ''
 
 permissions: {}
 
@@ -43,10 +51,12 @@ jobs:
         id: new-migrations
         env:
           BEFORE: ${{ github.event.before }}
+          APPLY_MIGRATIONS: ${{ inputs.apply_migrations }}
           DUMP_DONE: ${{ inputs.dump_done }}
+          REPAIR_APPLIED: ${{ inputs.repair_applied }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            echo "found=$DUMP_DONE" >> "$GITHUB_OUTPUT"
+            if [ "$APPLY_MIGRATIONS" = true ] || [ "$DUMP_DONE" = true ] || [ -n "$REPAIR_APPLIED" ]; then echo "found=true"; else echo "found=false"; fi >> "$GITHUB_OUTPUT"
             exit 0
           fi
           added=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- supabase/migrations/)
@@ -75,13 +85,17 @@ jobs:
     needs: build
     if: needs.build.outputs.has-new-migrations == 'true'
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 20
     permissions:
       contents: read
     environment: supabase-production
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-      PGSSLMODE: require
+      PRODUCTION_DB_URL: ${{ secrets.SUPABASE_DB_URL }}?sslmode=require
+      REPAIR_APPLIED: ${{ inputs.repair_applied }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -91,6 +105,7 @@ jobs:
       - name: The database secret is set and its password is masked
         run: |
           test -n "$SUPABASE_DB_URL" || { echo "::error::Environment secret SUPABASE_DB_URL is empty"; exit 1; }
+          case "$SUPABASE_DB_URL" in *\?*) echo "::error::SUPABASE_DB_URL must have no query string, the job appends sslmode=require"; exit 1 ;; esac
           password=${SUPABASE_DB_URL#*://*:}
           echo "::add-mask::${password%@*}"
 
@@ -98,25 +113,47 @@ jobs:
         uses: ./.github/actions/install-dependencies
 
       - name: List the migrations production already has
-        run: npx supabase migration list --remote="$SUPABASE_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/migration-list.json"
+        run: npx supabase migration list --agent no --output-format json --remote="$PRODUCTION_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/migration-list.json"
 
-      - name: List the migrations this release would apply
-        run: npx supabase db push --dry-run --remote="$SUPABASE_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/dry-run.json"
+      - name: The version to mark as applied is the oldest pending migration
+        run: |
+          if [ -z "$REPAIR_APPLIED" ]; then
+            echo "No migration to mark as applied"
+            exit 0
+          fi
+          [[ "$REPAIR_APPLIED" =~ ^[0-9]{14}$ ]] || { echo "::error::repair_applied must be a 14-digit migration version"; exit 1; }
+          files=(supabase/migrations/"$REPAIR_APPLIED"_*.sql)
+          [ "${#files[@]}" -eq 1 ] && [ -f "${files[0]}" ] || { echo "::error::No single migration file has version $REPAIR_APPLIED"; exit 1; }
+          oldest_pending=$(jq -r '[.migrations[] | select(.remote == "") | .local] | min // empty' "$RUNNER_TEMP/migration-list.json")
+          [ "$oldest_pending" = "$REPAIR_APPLIED" ] || { echo "::error::repair_applied must be the oldest pending migration, which is ${oldest_pending:-none}"; exit 1; }
+          echo "Version $REPAIR_APPLIED is the oldest pending migration: ${files[0]}"
 
       - name: Stop if the production schema changed outside the migrations
         run: |
           applied="$RUNNER_TEMP/applied"
           mkdir -p "$applied/supabase/migrations"
           cp supabase/config.jsonc "$applied/supabase/"
-          for version in $(jq -r '.migrations[] | select(.remote != "") | .remote' "$RUNNER_TEMP/migration-list.json"); do
+          applied_versions=$(jq -r '.migrations[] | select(.remote != "") | .remote' "$RUNNER_TEMP/migration-list.json")
+          for version in $applied_versions $REPAIR_APPLIED; do
             cp supabase/migrations/"$version"_*.sql "$applied/supabase/migrations/"
           done
-          drift=$(npx supabase db diff --remote="$SUPABASE_DB_URL" --workdir "$applied" | tail -n 1 | jq -er '.diff')
+          drift=$(npx supabase db diff --agent no --output-format json --remote="$PRODUCTION_DB_URL" --workdir "$applied" | tail -n 1 | jq -er '.diff')
           if [ -n "$(printf '%s' "$drift" | tr -d '[:space:]')" ]; then
             echo "::error::Production differs from the migrations it already has. Someone changed the schema in the dashboard. The owner decides what to do."
             printf '%s\n' "$drift"
             exit 1
           fi
+
+      - name: Mark the migration production already has as applied, without running it
+        run: |
+          if [ -z "$REPAIR_APPLIED" ]; then
+            echo "No migration to mark as applied"
+            exit 0
+          fi
+          npx supabase migration repair "$REPAIR_APPLIED" --status applied --agent no --output-format json --remote="$PRODUCTION_DB_URL" --yes | tail -n 1 | tee "$RUNNER_TEMP/repair.json"
+
+      - name: List the migrations this release would apply
+        run: npx supabase db push --dry-run --agent no --output-format json --remote="$PRODUCTION_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/dry-run.json"
 
       - name: Stop if a pending migration drops or deletes data
         if: ${{ !inputs.dump_done }}
@@ -136,7 +173,7 @@ jobs:
           esac
 
       - name: Apply the pending migrations
-        run: npx supabase db push --remote="$SUPABASE_DB_URL" --yes
+        run: npx supabase db push --agent no --remote="$PRODUCTION_DB_URL" --yes
 
   pages:
     name: pages

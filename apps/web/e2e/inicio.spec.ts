@@ -43,12 +43,12 @@ test.describe('tela Início, com o seed', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize(phoneViewport);
     await page.goto('inicio');
-    await expect(page.locator('.next h2')).toBeVisible();
+    await expect(page.locator('.next')).toBeVisible();
   });
 
   test('shows the next stage with its place, date, weight and a countdown', async ({ page }) => {
     const card = page.locator('.next');
-    await expect(card.locator('h2')).toHaveText('Etapa 5');
+    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Etapa 5');
     await expect(card).toContainText('Kartódromo Exemplo');
     await expect(card).toContainText('13/03 às 18:00');
     await expect(card.locator('ckm-weight-badge')).toContainText('Peso 1,5x');
@@ -106,8 +106,8 @@ test.describe('tela Início, com dados fabricados', () => {
   test('highlights the Final', async ({ page }) => {
     await serveStages(page, [finalRow(1, '2099-04-24T21:00:00+00:00')]);
     await page.goto('inicio');
-    await expect(page.locator('.next')).toHaveClass(/ckm-steel-card--active/);
-    await expect(page.locator('.next h2')).toHaveText('Etapa 1 · Final');
+    await expect(page.locator('.next .ckm-steel-card--active')).toHaveCount(1);
+    await expect(page.locator('.next').getByRole('heading', { level: 2 })).toHaveText('Final');
   });
 
   test('says the championship is over when there is no stage left', async ({ page }) => {

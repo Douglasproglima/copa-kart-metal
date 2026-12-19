@@ -22,22 +22,11 @@
   />
 } @else {
   @if (featured(); as next) {
-    <section class="next ckm-steel-card" [class.ckm-steel-card--active]="next.isFinal" aria-labelledby="next-heading">
-      <div class="next__top">
-        <p class="next__label">Próxima corrida</p>
-        <ckm-weight-badge [weightTenths]="next.weightTenths" [isFinal]="next.isFinal" />
-      </div>
-      <h2 id="next-heading" class="next__heading">{{ next.heading }}</h2>
-      @if (next.location) {
-        <p class="next__location">{{ next.location }}</p>
-      }
+    <ckm-stage-card class="next" [stage]="next.card" [headingLevel]="2">
       @if (next.startsAt; as startsAt) {
-        <p class="next__when">{{ next.when }}</p>
         <ckm-countdown [target]="startsAt" />
-      } @else {
-        <p class="next__when">Data a definir</p>
       }
-    </section>
+    </ckm-stage-card>
   } @else {
     <section class="next ckm-steel-card" aria-labelledby="ended-heading">
       <h2 id="ended-heading" class="next__heading">O campeonato terminou</h2>
