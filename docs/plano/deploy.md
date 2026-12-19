@@ -254,20 +254,45 @@ Entra no `deploy.yml` pela T1.3, entre o `build` e o `pages`.
    commit. Se não trouxe, o `migrations` é pulado sem pedir aprovação, e o `pages` segue.
 2. O `migrations` roda no Environment `supabase-production`, que espera o dono aprovar.
 3. Os passos, com o Supabase CLI do `package.json` e `--remote="$SUPABASE_DB_URL"`:
+   - o secret existe, e a senha dele entra no `::add-mask::`, para não aparecer sozinha num log;
    - `npx supabase migration list --remote=...`, para a rodada mostrar o que já está lá e o que é novo;
    - `npx supabase db push --dry-run --remote=...`, para mostrar o que vai rodar;
-   - `npx supabase db diff --remote=...`. Saída com qualquer SQL para o job. Alguém mexeu no esquema pelo painel, e quem
-     resolve é o dono;
+   - `npx supabase db diff --remote=...`, só com as migrations que a produção já tem (abaixo). Saída com qualquer SQL
+     para o job. Alguém mexeu no esquema pelo painel, e quem resolve é o dono;
    - a trava de migration destrutiva (abaixo);
-   - `npx supabase db push --remote=...`.
+   - `npx supabase db push --remote=... --yes`.
 4. O `--remote=<url>` dispensa o `link` e o token de acesso da conta. Pelo `--help` da 3.7.0, as permissões de token só
    se aplicam ao `--remote` sem URL. O `--linked` e o `--db-url` estão obsoletos na versão 3 e saem na 4.
 5. O `db diff` cria um banco de sombra no Docker. O runner `ubuntu-24.04` tem Docker.
+6. O job roda com `PGSSLMODE=require`. Medido com o CLI 3.7.0: sem ele, o CLI aceita conexão sem TLS e só avisa. Com
+   ele, recusa o servidor sem TLS, com exit 1 e sem a senha na mensagem.
+7. O `pages` roda se o `build` passou e o `migrations` passou ou foi pulado. O `smoke`, se o `pages` passou. Sem isso,
+   o GitHub pula o `pages` toda vez que o `migrations` é pulado. Se o dono recusar a aprovação, o `migrations` falha, e
+   o app novo não publica.
+
+### O `db diff` antes do push, o que se mediu
+
+Medido em 19/12/2026, com o CLI 3.7.0, contra um Postgres descartável na imagem do Supabase, no lugar da produção:
+
+- O banco de sombra recebe **todas** as migrations locais, as pendentes inclusive. Com uma migration nova, o diff contra
+  a produção sai com um `DROP TABLE` da tabela nova. Rodado como estava no plano, o job pararia em toda release com
+  migration.
+- Por isso o job monta uma pasta com o `config.jsonc` do projeto e só as migrations que o `migration list` diz que a
+  produção já tem, e roda o `db diff --workdir` nela. Com a produção em dia, o diff sai vazio. Com uma tabela criada
+  pelo painel, sai o `CREATE TABLE` dela.
+- O `db diff` sai com exit 0 nos dois casos. O job lê o campo `diff` do JSON que o CLI escreve na última linha.
+- O banco de sombra só tem o schema `storage` com o storage ligado na config. Com ele desligado, a migration da T1.1
+  falha no `insert into storage.buckets`. O `config.jsonc` do projeto o liga.
+- Nesta máquina, o banco de sombra às vezes não fica pronto a tempo, e o CLI sai sem JSON. O job para antes do push,
+  porque o `jq -e` falha. Para repetir: "Re-run failed jobs", que pede a aprovação do dono de novo.
 
 ### A trava de migration destrutiva
 
-- O job procura, nas migrations novas, `drop table`, `drop column`, `drop schema`, `truncate` e `delete from`, sem
-  diferenciar maiúscula. Se achar, ele para antes do push e diz qual arquivo e qual linha.
+- O job procura `drop table`, `drop column`, `drop schema`, `truncate` e `delete from`, sem diferenciar maiúscula, nas
+  migrations que o `db push --dry-run` lista como pendentes. É a lista exata do que o push vai aplicar, também no
+  `workflow_dispatch`. Se achar, ele para antes do push e diz qual arquivo e qual linha.
+- A trava falha fechada: se o `grep` não conseguir ler um arquivo, o job para. Um `if grep` simples trataria o erro como
+  "não achou" e deixaria passar, o que se viu num teste.
 - O dono faz o dump na máquina dele: `npx supabase db dump --data-only --remote=<url> -f <arquivo fora do repositório>`.
 - Depois, o Orquestrador roda o `deploy.yml` pelo `workflow_dispatch` com a entrada `dump_done: true`, e o dono aprova
   de novo no Environment.
