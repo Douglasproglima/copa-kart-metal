@@ -57,6 +57,9 @@ worktree. Um `db:stop` de uma sessão derrubou o banco no meio da prova de outra
 - Acessibilidade com `@axe-core/playwright` em cada tela, em 390x844, no tema escuro, que é o único. Bloqueia contraste
   e violação `critical`. O resto entra na PR como aviso.
 - Cada tela também em 320 px de largura, sem rolagem horizontal.
+- O zoom de 200% se mede de três jeitos: 1280 px com zoom de 200%, a fonte padrão em 32 px pelo `Page.setFontSizes` do
+  CDP (só no Chromium), e 320 px. O `font-size` forçado no `html` não serve, porque as media queries em rem não
+  acompanham (`.claude/rules/design-system.md`).
 - `test-results/` e `playwright-report/` ficam no `.gitignore` e saem depois de lidos.
 
 ## O roteiro no aparelho de verdade

@@ -87,7 +87,13 @@ Além das regras acima, cada tela cumpre:
 
 - Contraste de 4,5:1 para texto, 3:1 para texto grande e 3:1 para borda de controle, ícone ativo e foco (1.4.3 e
   1.4.11).
-- Zoom de 200% sem perder conteúdo (1.4.4) e nada de rolagem horizontal em 320 px (1.4.10).
+- Zoom de 200% sem perder conteúdo (1.4.4) e nada de rolagem horizontal em 320 px (1.4.10). Mede-se de três jeitos:
+  - 1280 px de largura com zoom de 200%;
+  - a fonte padrão do navegador em 32 px, pelo `Page.setFontSizes` do CDP, que imita o "Tamanho da fonte" do Android;
+  - 320 px de largura.
+  - O `font-size` forçado no `html` não serve: as media queries em rem não acompanham.
+- Altura de barra e de cabeçalho em rem, nunca em px. Com a fonte do sistema maior, a altura em px cortava o wordmark e
+  deixava o `scroll-padding` curto.
 - Nada corta nem se sobrepõe com o espaçamento de texto aumentado: linha 1,5x, parágrafo 2x, letra 0,12x e palavra
   0,16x (1.4.12).
 - Imagem que informa tem `alt`. Ícone decorativo tem `aria-hidden="true"` (1.1.1).
@@ -107,8 +113,8 @@ mostra, passa pelo Planejador antes.
 |---|---|---|
 | `.ckm-steel-card` | Classe do `tokens.css` para caixa de informação | `--active` só no card da próxima etapa, que tem a contagem (DD-052) |
 | `ckm-button` | Botão. `variant`: `primary`, `secondary` ou `ghost`. `size`: `md` (48 px) ou `lg` (56 px). `loading`, `disabled`, `fullWidth` | `<button type="button">`, ou `<a>` quando navega. `disabled` com `aria-disabled`, `loading` com `aria-busy` |
-| `ckm-app-header` | Cabeçalho de 56 px mais a área segura do topo | À esquerda, o wordmark. À direita, o contexto, como "Após a Etapa 3" |
-| `ckm-bottom-nav` | Barra fixa com Início, Classificação, Etapas e Regras | Ícone de 24 px e rótulo sempre visível. Ativo em `--ckm-primary`, com `aria-current="page"`. Área segura da base |
+| `ckm-app-header` | Cabeçalho de `3.5rem` (56 px na fonte padrão) mais a área segura do topo. Em rem, para crescer com a fonte do sistema | À esquerda, o wordmark. À direita, o contexto, como "Após a Etapa 3" |
+| `ckm-bottom-nav` | Barra fixa de `4rem` (64 px na fonte padrão) com Início, Classificação, Etapas e Regras | Ícone de 24 px e rótulo sempre visível. Ativo em `--ckm-primary`, com `aria-current="page"`. Área segura da base |
 | `ckm-segmented-tabs` | Abas Geral e Por etapa (DD-017) | `role="tablist"`, `role="tab"` e `aria-selected`. Não há aba de bônus |
 | `ckm-ranking-row` | Uma linha da classificação: posição, variação, apelido, pontos, bônus e selos | Ver abaixo |
 | `ckm-weight-badge` | O peso da etapa | Ver abaixo |
