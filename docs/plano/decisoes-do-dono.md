@@ -60,6 +60,7 @@ diz qual linha ela substitui.
 | DD-048 | 19/12/2026 | A segunda sessão de desenvolvimento se chama `DESENVELVEDOR-AUXILIAR-KART-METAL-1.0`, com "DESENVELVEDOR", o nome com que o dono a abriu. Ela ocupa a vaga do `DESENVOLVEDOR-2-KART-METAL-1.0` da DD-103. Se o dono renomear a sessão, o `CLAUDE.md` e o `.claude/rules/sessoes.md` acompanham. |
 | DD-049 | 19/12/2026 | O Dependabot só avisa. A PR dele é fechada sem merge, porque o commit sairia com o autor `dependabot[bot]`. Uma sessão refaz a atualização numa PR própria, com a conta Douglasproglima, citando a PR do bot. Regras em `.claude/rules/dependencias.md`. |
 | DD-050 | 19/12/2026 | Quem completa faz no mínimo 1 ponto de posição, com qualquer peso: o mínimo de 1 vale também depois do peso, e não só na base. O peso continua de 0,1 a 5,0 (DD-004). Com os pesos de 0,5 para cima, nada muda. |
+| DD-051 | 19/12/2026 | A função `public.rls_auto_enable()` e o event trigger `ensure_rls`, que a produção tem e nenhuma migration criava, entram nas migrations. Não se apagam na produção, e a trava de drift não ganha exceção. Uma migration com timestamp anterior ao esquema as recria, e a entrada `repair_applied` do `deploy.yml` a marca como aplicada na produção, com a aprovação do dono (A-016, ADR-0011). |
 
 ## Processo
 

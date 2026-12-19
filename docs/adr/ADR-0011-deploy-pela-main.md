@@ -70,3 +70,17 @@ variáveis de ambiente e muda a saída, e o shell da prova não era o do YAML. A
 o que roda no GitHub Actions se prova no runner, ou imitando ele, sem as variáveis de agente e com o shell do YAML.
 
 A tag da `v0.2.0` não foi criada. A primeira tag com o esquema na produção é a `v0.2.1`.
+
+Na aplicação do esquema, a trava de drift parou o job (A-016). A produção tinha duas peças que nenhuma migration cria: a
+função `public.rls_auto_enable()`, um `event_trigger` com `security definer`, e o event trigger `ensure_rls`, em
+`ddl_command_end`. As duas ligam a RLS em toda tabela nova do `public`. O dono decidiu trazê-las para as migrations
+(DD-051):
+
+- uma migration com timestamp anterior ao esquema recria as duas peças como estão na produção;
+- a entrada `repair_applied` do `workflow_dispatch` marca essa migration como aplicada na produção, com a aprovação do
+  dono no Environment;
+- a prova roda no runner, como manda o `.claude/rules/testes.md`.
+
+O `security definer` da `rls_auto_enable()` tem motivo: é o desenho do Supabase, e a migration copia a produção para a
+trava de drift comparar igual. Pelo que a DevOps leu na produção, ela liga a RLS em toda tabela nova do `public`, na
+mesma direção da regra do projeto.
