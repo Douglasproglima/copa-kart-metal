@@ -33,8 +33,12 @@ O que fica mais fácil, o que fica mais difícil e o que precisa ser vigiado.
 | ADR | Decisão | Estado |
 |---|---|---|
 | [ADR-0001](ADR-0001-banco-com-campeonatos.md) | O banco guarda os campeonatos e o resultado bruto de cada etapa, no Supabase grátis | aceito |
+| [ADR-0002](ADR-0002-api-so-le.md) | A API só lê, e o admin lança tudo pelo painel do Supabase | aceito |
 | [ADR-0003](ADR-0003-apuracao-em-packages-shared.md) | A apuração é calculada uma vez só, em `packages/shared`, com a conta em inteiros | aceito |
+| [ADR-0004](ADR-0004-stack-e-estilo.md) | Monorepo npm com Angular 22, TypeScript puro compartilhado e CSS nativo, sem Tailwind | aceito |
+| [ADR-0005](ADR-0005-pwa-no-github-pages.md) | PWA no GitHub Pages, que abre sem internet com a última classificação | aceito |
+| [ADR-0006](ADR-0006-um-tema-escuro.md) | Um tema só, escuro, com o design system Dark Industrial | aceito |
+| [ADR-0007](ADR-0007-testes-e-acessibilidade.md) | Testes em quatro camadas e acessibilidade WCAG 2.2 AA medida | aceito |
 | [ADR-0008](ADR-0008-regulamento.md) | O regulamento: pontos, bônus, descarte e desempate, para qualquer número de pilotos e etapas | aceito |
 
-Os números 0002 e 0004 a 0007 entram na próxima PR de ADRs. O 0009 do rascunho foi absorvido pelo ADR-0008 e não será
-usado.
+O número 0009 não será usado: o rascunho dele foi absorvido pelo ADR-0008.
