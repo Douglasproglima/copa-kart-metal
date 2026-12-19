@@ -29,7 +29,7 @@ async function checkFocusedElementIsNotCovered(page: Page): Promise<FocusCheck |
       const top = document.elementFromPoint(x, y);
       return top !== null && !element.contains(top) && !top.contains(element);
     });
-    const label = (element.getAttribute('aria-label') ?? element.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const label = (element.getAttribute('aria-label') ?? element.textContent).replace(/\s+/g, ' ').trim();
     return { label: label.slice(0, 40), coveredPoints: covered.length, testedPoints: inside.length };
   });
 }
