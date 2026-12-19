@@ -1,0 +1,14 @@
+<p class="countdown" role="timer" [attr.aria-label]="spokenText()">
+  <span class="unit">
+    <span class="value ckm-num">{{ remaining().days }}</span>
+    <span class="name">{{ dayLabel() }}</span>
+  </span>
+  <span class="unit">
+    <span class="value ckm-num">{{ remaining().hours }}</span>
+    <span class="name">h</span>
+  </span>
+  <span class="unit">
+    <span class="value ckm-num">{{ remaining().minutes }}</span>
+    <span class="name">min</span>
+  </span>
+</p>
