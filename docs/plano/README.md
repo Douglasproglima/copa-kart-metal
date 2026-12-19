@@ -1,6 +1,6 @@
 # Plano do Copa Kart Metal
 
-Mantido pelo Planejador. O Executor lê e não altera.
+Mantido pelo Planejador. O Desenvolvedor lê e não altera.
 
 ## A fonte de verdade
 
@@ -12,7 +12,7 @@ prompt, o prompt prevalece. O repositório é público: o prompt não leva nome 
 - Uma fase por arquivo: `fase-N-<assunto>.md`. Cada fase tem as tarefas, e cada tarefa tem o que fazer, os consumidores que
   ela toca e o critério "Pronto quando", que se confere de fora.
 - Uma tarefa é uma PR. Duas tarefas pequenas e da mesma área podem ir juntas, e o plano diz quando.
-- A fase só fecha quando o Auditor usa o produto publicado e confere cada "Pronto quando".
+- A fase só fecha quando o Orquestrador usa o produto publicado e confere cada "Pronto quando".
 - Decisão que vale além da tarefa vira ADR em `docs/adr/`.
 
 ## Estado das fases

@@ -1,7 +1,7 @@
 ---
 name: nova-tarefa
-description: Cria a branch de uma tarefa a partir da main atualizada, num worktree próprio da sessão, com o hook de commit ligado e as dependências instaladas. Use quando o Executor for começar uma tarefa do plano ou uma correção.
-argument-hint: "<nome-da-tarefa> [feat|fix|chore|docs]"
+description: Cria a branch de uma tarefa a partir da develop atualizada, num worktree próprio da sessão, com o hook de commit ligado e as dependências instaladas. Use quando o Desenvolvedor for começar uma tarefa do plano ou uma correção.
+argument-hint: "<nome-da-tarefa> [feat|fix|chore|docs|hotfix]"
 ---
 
 Prepare a tarefa: $ARGUMENTS
@@ -11,9 +11,11 @@ Prepare a tarefa: $ARGUMENTS
    comando de correção do `.githooks/pre-commit`.
 3. Monte o nome: `<tipo>/<nome>`, com o tipo do argumento (`feat` por padrão). Minúsculo, sem acento, palavras separadas
    por hífen.
-4. Atualize a base: `git fetch origin` e confira que `origin/main` é a ponta que você espera.
+4. Atualize a base: `git fetch origin` e confira que `origin/develop` é a ponta que você espera. Hotfix sai de
+   `origin/main` (`.claude/rules/git-workflow.md`).
 5. Crie o worktree com caminho absoluto, a partir da raiz do repositório:
-   `git worktree add -b <tipo>/<nome> <raiz>/.claude/worktrees/executor-<nome> origin/main`.
+   `git worktree add -b <tipo>/<nome> <raiz>/.claude/worktrees/desenvolvedor-<nome> origin/develop`, ou
+   `origin/main` para hotfix.
    Antes, veja em `git worktree list` se já existe um worktree seu que dá para reaproveitar.
 6. Dentro do worktree: `git config core.hooksPath .githooks` e `npm ci`.
 7. Leia a tarefa no `docs/plano/` e as regras de `.claude/rules/` que ela toca antes de escrever a primeira linha.

@@ -22,9 +22,9 @@ O pacote novo é dito na PR, com o motivo.
 
 ## Dependabot
 
-- PR semanal agrupada contra a `main`, uma para npm e uma para as GitHub Actions.
+- PR semanal agrupada contra a `develop`, uma para npm e uma para as GitHub Actions.
 - Ler o changelog antes de aprovar. Versão principal nova é decisão, não rotina: entra numa PR própria, com o que mudou.
-- PR do Dependabot também passa pelo Auditor, com o CI verde.
+- PR do Dependabot também passa pelo Orquestrador, com o CI verde.
 
 ## Quando uma vulnerabilidade trava o CI
 
