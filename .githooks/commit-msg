@@ -1,0 +1,20 @@
+#!/bin/sh
+message_file="$1"
+
+if grep -qiE '^[[:space:]]*co-authored-by:|generated with \[?claude code' "$message_file"; then
+    echo "" >&2
+    echo "COMMIT BLOQUEADO: a mensagem traz coautor ou assinatura de ferramenta." >&2
+    echo "Neste repositório o commit é só da conta Douglasproglima: sem Co-Authored-By e sem 'Generated with Claude Code'." >&2
+    echo "" >&2
+    exit 1
+fi
+
+message_lines=$(grep -vE '^[[:space:]]*(#|$)' "$message_file" | wc -l)
+if [ "$message_lines" -gt 1 ]; then
+    echo "" >&2
+    echo "COMMIT BLOQUEADO: a mensagem tem $message_lines linhas. Use uma linha só, curta (Conventional Commits)." >&2
+    echo "" >&2
+    exit 1
+fi
+
+exit 0
