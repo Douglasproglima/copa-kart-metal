@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationCancel, NavigationEnd, NavigationError, Router, RouterOutlet } from '@angular/router';
 import { filter, map, take } from 'rxjs';
+import { ChampionshipStore } from '../../state/championship-store';
 import { AppHeader } from '../../ui/app-header/app-header';
 import { BottomNav } from '../../ui/bottom-nav/bottom-nav';
 import { InstallPrompt } from '../../ui/install-prompt/install-prompt';
@@ -23,15 +24,48 @@ export class Shell {
   protected readonly connectivity = inject(ConnectivityService);
   protected readonly update = inject(UpdateService);
   protected readonly install = inject(InstallService);
-  protected readonly starting = toSignal(
+  private readonly store = inject(ChampionshipStore);
+
+  private readonly firstScreenLoaded = toSignal(
     inject(Router).events.pipe(
       filter(
         (event) =>
           event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError,
       ),
       take(1),
-      map(() => false),
+      map(() => true),
     ),
-    { initialValue: true },
+    { initialValue: false },
   );
+
+  private readonly firstDataSettled = toSignal(
+    toObservable(this.store.state).pipe(
+      filter((state) => state.status !== 'loading'),
+      take(1),
+      map(() => true),
+    ),
+    { initialValue: false },
+  );
+
+  protected readonly starting = computed(() => !this.firstScreenLoaded() || !this.firstDataSettled());
+
+  protected readonly headerContext = computed(() => {
+    const state = this.store.state();
+    if (state.status !== 'ready') {
+      return null;
+    }
+    const finishedNumbers = state.snapshot.stages
+      .filter((stage) => stage.status === 'finished')
+      .map((stage) => stage.stageNumber);
+    return finishedNumbers.length === 0 ? null : `Após a Etapa ${String(Math.max(...finishedNumbers))}`;
+  });
+
+  protected readonly dataMoment = computed(() => {
+    const state = this.store.state();
+    return state.status === 'ready' ? state.updatedAt : null;
+  });
+
+  constructor() {
+    this.store.ensureLoaded();
+  }
 }

@@ -1,43 +1,119 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
+import { ChampionshipSnapshot, ChampionshipState, ChampionshipStore } from '../../state/championship-store';
 import { Shell } from './shell';
 
 @Component({ template: '<h1>Tela</h1>' })
 class Screen {}
 
+const stage = (
+  stageNumber: number,
+  status: 'upcoming' | 'finished' | 'cancelled',
+): ChampionshipSnapshot['stages'][number] => ({
+  id: stageNumber,
+  stageNumber,
+  title: `Etapa ${String(stageNumber)}`,
+  location: null,
+  startsAt: null,
+  status,
+  weightTenths: 10,
+  isFinal: false,
+});
+
+const ready = (stages: ChampionshipSnapshot['stages'], updatedAt = new Date()): ChampionshipState => ({
+  status: 'ready',
+  updatedAt,
+  snapshot: { championship: { id: 1, name: 'Copa' }, stages, drivers: [], results: [] },
+});
+
 describe('Shell', () => {
+  const state = signal<ChampionshipState>({ status: 'loading' });
+  const ensureLoaded = vi.fn();
   let fixture: ComponentFixture<Shell>;
   const element = () => fixture.nativeElement as HTMLElement;
+  const text = () => element().textContent.replace(/\s+/g, ' ');
 
   beforeEach(async () => {
+    state.set({ status: 'loading' });
+    ensureLoaded.mockClear();
     await TestBed.configureTestingModule({
       imports: [Shell],
       providers: [
         provideRouter([{ path: 'inicio', component: Screen }]),
         { provide: SwUpdate, useValue: { isEnabled: false } },
+        { provide: ChampionshipStore, useValue: { state: state.asReadonly(), ensureLoaded } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(Shell);
+    await fixture.whenStable();
   });
 
-  it('shows the splash until the first screen is ready, then the header, the screen and the bottom nav', async () => {
-    await fixture.whenStable();
-    expect(element().querySelector('ckm-splash')).not.toBeNull();
+  async function openFirstScreen(): Promise<void> {
     await TestBed.inject(Router).navigateByUrl('/inicio');
     await fixture.whenStable();
+  }
+
+  it('asks for the championship when it starts', () => {
+    expect(ensureLoaded).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the splash until the first screen is ready AND the first data has arrived', async () => {
+    await openFirstScreen();
+    expect(element().querySelector('ckm-splash')).not.toBeNull();
+    state.set(ready([]));
+    await fixture.whenStable();
     expect(element().querySelector('ckm-splash')).toBeNull();
-    expect(element().querySelector('ckm-app-header')).not.toBeNull();
     expect(element().querySelector('main h1')?.textContent).toBe('Tela');
     expect(element().querySelector('ckm-bottom-nav')).not.toBeNull();
   });
 
-  it('shows the offline banner while the browser is offline', async () => {
-    await TestBed.inject(Router).navigateByUrl('/inicio');
+  it('keeps the splash until the first screen is ready even when the data came first', async () => {
+    state.set(ready([]));
+    await fixture.whenStable();
+    expect(element().querySelector('ckm-splash')).not.toBeNull();
+    await openFirstScreen();
+    expect(element().querySelector('ckm-splash')).toBeNull();
+  });
+
+  it('leaves the splash when the first load fails, so the screen can show the error', async () => {
+    await openFirstScreen();
+    state.set({ status: 'error', error: 'paused' });
+    await fixture.whenStable();
+    expect(element().querySelector('ckm-splash')).toBeNull();
+  });
+
+  it('does not bring the splash back when the pilot retries', async () => {
+    await openFirstScreen();
+    state.set({ status: 'error', error: 'network' });
+    await fixture.whenStable();
+    state.set({ status: 'loading' });
+    await fixture.whenStable();
+    expect(element().querySelector('ckm-splash')).toBeNull();
+  });
+
+  it('tells in the header after which stage the standings are, ignoring upcoming and cancelled stages', async () => {
+    await openFirstScreen();
+    state.set(ready([stage(1, 'finished'), stage(3, 'finished'), stage(2, 'cancelled'), stage(4, 'upcoming')]));
+    await fixture.whenStable();
+    expect(element().querySelector('.header__context')?.textContent).toContain('Após a Etapa 3');
+  });
+
+  it('leaves the header context empty while no stage is finished', async () => {
+    await openFirstScreen();
+    state.set(ready([stage(1, 'upcoming')]));
+    await fixture.whenStable();
+    expect(element().querySelector('.header__context')).toBeNull();
+  });
+
+  it('shows the offline banner with the time of the data while the browser is offline', async () => {
+    await openFirstScreen();
+    state.set(ready([], new Date('2026-12-20T00:30:00Z')));
     window.dispatchEvent(new Event('offline'));
     await fixture.whenStable();
-    expect(element().querySelector('ckm-offline-banner')).not.toBeNull();
+    expect(text()).toContain('Sem internet. Mostrando os dados de');
+    expect(text()).toContain('21:30');
     window.dispatchEvent(new Event('online'));
     await fixture.whenStable();
     expect(element().querySelector('ckm-offline-banner')).toBeNull();
