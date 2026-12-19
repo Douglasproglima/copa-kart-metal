@@ -46,7 +46,7 @@ Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 - [ ] O projeto de produção, o Environment `supabase-production` com o secret, e a integração nativa desconectada · dono
 - [ ] T1.3 · O job `migrations` e o banco de produção · DevOps
 - [ ] T1.4 · O keep-alive · DevOps
-- [ ] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor
+- [x] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor · #45 · 19/12/2026
 - [ ] Release `v0.2.0`, que leva o esquema à produção, com o ok do dono · Orquestrador
 
 ## Fase 2: as quatro telas e a v1.0.0 (meta 08/01/2027)
