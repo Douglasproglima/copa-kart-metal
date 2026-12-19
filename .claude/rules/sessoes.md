@@ -1,21 +1,24 @@
 # As sessões do Claude Code: papéis e comunicação
 
-O projeto roda com três sessões do Claude Code abertas ao mesmo tempo, cada uma no seu worktree. A separação existe por um
-motivo medido em outro projeto: quem implementa não vê o próprio furo, e quem aprova sem usar o produto aprova o diff, não o
-app. Os defeitos que escaparam lá estavam em partes que nenhuma PR do ciclo tinha tocado.
+O projeto roda com três papéis, em quatro sessões do Claude Code abertas ao mesmo tempo, cada uma no seu worktree. A
+separação existe por um motivo medido em outro projeto: quem implementa não vê o próprio furo, e quem aprova sem usar o
+produto aprova o diff, não o app. Os defeitos que escaparam lá estavam em partes que nenhuma PR do ciclo tinha tocado.
 
 ## Os três papéis
 
 | Papel | Sessão | Escreve | Nunca escreve | Faz |
 |---|---|---|---|---|
-| **Planejador** | `PLANEJADOR-KART-METAL-1.0` | `docs/plano/`, `docs/adr/`, `.claude/` (regras, skills, agents) | `apps/`, `packages/`, `supabase/`, `scripts/`, `.github/`, `.githooks/`, `README.md`, `LICENSE` | Transforma o prompt em fases e tarefas com critério de pronto, registra decisões, revisa a fase contra o plano |
-| **Desenvolvedor** | `DESENVOLVEDOR-KART-METAL-1.0` | `apps/`, `packages/`, `supabase/`, `scripts/`, `.github/` (template da PR e workflows), `README.md`, `LICENSE`, `docs/images/` | `docs/plano/`, `docs/adr/`, `.claude/`, `.githooks/` | Implementa uma tarefa por PR, prova o vermelho e o verde, abre a PR e para |
-| **Orquestrador** | `ORQUESTRADOR-KART-METAL-1.0` | `.githooks/`, a configuração do repositório no GitHub e a proteção da `main` e da `develop` | `apps/`, `packages/`, `supabase/`, `scripts/`, `docs/plano/`, `docs/adr/` | Faz o papel de auditor: usa o produto, aprova ou pede ajuste, faz o merge e a limpeza da PR. Cuida também de devops, qualidade, segurança e controle de versões, e distribui a fila das outras duas |
+| **Planejador** | `PLANEJADOR-KART-METAL-1.0` | `docs/plano/`, `docs/adr/`, `.claude/` (regras, skills, agents), `AGENTS.md`, as fases e os itens novos do `docs/ROADMAP.md`, e a própria linha dele | `apps/`, `packages/`, `supabase/`, `scripts/`, `.github/`, `.githooks/`, `README.md`, `LICENSE`, `docs/ESTADO.md` | Transforma o prompt em fases e tarefas com critério de pronto, registra decisões, revisa a fase contra o plano |
+| **Desenvolvedor** | `DESENVOLVEDOR-KART-METAL-1.0` e `DESENVOLVEDOR-2-KART-METAL-1.0` | `apps/`, `packages/`, `supabase/`, `scripts/`, `.github/` (template da PR e workflows), `README.md`, `LICENSE`, `docs/images/`, e a linha da própria tarefa no `docs/ROADMAP.md` | `docs/plano/`, `docs/adr/`, `docs/ESTADO.md`, `.claude/`, `.githooks/` | Implementa uma tarefa por PR, prova o vermelho e o verde, abre a PR e para |
+| **Orquestrador** | `ORQUESTRADOR-KART-METAL-1.0` | `.githooks/`, `docs/ESTADO.md`, as marcas do `docs/ROADMAP.md`, a configuração do repositório no GitHub e a proteção da `main` e da `develop` | `apps/`, `packages/`, `supabase/`, `scripts/`, `docs/plano/`, `docs/adr/` | Faz o papel de auditor: usa o produto, aprova ou pede ajuste, faz o merge e a limpeza da PR. Cuida também de devops, qualidade, segurança e controle de versões, e distribui a fila das outras sessões |
 
 - O papel é definido por quem abre a conversa, pelo que foi pedido no início dela. Dentro de uma rodada de trabalho o papel
   não troca.
 - Decisão nova que vale além da tarefa vira ADR, escrito pelo Planejador. O Desenvolvedor relata e não decide sozinho.
-- Conflito entre um arquivo de `docs/plano/` e o prompt inicial: o prompt prevalece. Parar e relatar.
+- Conflito entre um arquivo de `docs/plano/` e o prompt inicial: o prompt prevalece. Parar e relatar. A exceção é o
+  `docs/plano/decisoes-do-dono.md`, que vale acima do prompt nos pontos que trata.
+- As duas sessões de Desenvolvedor têm o mesmo papel. O Orquestrador divide as tarefas pelo "Toca:" de cada uma no
+  plano, para as duas nunca mexerem no mesmo arquivo ao mesmo tempo.
 
 ## O dono
 
@@ -37,11 +40,12 @@ das três sessões.
 - **O Orquestrador distribui a fila.** Ele decide o caminho, passa as tarefas ao Planejador e ao Desenvolvedor e cuida
   para nenhum dos dois ficar parado. O Planejador propõe ao Orquestrador e não manda tarefa direto ao Desenvolvedor: o
   que ele decide chega ao Desenvolvedor pelo Orquestrador ou pelo dono.
-- **As três no mesmo modo de permissão.** Uma sessão num modo diferente segura a mensagem recebida até alguém aprovar, e a
+- **Todas no mesmo modo de permissão.** Uma sessão num modo diferente segura a mensagem recebida até alguém aprovar, e a
   mensagem parece entregue sem ter sido lida.
-- **Nomes fixos e exclusivos deste projeto:** `PLANEJADOR-KART-METAL-1.0`, `DESENVOLVEDOR-KART-METAL-1.0` e
-  `ORQUESTRADOR-KART-METAL-1.0`. Outros projetos abrem sessões com nomes parecidos (`ORQUESTRADOR`, `PLANEJADOR`,
-  `DESENVOLVEDOR`, `*-FASE-8.0`) na mesma máquina. Sessão sem o sufixo `-KART-METAL-1.0` se ignora.
+- **Nomes fixos e exclusivos deste projeto:** `PLANEJADOR-KART-METAL-1.0`, `DESENVOLVEDOR-KART-METAL-1.0`,
+  `DESENVOLVEDOR-2-KART-METAL-1.0` e `ORQUESTRADOR-KART-METAL-1.0`. Outros projetos abrem sessões com nomes parecidos
+  (`ORQUESTRADOR`, `PLANEJADOR`, `DESENVOLVEDOR`, `*-FASE-8.0`) na mesma máquina. Sessão sem o sufixo `-KART-METAL-1.0`
+  se ignora.
 - O primeiro parágrafo da mensagem diz do que se trata numa frase. Quem recebe vê só a primeira linha antes de abrir.
 
 ## Worktrees
@@ -55,9 +59,9 @@ das três sessões.
 
 ## Pausa e retomada
 
-- Antes de uma pausa, cada sessão grava o próprio estado na memória do Claude Code: o que está aberto, o número de cada PR,
-  o próximo passo e o que espera o dono.
-- O Orquestrador grava também uma cópia fora do repositório e fora da memória, num arquivo com a data no nome. Se a
-  memória se perder, a cópia basta para retomar.
+- O `docs/ESTADO.md` é a fonte para retomar. Ele diz a fase, o que está em andamento, o próximo passo de cada sessão, os
+  bloqueios e o que espera o dono. O Orquestrador o mantém, e ele é também a cópia fora da memória.
+- A memória do Claude Code é só um atalho. Antes de uma pausa, cada sessão grava nela o que está aberto e o próximo
+  passo, e avisa o Orquestrador do que mudou, para o `docs/ESTADO.md` ficar em dia.
 - Na volta, conferir o estado real antes de agir: `git fetch`, `gh pr list`, `git log origin/develop` e
   `git log origin/main`. A memória diz o que era verdade quando foi escrita.

@@ -33,8 +33,9 @@ Na ordem. A skill `/subir-ambiente` faz o mesmo e confere cada passo.
   esconde o defeito de caminho que só aparece publicado.
 - Service worker e modo offline (`context.setOffline(true)`) se testam no projeto `android`: a inspeção de service worker
   do Playwright só existe no Chromium. O comportamento no iPhone se prova no aparelho.
-- Acessibilidade com `@axe-core/playwright` em cada tela, nos dois temas e em 390x844. Bloqueia contraste e violação
-  `critical`. O resto entra na PR como aviso.
+- Acessibilidade com `@axe-core/playwright` em cada tela, em 390x844, no tema escuro, que é o único. Bloqueia contraste
+  e violação `critical`. O resto entra na PR como aviso.
+- Cada tela também em 320 px de largura, sem rolagem horizontal.
 - `test-results/` e `playwright-report/` ficam no `.gitignore` e saem depois de lidos.
 
 ## O roteiro no aparelho de verdade

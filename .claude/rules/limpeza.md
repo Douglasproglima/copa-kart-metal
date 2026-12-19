@@ -43,7 +43,10 @@ o dono precisa estendê-lo a este repositório primeiro.
 ## Worktree, o que se mediu
 
 - Sair da pasta do worktree numa chamada anterior ao `remove`. O Windows trava a pasta onde o shell está, e o Git para no
-  meio.
+  meio. Sair e remover na mesma chamada também falha: o Git tira o registro e sobra a pasta (medido pelo Orquestrador em
+  19/12/2026).
+- Se sobrar a pasta vazia e sem entrada no `git worktree list`, ela sai com `rmdir <caminho>`, que só apaga pasta vazia.
+  Se ela não estiver vazia, pedir ao dono.
 - Se o `remove` falhar, **não** rodar `git worktree prune`. O Git já apagou o `.git` do worktree, e o `prune` o desregistra:
   a pasta fica sem dono e não dá mais para repetir o `remove`. Sair da pasta e repetir o `remove`.
 - Nunca apagar a pasta do worktree por fora. O Git fica com a entrada.

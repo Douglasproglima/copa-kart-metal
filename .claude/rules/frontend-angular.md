@@ -23,17 +23,18 @@
 
 ## Celular primeiro
 
-- A tela de referência é 390x844. Depois, 1280x800.
+- A tela de referência é 390x844. Depois, 1280x800. Nada rola na horizontal a partir de 320 px de largura.
 - Empilhar na vertical vence rolar na horizontal. Uma tabela de classificação larga vira cartão ou mostra só as colunas
   que importam, com o detalhe numa tela própria.
-- Área de toque de 44x44 px nos controles principais (diretriz da Apple) e nunca menos de 24x24 px (WCAG 2.2, critério
-  2.5.8).
+- Área de toque de 48x48 px em tudo que se toca (`var(--ckm-touch-min)`, ADR-0006). É mais que os 44 px da diretriz da
+  Apple, por causa do uso na pista, e nunca menos que os 24x24 px do WCAG 2.2 (critério 2.5.8).
 - Respeitar a área segura do iPhone: `viewport-fit=cover` e `env(safe-area-inset-*)` no topo e na base.
 - Campo de texto com fonte de 16 px ou mais. Abaixo disso, o Safari do iPhone dá zoom na tela ao focar.
 
 ## Acessibilidade e visual
 
-- Contraste de texto de 4,5:1 ou mais, medido nos dois temas (claro e escuro), se o app tiver os dois.
+- Contraste de texto de 4,5:1 ou mais. O app tem um tema só, escuro (ADR-0006).
+- Cores, fontes, componentes `ckm-*` e marca seguem o `.claude/rules/design-system.md`.
 - Texto nunca abaixo de 12 px.
 - `prefers-reduced-motion` desliga animação que não é essencial.
 - O que bloqueia a tarefa é só o que se mede: contraste e tamanho de texto. Achado de gosto (paleta, fonte, hierarquia)

@@ -70,8 +70,9 @@ Uma mudança de tabela, coluna ou view muda um contrato. A PR que muda prova, el
 - Migration que apaga coluna ou tabela leva um `npx supabase db dump --data-only` guardado fora do repositório antes de
   rodar. O plano grátis não tem restauração para um ponto no tempo.
 - `npx supabase db reset --linked` apaga o banco de produção. Está negado no `.claude/settings.json` e não se contorna.
-- O plano grátis pausa o projeto depois de dias sem nenhuma requisição (conferir o prazo no plano vigente). O dono reativa
-  no painel, e o app mostra o cache enquanto isso.
+- O plano grátis pausa o projeto depois de dias sem nenhuma requisição (conferir o prazo no plano vigente). Um workflow
+  de keep-alive faz uma leitura de tempos em tempos para isso não acontecer (ADR-0005). Se pausar mesmo assim, o dono
+  reativa no painel, e o app mostra o cache enquanto isso.
 
 ## Código no servidor
 

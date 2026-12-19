@@ -33,8 +33,8 @@ Audite a PR $ARGUMENTS. Desconfie do resumo de quem implementou e confira a evid
 - Num worktree só para isso, com caminho absoluto:
   `git worktree add --detach <raiz>/.claude/worktrees/orquestrador-pr<n> <head>`.
 - `npm ci`, `npm run db:start`, `npm run db:reset`, `npm run build` e `npm run e2e`.
-- Abrir o build servido sob `/copa-kart-metal/` no navegador, em 390x844 e em 1280x800, nos dois temas, e passar pelas telas
-  que a PR toca e pelas vizinhas.
+- Abrir o build servido sob `/copa-kart-metal/` no navegador, em 390x844, em 320 px de largura e em 1280x800, e passar
+  pelas telas que a PR toca e pelas vizinhas.
 - Mudança de PWA: o roteiro do aparelho real veio na PR. Se não veio, peça.
 - Compare com a `main` publicada no GitHub Pages: o que vai mudar para o piloto na próxima release é o que a PR diz?
 
