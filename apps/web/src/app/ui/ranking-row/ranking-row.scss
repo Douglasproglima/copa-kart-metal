@@ -1,0 +1,114 @@
+:host {
+  display: block;
+  border: 1px solid var(--ckm-border-steel);
+  border-radius: var(--ckm-radius-md);
+  background-color: var(--ckm-bg-surface);
+  box-shadow: var(--ckm-shadow-steel-card);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2.125rem 3rem 1fr auto;
+  gap: var(--ckm-space-3);
+  align-items: center;
+  width: 100%;
+  min-height: var(--ckm-touch-min);
+  padding: var(--ckm-space-3);
+  border: 0;
+  background-color: transparent;
+  color: var(--ckm-text-primary);
+  font-family: var(--ckm-font-body);
+  text-align: start;
+  cursor: pointer;
+}
+
+.position {
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border: 1px solid var(--ckm-border-steel);
+  border-radius: var(--ckm-radius-sm);
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-base);
+}
+
+.position--gold,
+.position--silver,
+.position--bronze {
+  color: var(--ckm-on-podium);
+}
+
+.position--gold {
+  border-color: var(--ckm-podium-gold);
+  background-color: var(--ckm-podium-gold);
+}
+
+.position--silver {
+  border-color: var(--ckm-podium-silver);
+  background-color: var(--ckm-podium-silver);
+}
+
+.position--bronze {
+  border-color: var(--ckm-podium-bronze);
+  background-color: var(--ckm-podium-bronze);
+}
+
+.change {
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-base);
+}
+
+.change--up {
+  color: var(--ckm-success);
+}
+
+.change--down {
+  color: var(--ckm-danger);
+}
+
+.change--same {
+  color: var(--ckm-text-secondary);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nickname {
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-lg);
+  overflow-wrap: anywhere;
+}
+
+.tied {
+  color: var(--ckm-text-secondary);
+  font-size: var(--ckm-font-size-sm);
+  text-transform: uppercase;
+}
+
+.bonus {
+  color: var(--ckm-accent);
+  font-size: var(--ckm-font-size-sm);
+}
+
+.points {
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-xl);
+}
+
+.points__unit {
+  color: var(--ckm-text-secondary);
+  font-family: var(--ckm-font-body);
+  font-weight: var(--ckm-font-weight-regular);
+  font-size: var(--ckm-font-size-sm);
+}
+
+.details {
+  padding: var(--ckm-space-3);
+  border-top: 1px solid var(--ckm-border-steel);
+}
