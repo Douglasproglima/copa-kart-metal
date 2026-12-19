@@ -1,0 +1,23 @@
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--ckm-space-4);
+  padding-block: var(--ckm-space-8);
+  text-align: center;
+}
+
+.empty-state__crest {
+  width: 12rem;
+  height: 12rem;
+}
+
+.empty-state__heading {
+  margin: 0;
+  font-size: var(--ckm-font-size-2xl);
+}
+
+.empty-state__text {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--ckm-text-secondary);
+}

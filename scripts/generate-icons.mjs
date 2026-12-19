@@ -4,7 +4,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootDirectory = join(dirname(fileURLToPath(import.meta.url)), '..');
-const sourceDirectory = join(rootDirectory, 'docs', 'plano', 'apoio', 'icones');
+const sourceDirectory = join(rootDirectory, 'scripts', 'assets');
 const publicDirectory = join(rootDirectory, 'apps', 'web', 'public');
 const outputDirectory = join(publicDirectory, 'icons');
 

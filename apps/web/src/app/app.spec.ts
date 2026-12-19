@@ -1,10 +1,16 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { SwUpdate } from '@angular/service-worker';
 import { App } from './app';
 
 describe('App', () => {
-  it('creates the root component', async () => {
-    await TestBed.configureTestingModule({ imports: [App] }).compileComponents();
+  it('renders the shell', async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter([]), { provide: SwUpdate, useValue: { isEnabled: false } }],
+    }).compileComponents();
     const fixture = TestBed.createComponent(App);
-    expect(fixture.componentInstance).toBeTruthy();
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('ckm-shell')).not.toBeNull();
   });
 });
