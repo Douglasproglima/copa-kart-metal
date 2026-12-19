@@ -3,7 +3,179 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never;
+      championships: {
+        Row: {
+          created_at: string;
+          id: number;
+          is_current: boolean;
+          name: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          is_current?: boolean;
+          name: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          is_current?: boolean;
+          name?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      drivers: {
+        Row: {
+          championship_id: number;
+          created_at: string;
+          draw_order: number | null;
+          id: number;
+          nickname: string;
+          photo_path: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          championship_id: number;
+          created_at?: string;
+          draw_order?: number | null;
+          id?: never;
+          nickname: string;
+          photo_path?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          championship_id?: number;
+          created_at?: string;
+          draw_order?: number | null;
+          id?: never;
+          nickname?: string;
+          photo_path?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'drivers_championship_id_fkey';
+            columns: ['championship_id'];
+            isOneToOne: false;
+            referencedRelation: 'championships';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      race_results: {
+        Row: {
+          championship_id: number;
+          completed: boolean;
+          created_at: string;
+          driver_id: number;
+          fastest_lap: boolean;
+          finish_position: number | null;
+          id: number;
+          kart_number: number | null;
+          pole: boolean;
+          stage_id: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          championship_id: number;
+          completed: boolean;
+          created_at?: string;
+          driver_id: number;
+          fastest_lap?: boolean;
+          finish_position?: number | null;
+          id?: never;
+          kart_number?: number | null;
+          pole?: boolean;
+          stage_id: number;
+          updated_at?: string;
+        };
+        Update: {
+          championship_id?: number;
+          completed?: boolean;
+          created_at?: string;
+          driver_id?: number;
+          fastest_lap?: boolean;
+          finish_position?: number | null;
+          id?: never;
+          kart_number?: number | null;
+          pole?: boolean;
+          stage_id?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'race_results_driver_same_championship_fkey';
+            columns: ['driver_id', 'championship_id'];
+            isOneToOne: false;
+            referencedRelation: 'drivers';
+            referencedColumns: ['id', 'championship_id'];
+          },
+          {
+            foreignKeyName: 'race_results_stage_same_championship_fkey';
+            columns: ['stage_id', 'championship_id'];
+            isOneToOne: false;
+            referencedRelation: 'stages';
+            referencedColumns: ['id', 'championship_id'];
+          },
+        ];
+      };
+      stages: {
+        Row: {
+          championship_id: number;
+          created_at: string;
+          id: number;
+          is_final: boolean;
+          location: string | null;
+          stage_number: number;
+          starts_at: string | null;
+          status: string;
+          title: string;
+          updated_at: string;
+          weight: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          championship_id: number;
+          created_at?: string;
+          id?: never;
+          is_final?: boolean;
+          location?: string | null;
+          stage_number: number;
+          starts_at?: string | null;
+          status?: string;
+          title: string;
+          updated_at?: string;
+          weight?: number;
+        };
+        Update: {
+          championship_id?: number;
+          created_at?: string;
+          id?: never;
+          is_final?: boolean;
+          location?: string | null;
+          stage_number?: number;
+          starts_at?: string | null;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+          weight?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'stages_championship_id_fkey';
+            columns: ['championship_id'];
+            isOneToOne: false;
+            referencedRelation: 'championships';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
