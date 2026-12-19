@@ -17,5 +17,18 @@
         "files": ["/icons/**", "/**/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif)"]
       }
     }
+  ],
+  "dataGroups": [
+    {
+      "name": "supabase-rest",
+      "version": 1,
+      "urls": ["https://xndueknsmytkbqqvrlqr.supabase.co/rest/v1/**", "http://127.0.0.1:15321/rest/v1/**"],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxSize": 20,
+        "maxAge": "7d",
+        "timeout": "5s"
+      }
+    }
   ]
 }

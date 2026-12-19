@@ -6,6 +6,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build --base-href /copa-kart-metal/ && node ../../scripts/finalize-pages.mjs",
+    "build:e2e": "ng build --configuration e2e --base-href /copa-kart-metal/ && node ../../scripts/finalize-pages.mjs",
     "test": "ng test --no-watch"
   },
   "dependencies": {
