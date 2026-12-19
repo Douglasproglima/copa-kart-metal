@@ -1,0 +1,119 @@
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { localSupabaseRestUrl } from './support/supabase-rest';
+
+const phoneViewport = { width: 390, height: 844 };
+const narrowestViewport = { width: 320, height: 640 };
+const oneLineBadgeMaxHeight = 40;
+
+function stageRow(id: number, status: string, startsAt: string | null) {
+  return {
+    id,
+    stage_number: id,
+    title: `Etapa ${String(id)}`,
+    location: 'Kartódromo Exemplo',
+    starts_at: startsAt,
+    status,
+    weight: 1.2,
+    is_final: false,
+  };
+}
+
+function finalRow(id: number, startsAt: string) {
+  return { ...stageRow(id, 'upcoming', startsAt), title: 'Final', weight: 2.0, is_final: true };
+}
+
+async function serveStages(page: Page, stages: object[]): Promise<void> {
+  const tables: Record<string, object[]> = {
+    championships: [{ id: 1, name: 'Copa do teste' }],
+    stages,
+    drivers: [{ id: 1, nickname: 'Piloto 01', photo_path: null, draw_order: null }],
+    race_results: [],
+  };
+  await page.route(`${localSupabaseRestUrl}/*`, async (route) => {
+    const table = new URL(route.request().url()).pathname.split('/').pop() ?? '';
+    await route.fulfill({
+      json: tables[table] ?? [],
+      headers: { 'access-control-allow-origin': '*', date: new Date().toUTCString() },
+    });
+  });
+}
+
+test.describe('tela Início, com o seed', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(phoneViewport);
+    await page.goto('inicio');
+    await expect(page.locator('.next h2')).toBeVisible();
+  });
+
+  test('shows the next stage with its place, date, weight and a countdown', async ({ page }) => {
+    const card = page.locator('.next');
+    await expect(card.locator('h2')).toHaveText('Etapa 5');
+    await expect(card).toContainText('Kartódromo Exemplo');
+    await expect(card).toContainText('13/03 às 18:00');
+    await expect(card.locator('ckm-weight-badge')).toContainText('Peso 1,5x');
+    await expect(card.locator('ckm-countdown [role="timer"]')).toHaveAttribute('aria-label', /^Faltam \d+ dias?, /);
+  });
+
+  test('shows the discard badge and leads to the standings', async ({ page }) => {
+    await expect(page.locator('ckm-discard-badge')).toHaveCount(1);
+    await page.getByRole('link', { name: 'Ver a classificação' }).click();
+    await expect(page).toHaveURL(/\/classificacao$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Classificação');
+  });
+
+  test('keeps the weight badge on one line at 320px, on the Início and on the Classificação', async ({ page }) => {
+    await page.setViewportSize(narrowestViewport);
+    await expect(page.locator('.next ckm-weight-badge .badge')).toBeVisible();
+    const homeHeight = await page
+      .locator('.next ckm-weight-badge .badge')
+      .evaluate((badge) => badge.getBoundingClientRect().height);
+    expect(homeHeight).toBeLessThan(oneLineBadgeMaxHeight);
+    await page.goto('classificacao');
+    await expect(page.locator('.next ckm-weight-badge .badge')).toBeVisible();
+    const standingsHeight = await page
+      .locator('.next ckm-weight-badge .badge')
+      .evaluate((badge) => badge.getBoundingClientRect().height);
+    expect(standingsHeight).toBeLessThan(oneLineBadgeMaxHeight);
+  });
+
+  test('has no contrast or critical accessibility violations at 390x844, and no horizontal scroll at 320px', async ({
+    page,
+  }, testInfo) => {
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const blocking = violations.filter(
+      (violation) => violation.id === 'color-contrast' || violation.impact === 'critical',
+    );
+    expect(blocking.map((violation) => violation.id)).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath(`inicio-${testInfo.project.name}.png`) });
+    await page.setViewportSize(narrowestViewport);
+    const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+  });
+});
+
+test.describe('tela Início, com dados fabricados', () => {
+  test('says "Data a definir", with no countdown, for an upcoming stage without a date', async ({ page }) => {
+    await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'upcoming', null)]);
+    await page.goto('inicio');
+    await expect(page.locator('.next')).toContainText('Data a definir');
+    await expect(page.locator('ckm-countdown')).toHaveCount(0);
+  });
+
+  test('highlights the Final', async ({ page }) => {
+    await serveStages(page, [finalRow(1, '2099-04-24T21:00:00+00:00')]);
+    await page.goto('inicio');
+    await expect(page.locator('.next')).toHaveClass(/ckm-steel-card--active/);
+    await expect(page.locator('.next h2')).toHaveText('Etapa 1 · Final');
+  });
+
+  test('says the championship is over when there is no stage left', async ({ page }) => {
+    await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'cancelled', null)]);
+    await page.goto('inicio');
+    await expect(page.locator('.next h2')).toHaveText('O campeonato terminou');
+    await expect(page.getByRole('link', { name: 'Ver a classificação' })).toBeVisible();
+  });
+});
