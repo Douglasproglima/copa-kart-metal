@@ -126,8 +126,8 @@ Toca: `apps/web/src/app/features/inicio/**`, `apps/web/src/app/ui/countdown/**`.
 As camadas, a direção das dependências e o que testar estão no `.claude/rules/arquitetura.md`.
 
 - A próxima etapa: a primeira `upcoming` com data, pela ordem do número. O card mostra o número, o título, o local, o
-  peso e a contagem regressiva (`ckm-countdown`, em dias, horas e minutos, atualizando a cada 60 s). A Final aparece em
-  destaque.
+  peso e a contagem regressiva (`ckm-countdown`, em dias, horas e minutos, atualizando a cada 60 s). A Final se
+  destaca pelo selo laranja do peso, sem brilho (DD-052).
 - Etapa futura sem data: o card mostra "Data a definir" e não tem contagem.
 - Um atalho para a Classificação.
 - O selo "Descarte ativo", quando o descarte já vale (ADR-0008).
@@ -188,7 +188,7 @@ As camadas, a direção das dependências e o que testar estão no `.claude/rule
   - o local;
   - o peso, "Peso 1,2x";
   - a situação: a próxima, concluída com o apelido do vencedor, ou "Cancelada" sem vencedor (DD-014).
-- A próxima etapa e a Final em destaque.
+- Só o card da próxima etapa brilha. A Final se destaca pelo selo laranja do peso (DD-052).
 
 Pronto quando:
 
