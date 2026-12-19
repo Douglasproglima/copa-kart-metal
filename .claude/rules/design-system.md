@@ -52,8 +52,8 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 - Espaço: a escala `--ckm-space-1` a `--ckm-space-8`, de 4 a 32 px. Card com `--ckm-space-4` por dentro, linhas da
   classificação separadas por `--ckm-space-2`.
 - Raio: `sm` (4 px) em selos, `md` (8 px) em cards e botões, `lg` (12 px) em modais, `full` em pílulas.
-- Sombra: `--ckm-shadow-steel-card` nos cards, `--ckm-shadow-fire-glow` na Final, `--ckm-shadow-amber-glow` no 1º lugar
-  e na contagem.
+- Sombra: `--ckm-shadow-steel-card` nos cards. O `--ckm-shadow-fire-glow` vem do `.ckm-steel-card--active`, que é só o
+  card da próxima etapa: a Final não brilha (DD-052). O `--ckm-shadow-amber-glow` vai no 1º lugar e na contagem.
 - Movimento: `--ckm-duration-fast` (120 ms) em toque e abas, `--ckm-duration-base` (200 ms) em telas, sempre com
   `--ckm-ease-out`.
 - Camadas: `--ckm-z-nav` 100, `--ckm-z-modal` 200, `--ckm-z-toast` 300.
@@ -105,7 +105,7 @@ mostra, passa pelo Planejador antes.
 
 | Componente | O que é | Como se comporta |
 |---|---|---|
-| `.ckm-steel-card` | Classe do `tokens.css` para caixa de informação | `--active` na Final e no card da contagem |
+| `.ckm-steel-card` | Classe do `tokens.css` para caixa de informação | `--active` só no card da próxima etapa, que tem a contagem (DD-052) |
 | `ckm-button` | Botão. `variant`: `primary`, `secondary` ou `ghost`. `size`: `md` (48 px) ou `lg` (56 px). `loading`, `disabled`, `fullWidth` | `<button type="button">`, ou `<a>` quando navega. `disabled` com `aria-disabled`, `loading` com `aria-busy` |
 | `ckm-app-header` | Cabeçalho de 56 px mais a área segura do topo | À esquerda, o wordmark. À direita, o contexto, como "Após a Etapa 3" |
 | `ckm-bottom-nav` | Barra fixa com Início, Classificação, Etapas e Regras | Ícone de 24 px e rótulo sempre visível. Ativo em `--ckm-primary`, com `aria-current="page"`. Área segura da base |
@@ -141,14 +141,15 @@ mostra, passa pelo Planejador antes.
 
 - Texto "Peso 1,2x", com o número no formato pt-BR (DD-018).
 - Fundo `--ckm-accent` e texto `--ckm-on-accent`.
-- Na Final, fundo `--ckm-primary` com `--ckm-shadow-fire-glow`. A Final vem de `is_final` da etapa, nunca de um peso
-  fixo.
+- Na Final, fundo `--ckm-primary` e texto `--ckm-on-primary`, sem brilho (DD-052). O selo laranja é o destaque da
+  Final. Ela vem de `is_final` da etapa, nunca de um peso fixo.
 
 ### `ckm-stage-card`
 
 - A situação vem do banco: `upcoming`, `finished` ou `cancelled`. A tela deriva duas coisas: a próxima etapa, que é a
   primeira `upcoming` com data, e se a etapa é a Final.
-- A próxima etapa e a Final usam `.ckm-steel-card--active`.
+- Só a próxima etapa usa `.ckm-steel-card--active`, e é o único brilho da tela (regra 11). A Final se destaca pelo
+  `ckm-weight-badge` laranja, sem `--active` e sem brilho (DD-052).
 - A etapa concluída mostra o vencedor. A cancelada mostra o selo "Cancelada" e não mostra vencedor (DD-014).
 - Etapa sem data mostra "Data a definir".
 
@@ -189,9 +190,9 @@ direita.
 | As regras que não se quebram | §2 e o "Proibido" do §3 | Largura mínima de 320 px, e não 360 (ADR-0007) |
 | `.ckm-steel-card`, `ckm-button` | §6.1 e §6.2 | Nada |
 | `ckm-ranking-row` | §6.3 | Posição sem teto de 30. Selo "empate" (DD-015). Variação contra a etapa concluída anterior (DD-016). Saiu o `highlight` de usuário logado. A entrada `pilotName` virou `nickname` |
-| `ckm-weight-badge` | §6.4 | Vírgula no peso (DD-018). Final por `is_final`, não por peso 2,0 (ADR-0001) |
+| `ckm-weight-badge` | §6.4 | Vírgula no peso (DD-018). Final por `is_final`, não por peso 2,0 (ADR-0001). A Final sem brilho (DD-052) |
 | `ckm-discard-badge` | §6.5 | A Final, e não a "Etapa 7", nunca é descartada (ADR-0008). Um selo só, no topo da Geral, e não na linha (DD-030) |
-| `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001) |
+| `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001). Só a próxima etapa com `--active` (DD-052) |
 | `ckm-countdown` | §6.7 | Nada |
 | `ckm-segmented-tabs` | §6.8 | Saiu a aba Bônus (DD-017) |
 | `ckm-bottom-nav` | §6.9 | "Ranking dos 30" virou só a classificação |
