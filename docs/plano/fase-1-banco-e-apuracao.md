@@ -183,7 +183,7 @@ Fora do código, antes da release:
 - o dono desconecta a integração nativa do Supabase com o GitHub (DD-044);
 - o seed não vai para a produção. O campeonato de verdade é lançado pelo admin, na Fase 3.
 
-Pronto quando, depois do merge da release `v0.2.0` na `main`:
+Pronto quando, depois do merge da release `v0.2.0` na `main` e dos hotfixes do job (#55 e #57, ADR-0011):
 
 - A rodada do `deploy.yml` mostra a lista, o `--dry-run`, o `db diff` vazio e o push, com a aprovação do dono no
   Environment. O relatório ao Orquestrador traz o link.
@@ -273,5 +273,6 @@ Pronto quando:
 
 - As cinco tarefas estão mergeadas na `develop`, cada uma com o próprio "Pronto quando" conferido pelo Orquestrador.
 - O banco de produção tem o esquema e responde à leitura anônima, e a primeira rodada agendada do keep-alive está verde.
-- A release `v0.2.0` está na `main`, com o ok do dono, a tag e o GitHub Release (DD-045). Ela leva o esquema à produção
-  pelo `deploy.yml`, e o "Pronto quando" da T1.3 está conferido. Para o piloto, o app publicado não muda.
+- A release `v0.2.0` está na `main`, com o ok do dono (DD-045). O esquema chega à produção pelo `deploy.yml`, depois
+  dos hotfixes do job (#55 e #57), e o "Pronto quando" da T1.3 está conferido. A tag e o GitHub Release são da
+  `v0.2.1`. Para o piloto, o app publicado não muda.

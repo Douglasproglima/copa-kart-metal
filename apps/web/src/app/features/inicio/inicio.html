@@ -1,0 +1,53 @@
+<section class="intro ckm-steel-card">
+  <h1 class="intro__title">O campeonato dos amigos do Metal</h1>
+  <p class="intro__text">
+    Aqui você acompanha as etapas do campeonato de kart, o resultado de cada uma e a classificação dos pilotos.
+  </p>
+</section>
+
+@let state = store.state();
+@if (state.status === 'loading') {
+  <ckm-skeleton [lines]="4" />
+} @else if (state.status === 'error') {
+  <ckm-error-state [reason]="state.error === 'paused' ? 'paused' : 'unknown'" (retry)="store.load()" />
+} @else if (state.snapshot.championship === null) {
+  <ckm-empty-state
+    heading="Ainda sem campeonato"
+    text="Assim que o campeonato começar, a próxima corrida aparece aqui."
+  />
+} @else if (stages().length === 0) {
+  <ckm-empty-state
+    heading="Sem etapas por enquanto"
+    text="Quando as etapas forem marcadas, a próxima corrida aparece aqui."
+  />
+} @else {
+  @if (featured(); as next) {
+    <section class="next ckm-steel-card" [class.ckm-steel-card--active]="next.isFinal" aria-labelledby="next-heading">
+      <div class="next__top">
+        <p class="next__label">Próxima corrida</p>
+        <ckm-weight-badge [weightTenths]="next.weightTenths" [isFinal]="next.isFinal" />
+      </div>
+      <h2 id="next-heading" class="next__heading">{{ next.heading }}</h2>
+      @if (next.location) {
+        <p class="next__location">{{ next.location }}</p>
+      }
+      @if (next.startsAt; as startsAt) {
+        <p class="next__when">{{ next.when }}</p>
+        <ckm-countdown [target]="startsAt" />
+      } @else {
+        <p class="next__when">Data a definir</p>
+      }
+    </section>
+  } @else {
+    <section class="next ckm-steel-card" aria-labelledby="ended-heading">
+      <h2 id="ended-heading" class="next__heading">O campeonato terminou</h2>
+      <p class="next__location">Não há mais etapas marcadas. Veja como cada piloto fechou.</p>
+    </section>
+  }
+
+  @if (discardActive()) {
+    <p class="discard"><ckm-discard-badge /></p>
+  }
+
+  <a class="shortcut" routerLink="/classificacao">Ver a classificação</a>
+}
