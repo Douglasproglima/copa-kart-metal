@@ -122,11 +122,18 @@ jobs:
         if: ${{ !inputs.dump_done }}
         run: |
           pending=$(jq -r '.migrations[] | "supabase/migrations/" + .' "$RUNNER_TEMP/dry-run.json")
-          if [ -n "$pending" ] && grep --line-number --ignore-case --extended-regexp \
-            'drop[[:space:]]+(table|column|schema)|truncate|delete[[:space:]]+from' $pending; then
-            echo "::error::A pending migration drops or deletes data. The owner dumps production first, then the workflow runs again with dump_done."
-            exit 1
+          if [ -z "$pending" ]; then
+            echo "No pending migration"
+            exit 0
           fi
+          status=0
+          grep --line-number --ignore-case --extended-regexp \
+            'drop[[:space:]]+(table|column|schema)|truncate|delete[[:space:]]+from' $pending || status=$?
+          case "$status" in
+            0) echo "::error::A pending migration drops or deletes data. The owner dumps production first, then the workflow runs again with dump_done."; exit 1 ;;
+            1) echo "No pending migration drops or deletes data" ;;
+            *) echo "::error::Could not read the pending migrations"; exit 1 ;;
+          esac
 
       - name: Apply the pending migrations
         run: npx supabase db push --remote="$SUPABASE_DB_URL" --yes
