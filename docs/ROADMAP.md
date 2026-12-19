@@ -66,7 +66,7 @@ Plano: `docs/plano/fase-2-telas.md`.
 
 Plano: `docs/plano/fase-3-primeira-etapa.md`.
 
-- [ ] Plano da Fase 3 · Planejador
+- [x] Plano da Fase 3 · Planejador · #20 · 19/12/2026
 - [ ] T3.1 · O cadastro de 2027 na produção · dono
 - [ ] T3.2 · O ensaio no banco local, com a folha de exemplo · dono e Orquestrador
 - [ ] T3.3 · A divulgação no grupo · dono
