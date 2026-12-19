@@ -3,7 +3,8 @@
 ## Antes de adicionar um pacote
 
 1. Resolve algo que poucas linhas de código próprio não resolvem. Pacote para uma função de dez linhas não entra.
-2. Licença compatível com uso livre: MIT, Apache 2.0, BSD ou ISC. Conferir antes, no `package.json` do pacote.
+2. Licença compatível com uso livre: MIT, Apache 2.0, BSD ou ISC. Conferir antes, no `package.json` do pacote. Fonte é a
+   exceção: a OFL-1.1 vale só para pacote de fonte (`@fontsource/*` ou arquivo local), decisão do dono em 19/12/2026.
 3. Manutenção ativa: release nos últimos 12 meses.
 4. Sem vulnerabilidade conhecida: `npm audit` limpo depois de instalar.
 5. Compatível com o Angular 22 e com a versão do Node do `.nvmrc`.
