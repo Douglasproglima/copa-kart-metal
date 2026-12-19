@@ -26,8 +26,7 @@ T2.2 (casco) ──┤                                    ├── T2.7 (aparel
 ## T2.1 · feat(web): os dados no app
 
 Toca: `apps/web/src/environments/**`, `apps/web/angular.json` (as configurações de build), `apps/web/src/app/data/**`,
-`apps/web/src/app/state/**`, `apps/web/ngsw-config.json`, `apps/web/e2e/support/**`, `.github/workflows/ci.yml` (só o
-job `e2e`).
+`apps/web/src/app/state/**`, `apps/web/ngsw-config.json`, `apps/web/e2e/support/**`.
 
 As camadas, a direção das dependências e o que testar estão no `.claude/rules/arquitetura.md`.
 
@@ -59,6 +58,7 @@ O cache:
 O e2e:
 
 - O job `e2e` do CI passa a subir o Supabase local com o seed antes de rodar, porque a partir daqui o app lê o banco.
+  Essa parte é do DevOps (DD-039), no `.github/workflows/ci.yml`, numa PR que entra antes da T2.1 ou junto dela.
 
 Pronto quando:
 

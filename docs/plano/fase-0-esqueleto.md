@@ -146,6 +146,8 @@ Pronto quando:
 
 ## T0.3 · chore(ci): o CI e o Dependabot
 
+Quem faz: o DevOps (`DEVOPS-KART-METAL`, DD-039).
+
 Toca: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `.github/pull_request_template.md`.
 
 - Roda em `pull_request` para `develop` e para `main`.
@@ -180,6 +182,8 @@ Pronto quando:
 - O Orquestrador confirma que ligou os oito nomes nos rulesets da `develop` e da `main`.
 
 ## T0.5 · chore(ci): a publicação no GitHub Pages
+
+Quem faz: o DevOps (`DEVOPS-KART-METAL`, DD-039).
 
 Toca: `.github/workflows/pages.yml`.
 
