@@ -80,6 +80,9 @@ jobs:
     needs: build
     if: needs.build.outputs.has-new-migrations == 'true'
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 20
     permissions:
       contents: read
@@ -104,20 +107,21 @@ jobs:
         uses: ./.github/actions/install-dependencies
 
       - name: List the migrations production already has
-        run: npx supabase migration list --remote="$PRODUCTION_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/migration-list.json"
+        run: npx supabase migration list --agent no --output-format json --remote="$PRODUCTION_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/migration-list.json"
 
       - name: List the migrations this release would apply
-        run: npx supabase db push --dry-run --remote="$PRODUCTION_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/dry-run.json"
+        run: npx supabase db push --dry-run --agent no --output-format json --remote="$PRODUCTION_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/dry-run.json"
 
       - name: Stop if the production schema changed outside the migrations
         run: |
           applied="$RUNNER_TEMP/applied"
           mkdir -p "$applied/supabase/migrations"
           cp supabase/config.jsonc "$applied/supabase/"
-          for version in $(jq -r '.migrations[] | select(.remote != "") | .remote' "$RUNNER_TEMP/migration-list.json"); do
+          applied_versions=$(jq -r '.migrations[] | select(.remote != "") | .remote' "$RUNNER_TEMP/migration-list.json")
+          for version in $applied_versions; do
             cp supabase/migrations/"$version"_*.sql "$applied/supabase/migrations/"
           done
-          drift=$(npx supabase db diff --remote="$PRODUCTION_DB_URL" --workdir "$applied" | tail -n 1 | jq -er '.diff')
+          drift=$(npx supabase db diff --agent no --output-format json --remote="$PRODUCTION_DB_URL" --workdir "$applied" | tail -n 1 | jq -er '.diff')
           if [ -n "$(printf '%s' "$drift" | tr -d '[:space:]')" ]; then
             echo "::error::Production differs from the migrations it already has. Someone changed the schema in the dashboard. The owner decides what to do."
             printf '%s\n' "$drift"
@@ -142,7 +146,7 @@ jobs:
           esac
 
       - name: Apply the pending migrations
-        run: npx supabase db push --remote="$PRODUCTION_DB_URL" --yes
+        run: npx supabase db push --agent no --remote="$PRODUCTION_DB_URL" --yes
 
   pages:
     name: pages
