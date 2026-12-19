@@ -16,7 +16,7 @@ quanto pesa e até quando.
 | Worktree de tarefa (`.claude/worktrees/*`) | De fora da pasta: as junctions do npm primeiro, depois `git worktree remove --force <caminho>` (seção "Worktree, o que se mediu") |
 | Worktree de prova, sem branch (`.claude/worktrees/<sessão>-prova-<n>`) | Igual ao de tarefa. Prova em pasta limpa nunca é `git clone` para uma pasta temporária (`.claude/rules/testes.md`) |
 | Servidor de desenvolvimento ou estático (`ng serve`, o servidor do `e2e`) | Pela porta ou pelo PID, nunca pelo nome |
-| Supabase local | `npm run db:stop` ao fim da tarefa. `npx supabase stop --no-backup` só quando o banco local pode ser jogado fora |
+| Supabase local | Fica de pé ao fim da tarefa, porque é o mesmo para todas as sessões. O Orquestrador o para no fim do dia ou antes de uma pausa, depois de avisar (`.claude/rules/testes.md`). `npx supabase stop --no-backup` só quando o banco local pode ser jogado fora, com o mesmo aviso |
 | Contêiner avulso para uma medição | Criado com `--rm`. Se não foi, `docker rm -v <nome>` |
 | Saída do Playwright (`test-results/`, `playwright-report/`) | Depois de lida |
 | Prints do Playwright em `.playwright-mcp/` | Só os seus, pelo nome. A pasta é compartilhada entre as sessões |

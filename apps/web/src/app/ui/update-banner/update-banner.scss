@@ -1,0 +1,10 @@
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ckm-space-3);
+  padding: var(--ckm-space-2) var(--ckm-space-4);
+  background-color: var(--ckm-bg-surface);
+  border-bottom: 1px solid var(--ckm-border-steel);
+  color: var(--ckm-text-primary);
+}

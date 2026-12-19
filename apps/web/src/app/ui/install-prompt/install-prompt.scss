@@ -1,0 +1,17 @@
+.prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ckm-space-3);
+  padding: var(--ckm-space-3) var(--ckm-space-4);
+  background-color: var(--ckm-bg-surface);
+  border-bottom: 1px solid var(--ckm-border-steel);
+}
+
+.prompt__text {
+  flex: 1 1 14rem;
+  margin: 0;
+  color: var(--ckm-text-primary);
+  font-size: var(--ckm-font-size-sm);
+}

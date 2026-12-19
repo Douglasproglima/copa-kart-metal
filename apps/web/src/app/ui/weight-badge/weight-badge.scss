@@ -1,0 +1,18 @@
+.badge {
+  display: inline-block;
+  padding: var(--ckm-space-1) var(--ckm-space-2);
+  border-radius: var(--ckm-radius-sm);
+  background-color: var(--ckm-accent);
+  color: var(--ckm-on-accent);
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.badge--final {
+  background-color: var(--ckm-primary);
+  color: var(--ckm-on-primary);
+  box-shadow: var(--ckm-shadow-fire-glow);
+}

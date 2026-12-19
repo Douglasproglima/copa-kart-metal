@@ -40,3 +40,12 @@
 .wordmark__highlight {
   color: var(--ckm-primary);
 }
+
+.header__content {
+  justify-content: space-between;
+}
+
+.header__context {
+  font-size: var(--ckm-font-size-sm);
+  color: var(--ckm-text-primary);
+}
