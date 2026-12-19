@@ -44,6 +44,7 @@ diz qual linha ela substitui.
 | DD-032 | 19/12/2026 | O detalhe do piloto, com os pontos de cada etapa, abre na própria lista. Não há tela nova. |
 | DD-033 | 19/12/2026 | A Copa tem tomada de tempo antes de cada corrida, e a pole é de quem faz a melhor volta nela. O admin lança a pole a partir da tomada de tempo, porque o resultado oficial da corrida não a traz. |
 | DD-034 | 19/12/2026 | A integração com o sistema do Kartódromo de Betim é uma fase futura, depois da v1.0, que começa por um estudo. |
+| DD-035 | 19/12/2026 | O piloto desclassificado (DC) segue a folha oficial: entra no último lugar entre os pilotos da Copa, como quem completou, e faz os pontos dessa posição, no mínimo 1. |
 
 ## Processo
 
