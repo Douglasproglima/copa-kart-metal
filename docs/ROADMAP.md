@@ -61,7 +61,7 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] T2.3 · A tela Início · Desenvolvedor · #56 · 19/12/2026
 - [x] T2.4 · A tela Classificação · Desenvolvedor · #52 · 19/12/2026
 - [x] T2.6 · A tela Regras · Desenvolvedor · #62 · 19/12/2026
-- [ ] T2.7 · O roteiro no Android e no iPhone de verdade · dono
+- [x] T2.7 · O roteiro no Android e no iPhone de verdade · dono · #81 · 19/12/2026
 - [ ] T2.8 · O README da Fase 2 · Desenvolvedor
 - [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
 
