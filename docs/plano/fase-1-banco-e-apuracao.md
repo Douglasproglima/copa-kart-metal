@@ -127,6 +127,7 @@ Os testes:
 - A base: 1º = 35, 5º = 26, 6º = 25, 30º = 1, 31º = 1 e 35º = 1.
 - A conta para todo peso de 0,1 a 5,0 e toda base de 1 a 35, contra a conta exata com inteiros.
 - 2,3 × 25 = 58, num teste com esse nome.
+- Peso 0,4: o 30º faz 1, e não 0, porque o mínimo de 1 vale depois do peso (DD-050).
 - A tabela de 2027 do ADR-0008 inteira, copiada para o teste como dado.
 - O exemplo do regulamento: A = 244 e 215, B = 248 e 232, com a Etapa 5 descartada para o A no empate com a 6.
 - Quem não completou faz 0. A pole sem completar soma 2. A volta mais rápida sem completar não soma.

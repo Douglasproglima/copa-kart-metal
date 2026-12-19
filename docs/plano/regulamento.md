@@ -27,6 +27,7 @@ Do 30º para baixo, todo mundo que completa faz 1 ponto. Cada posição vale pel
 
 Os pontos da etapa são a base vezes o peso da etapa, arredondados para o inteiro mais perto. Quando a conta dá meio
 ponto exato, arredonda para cima. Numa etapa de peso 1,5, o 1º faz 35 × 1,5 = 52,5, que vira 53.
+Quem completa faz pelo menos 1 ponto, qualquer que seja o peso.
 
 Quem não corre ou não completa a bateria não faz ponto de posição. Quem é desclassificado (bandeira preta) fica no
 último lugar entre os pilotos da Copa e faz os pontos dessa posição.
