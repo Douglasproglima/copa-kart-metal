@@ -111,8 +111,8 @@ Como ler o PDF (guia da T1.5, DD-033 e DD-035):
 - a posição é a da folha, reordenada só entre os pilotos da Copa;
 - NC e EX são "não completou": sem posição e sem volta mais rápida;
 - DC entra no último lugar entre os pilotos da Copa, como quem completou, e faz os pontos dessa posição;
-- a volta mais rápida é a melhor volta entre os pilotos da Copa, na primeira página. Se um convidado fez a melhor volta
-  da sessão, ela vai para o melhor piloto da Copa (DD-040);
+- a volta mais rápida é a melhor volta, na primeira página, entre os pilotos da Copa que completaram. Pular o convidado
+  (DD-040) e quem é NC ou EX (DD-042). O banco não sabe os tempos: quem escolhe é o admin;
 - a pole não está no PDF da corrida: vem da tomada de tempo, e é do melhor piloto da Copa nela (DD-040).
 
 Pronto quando: a etapa está `finished` na produção, e o aviso foi dado no grupo.
@@ -184,13 +184,13 @@ melhor entre os pilotos da Copa é do Piloto F: a pole é do Piloto F (DD-040).
 | :---: | :---: | --- | --- | --- |
 | 1 | 7 | Piloto C | 46,812 | |
 | 2 | 15 | Convidado X | 46,402 | Não é da Copa. Melhor volta da sessão |
-| 3 | 3 | Piloto A | 46,511 | Melhor volta entre os pilotos da Copa: o bônus é dele (DD-040) |
+| 3 | 3 | Piloto A | 46,511 | Melhor volta entre os pilotos da Copa que completaram: o bônus é dele (DD-040 e DD-042) |
 | 4 | 12 | Piloto F | 46,990 | |
 | 5 | 5 | Piloto B | 47,204 | |
 | 6 | 9 | Piloto H | 47,388 | |
 | 7 | 1 | Piloto D | 47,602 | |
 | 8 | 4 | Piloto E | 47,155 | DC, bandeira preta |
-| NC | 11 | Piloto G | 47,830 | Não classificado |
+| NC | 11 | Piloto G | 46,450 | Não classificado. Melhor volta entre os pilotos da Copa, mas não completou: fica sem o bônus (DD-042) |
 
 O que se lança e o que o app tem de mostrar, com peso 1,0:
 

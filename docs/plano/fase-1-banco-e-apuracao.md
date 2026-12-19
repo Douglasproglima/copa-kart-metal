@@ -130,6 +130,9 @@ Os testes:
 - A tabela de 2027 do ADR-0008 inteira, copiada para o teste como dado.
 - O exemplo do regulamento: A = 244 e 215, B = 248 e 232, com a Etapa 5 descartada para o A no empate com a 6.
 - Quem não completou faz 0. A pole sem completar soma 2. A volta mais rápida sem completar não soma.
+- O domínio não escolhe o dono da volta mais rápida: ele soma o +2 de quem tem a marca. Quem pula o NC e o convidado é
+  o admin, porque o banco não guarda o tempo de volta (DD-040 e DD-042). O teste "a volta mais rápida sem completar não
+  soma" já cobre o ramo do domínio.
 - O DC, lançado no último lugar com `completed = true`, faz os pontos dessa posição (DD-035).
 - Etapa futura e etapa cancelada não entram, mesmo com resultado lançado.
 - Descarte:
@@ -221,9 +224,10 @@ O README ganha a seção do admin, escrita para quem lança os dados pelo Table 
   - NC (não classificado) e EX (excluído) são "não completou": sem posição, e 0 ponto de posição;
   - DC (desclassificado) segue a folha: entra no último lugar entre os pilotos da Copa, com `completed = true`, e faz
     os pontos dessa posição, no mínimo 1 (DD-035);
-  - a volta mais rápida é a melhor volta entre os pilotos da Copa, e só vale para quem completou. Se um convidado de
-    fora fez a melhor volta da sessão, o bônus vai para o melhor piloto da Copa (DD-040). A melhor volta de cada piloto
-    está na primeira página do PDF;
+  - a volta mais rápida é a melhor volta entre os pilotos da Copa que completaram. O banco guarda só a marca de quem
+    leva o bônus, não o tempo de cada volta: quem escolhe o dono do +2 é o admin, olhando a coluna da melhor volta na
+    primeira página do PDF. Pular quem é convidado de fora (DD-040) e quem não completou, NC ou EX (DD-042), e marcar o
+    primeiro piloto da Copa que sobrar;
   - a pole não está no resultado da corrida: ela vem da tomada de tempo antes dela (DD-033), e é do melhor piloto da
     Copa nessa sessão, mesmo que um convidado tenha feito a melhor volta (DD-040);
 - marcar a etapa como `finished` só depois de lançar todas as linhas;
