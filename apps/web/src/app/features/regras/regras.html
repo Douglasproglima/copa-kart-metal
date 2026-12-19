@@ -14,56 +14,59 @@
     />
   } @else if (current.table.columns.length === 0 || current.table.positions.length === 0) {
     <p class="note">A tabela aparece quando o campeonato tiver pilotos e etapas.</p>
-  } @else if (current.kind === 'table') {
-    <div class="table-wrapper">
-      <table class="table">
-        <caption class="visually-hidden">
-          Pontos por posição e peso da etapa
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col" class="table__position">Posição</th>
-            @for (column of current.table.columns; track column.weightTenths) {
-              <th scope="col" class="table__weight">
-                <ckm-weight-badge [weightTenths]="column.weightTenths" [isFinal]="column.includesFinal" />
-                @if (column.includesFinal) {
-                  <span class="table__final">Final</span>
-                }
-              </th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (position of current.table.positions; track position; let row = $index) {
+  } @else {
+    @if (current.kind === 'table') {
+      <div class="table-wrapper">
+        <table class="table">
+          <caption class="visually-hidden">
+            Pontos por posição e peso da etapa
+          </caption>
+          <thead>
             <tr>
-              <th scope="row" class="table__position ckm-num">{{ position }}º</th>
+              <th scope="col" class="table__position">Posição</th>
               @for (column of current.table.columns; track column.weightTenths) {
-                <td class="table__points ckm-num">{{ column.pointsByPosition[row] }}</td>
+                <th scope="col" class="table__weight">
+                  <ckm-weight-badge [weightTenths]="column.weightTenths" [isFinal]="column.includesFinal" />
+                  @if (column.includesFinal) {
+                    <span class="table__final">Final</span>
+                  }
+                </th>
               }
             </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  } @else {
-    @for (column of current.table.columns; track column.weightTenths) {
-      <section class="weight-list">
-        <h3 class="weight-list__title">
-          <ckm-weight-badge [weightTenths]="column.weightTenths" [isFinal]="column.includesFinal" />
-          @if (column.includesFinal) {
-            <span class="table__final">Final</span>
-          }
-        </h3>
-        <ol class="weight-list__items">
-          @for (position of current.table.positions; track position; let row = $index) {
-            <li class="weight-list__item ckm-num">
-              <span>{{ position }}º</span>
-              <span>{{ column.pointsByPosition[row] }} pts</span>
-            </li>
-          }
-        </ol>
-      </section>
+          </thead>
+          <tbody>
+            @for (position of current.table.positions; track position; let row = $index) {
+              <tr>
+                <th scope="row" class="table__position ckm-num">{{ position }}º</th>
+                @for (column of current.table.columns; track column.weightTenths) {
+                  <td class="table__points ckm-num">{{ column.pointsByPosition[row] }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     }
+    <div class="lists" [class.lists--fallback]="current.kind === 'table'">
+      @for (column of current.table.columns; track column.weightTenths) {
+        <section class="weight-list">
+          <h3 class="weight-list__title">
+            <ckm-weight-badge [weightTenths]="column.weightTenths" [isFinal]="column.includesFinal" />
+            @if (column.includesFinal) {
+              <span class="table__final">Final</span>
+            }
+          </h3>
+          <ol class="weight-list__items">
+            @for (position of current.table.positions; track position; let row = $index) {
+              <li class="weight-list__item ckm-num">
+                <span>{{ position }}º</span>
+                <span>{{ column.pointsByPosition[row] }} pts</span>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    </div>
   }
 </section>
 

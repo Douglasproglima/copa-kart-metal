@@ -119,6 +119,12 @@ describe('Regras', () => {
     expect(finalMarks()).toHaveLength(0);
   });
 
+  it('also keeps a list per weight under the table, for screens too narrow for it', async () => {
+    await showChampionship([{ weightTenths: 10 }, { weightTenths: 12 }], 3);
+    expect(element().querySelector('table')).not.toBeNull();
+    expect(element().querySelector('.lists--fallback')?.querySelectorAll('.weight-list')).toHaveLength(2);
+  });
+
   it('makes a list per weight when the weights do not fit in a table', async () => {
     await showChampionship(
       [5, 10, 12, 15, 18, 20].map((weightTenths) => ({ weightTenths })),
