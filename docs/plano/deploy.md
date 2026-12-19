@@ -396,16 +396,20 @@ Em Settings, Environments, criado pelo dono ou pelo Orquestrador:
 
 ### O roteiro do dono: o secret `SUPABASE_DB_URL`
 
-Antes da release `v0.2.0`. O dono faz tudo nas telas do Supabase e do GitHub. O valor não passa pela conversa, por
-arquivo nem por terminal.
+Antes da release `v0.2.0`. O dono faz tudo nas telas do Supabase e do GitHub.
+
+**O dono nunca cola a senha nem a URI na conversa com uma sessão, nem no terminal de uma sessão do Claude Code.** O
+valor vai do painel do Supabase direto para a tela do GitHub. Também não passa por arquivo nem por mensagem.
 
 1. **Copiar a URL do pooler.** No painel do Supabase, no projeto `api-copa-kart-metal`, o botão **Connect** no topo.
    Na aba da string de conexão, escolher o tipo **URI** e o método **Session pooler**. A URL tem a forma
    `postgresql://postgres.xdueknsmytkbqqvrlqr:[YOUR-PASSWORD]@<host do pooler>:5432/postgres`. Conferir a porta 5432,
    que é a do Session pooler. A 6543 é a do Transaction pooler e não serve para migration.
 2. **Pôr a senha no lugar de `[YOUR-PASSWORD]`**, sem os colchetes. É a senha do banco escolhida ao criar o projeto. Se
-   ela tiver `@`, `:`, `/`, `?`, `#` ou `%`, a URL quebra. Nesse caso, gerar uma senha nova só de letras e números em
-   Project Settings, Database, "Reset database password".
+   ela tiver `@`, `:`, `/`, `?`, `#` ou `%`, a URL quebra. Nesse caso, a senha se troca em Project Settings, Database,
+   "Reset database password", com o gerador do próprio painel, e não uma senha inventada. A senha nova:
+   - tem só letras e números;
+   - tem 32 caracteres ou mais. Se o gerador der menos, ou der algum símbolo, gerar de novo.
 3. **Criar o secret.** No GitHub, no repositório: Settings, Environments, `supabase-production`, "Environment secrets",
    "Add environment secret". Nome `SUPABASE_DB_URL`, valor a URL do passo 2, e "Add secret".
 4. **Avisar a sessão.** Ela confere só o nome, nunca o valor:
