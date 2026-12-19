@@ -1,5 +1,5 @@
-@if (starting()) {
-  <ckm-splash />
+@if (!splashGone()) {
+  <ckm-splash [leaving]="!starting()" (gone)="splashGone.set(true)" />
 }
 <ckm-app-header [context]="headerContext()" />
 @if (!connectivity.online()) {
