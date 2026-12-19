@@ -3,7 +3,10 @@
 ## Antes de adicionar um pacote
 
 1. Resolve algo que poucas linhas de código próprio não resolvem. Pacote para uma função de dez linhas não entra.
-2. Licença compatível com uso livre: MIT, Apache 2.0, BSD ou ISC. Conferir antes, no `package.json` do pacote.
+2. Licença compatível com uso livre: MIT, Apache 2.0, BSD ou ISC. Conferir antes, no `package.json` do pacote. Fonte é a
+   exceção: a OFL-1.1 vale só para pacote de fonte (`@fontsource/*` ou arquivo local), decisão do dono em 19/12/2026.
+   Ferramenta de teste também: a MPL-2.0 vale só para `devDependency` que não vai para o app, como o
+   `@axe-core/playwright` e o `axe-core`, decisão do dono em 19/12/2026.
 3. Manutenção ativa: release nos últimos 12 meses.
 4. Sem vulnerabilidade conhecida: `npm audit` limpo depois de instalar.
 5. Compatível com o Angular 22 e com a versão do Node do `.nvmrc`.
@@ -22,9 +25,19 @@ O pacote novo é dito na PR, com o motivo.
 
 ## Dependabot
 
-- PR semanal agrupada contra a `main`, uma para npm e uma para as GitHub Actions.
-- Ler o changelog antes de aprovar. Versão principal nova é decisão, não rotina: entra numa PR própria, com o que mudou.
-- PR do Dependabot também passa pelo Auditor, com o CI verde.
+O Dependabot só avisa (DD-049). O commit dele sairia com o autor `dependabot[bot]`, e todo commit do projeto é da conta
+Douglasproglima (`.claude/rules/git-workflow.md`).
+
+- Ele abre uma PR semanal agrupada contra a `develop`, uma para npm e uma para as GitHub Actions.
+- A PR do bot nunca é mergeada. O Orquestrador passa a atualização a quem é dono do arquivo:
+  - npm, ao Desenvolvedor;
+  - GitHub Actions, ao DevOps.
+- Quem recebe refaz a atualização numa PR própria, numa branch `chore/<nome>`, com a conta Douglasproglima. O corpo cita
+  a PR do bot pelo número.
+- Ler o changelog antes. Versão principal nova é decisão, não rotina: entra numa PR própria, com o que mudou.
+- A PR refeita passa pelo Orquestrador, com o CI verde, como qualquer outra.
+- Depois do merge da refeita, o Orquestrador fecha a do bot sem merge, com um comentário que aponta a refeita. Fechar
+  antes faz o aviso sumir sem a atualização ter entrado.
 
 ## Quando uma vulnerabilidade trava o CI
 

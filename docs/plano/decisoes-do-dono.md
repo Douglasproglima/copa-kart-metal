@@ -1,0 +1,71 @@
+# Decisões do dono
+
+As decisões que o dono tomou depois do prompt inicial. Nos pontos tratados aqui, este arquivo vale acima do
+`prompt-inicial.md`.
+
+Este arquivo só ganha linhas novas. Uma decisão antiga não se edita: se o dono mudar de ideia, entra uma linha nova que
+diz qual linha ela substitui.
+
+## Produto
+
+| # | Data | Decisão |
+|---|---|---|
+| DD-001 | 19/12/2026 | O campeonato é configurável. Pode haver vários, e o admin marca qual é o atual. |
+| DD-002 | 19/12/2026 | Outros campeonatos são outras temporadas do mesmo grupo. A marca, o logo e as cores não mudam. |
+| DD-003 | 19/12/2026 | O admin informa os pilotos, as etapas, a data e a hora de cada etapa (fuso de São Paulo), o peso de cada etapa e qual é a Final. |
+| DD-004 | 19/12/2026 | O peso tem uma casa decimal, vai de 0,1 a 5,0 e, sem informar, é 1,0. |
+| DD-005 | 19/12/2026 | Os pontos de posição são o peso vezes a base, com o 0,5 arredondado para cima. A base fica no código: do 1º ao 5º, 35, 32, 30, 28 e 26; do 6º em diante, 31 menos a posição, com mínimo de 1. |
+| DD-006 | 19/12/2026 | O bônus e o descarte ficam no código, com os valores de 2027, iguais para todo campeonato. |
+| DD-007 | 19/12/2026 | No máximo uma Final por campeonato, em qualquer posição. O campeonato pode não ter Final. Sem Final, o desempate pula o critério da Final. |
+| DD-008 | 19/12/2026 | "Mais recente" e "mais antiga", no desempate e no descarte, contam pelo número da etapa, não pela data. |
+| DD-009 | 19/12/2026 | O piloto é cadastrado por campeonato. O mesmo amigo em dois campeonatos são dois cadastros. Não há tabela de inscrição. |
+| DD-010 | 19/12/2026 | O admin lança só os pilotos do campeonato. Se alguém de fora correu junto, ele reordena as posições entre os pilotos do campeonato. |
+| DD-011 | 19/12/2026 | O número do kart fica no resultado de cada etapa, e é opcional. |
+| DD-012 | 19/12/2026 | A foto do piloto é opcional, fica no Storage do Supabase, num bucket público só de leitura, e só entra com o ok da pessoa. |
+| DD-013 | 19/12/2026 | O piloto que sai continua na classificação com os pontos já feitos e faz 0 nas etapas seguintes. Nada some. |
+| DD-014 | 19/12/2026 | A etapa cancelada fica na lista com o selo "Cancelada", não pontua e não conta para o descarte. |
+| DD-015 | 19/12/2026 | O sorteio de desempate só acontece quando há empate. Até o admin registrar o sorteio, os empatados aparecem na mesma posição, com o selo "empate". |
+| DD-016 | 19/12/2026 | A seta de subida e descida compara com a classificação depois da etapa concluída anterior. Na primeira etapa não há seta. Etapa cancelada não conta como anterior. |
+| DD-017 | 19/12/2026 | A Classificação tem só as abas Geral e Por etapa. O bônus aparece como selo na linha do piloto. Não há aba de bônus. |
+| DD-018 | 19/12/2026 | O peso se escreve "Peso 1,2x", com vírgula. |
+| DD-019 | 19/12/2026 | A tela de Regras tem uma coluna por peso distinto do campeonato atual, com a Final indicada, e linhas até o número de pilotos. Embaixo, o texto do bônus, do descarte e do desempate. |
+| DD-020 | 19/12/2026 | O regulamento para os pilotos é genérico, sem números fixos. Os pesos, as etapas e a Final vêm do campeonato atual. |
+| DD-021 | 19/12/2026 | O logo vai no cabeçalho e os ícones entram. O brasão aparece na tela de abertura e na tela sem dados. O pack de ilustrações não entra. |
+| DD-022 | 19/12/2026 | Fonte com licença OFL-1.1 é liberada, só para fontes. As fontes ficam no próprio app, sem Google Fonts, e funcionam sem internet. |
+| DD-023 | 19/12/2026 | Os pilotos sabem que os dados são públicos. O app mostra só o apelido. |
+| DD-024 | 19/12/2026 | A primeira corrida é em 16/01/2027, às 18:00. As quatro telas ficam no ar antes de 10/01/2027. |
+| DD-025 | 19/12/2026 | O README cresce a cada fase. O texto dos Créditos passa pelo dono antes do merge. |
+| DD-026 | 19/12/2026 | A licença é MIT, com o titular Douglasproglima. |
+| DD-027 | 19/12/2026 | A licença MPL-2.0 é liberada só para ferramenta de teste, que fica nas `devDependencies` e não vai para o app. O caso é o `@axe-core/playwright` e o `axe-core`, que ele puxa. |
+| DD-028 | 19/12/2026 | Na v1.0, o resultado da etapa é digitado à mão no Table Editor. Importar o resultado do site do Kartódromo de Betim é evolução posterior. A corrida de 16/01/2027 sai no site do kartódromo com o nome "COPA KART METAL - 2027". |
+| DD-029 | 19/12/2026 | O selo do bônus de volta mais rápida diz "Volta + rápida +2". O da pole continua "Pole +2". |
+| DD-030 | 19/12/2026 | Na Classificação Geral, o selo "Descarte ativo" aparece uma vez, no topo da lista, e não na linha de cada piloto. No detalhe do piloto, a etapa descartada continua riscada. |
+| DD-031 | 19/12/2026 | Na Classificação Geral, os selos de bônus são os da última etapa concluída. |
+| DD-032 | 19/12/2026 | O detalhe do piloto, com os pontos de cada etapa, abre na própria lista. Não há tela nova. |
+| DD-033 | 19/12/2026 | A Copa tem tomada de tempo antes de cada corrida, e a pole é de quem faz a melhor volta nela. O admin lança a pole a partir da tomada de tempo, porque o resultado oficial da corrida não a traz. |
+| DD-034 | 19/12/2026 | A integração com o sistema do Kartódromo de Betim é uma fase futura, depois da v1.0, que começa por um estudo. |
+| DD-035 | 19/12/2026 | O piloto desclassificado (DC) segue a folha oficial: entra no último lugar entre os pilotos da Copa, como quem completou, e faz os pontos dessa posição, no mínimo 1. |
+| DD-036 | 19/12/2026 | Quem cria apaga. A sessão que criou uma sobra, como a pasta que o `git worktree remove` deixou, apaga ela mesma com `cmd /c rd /s /q`, depois de conferir que a pasta é dela e não está em uso. O dono não recebe pasta para apagar. O `rm -rf`, o `Remove-Item -Recurse` e o `find -delete` continuam proibidos. |
+| DD-037 | 19/12/2026 | Mesmo sendo um projeto simples e para amigos, a engenharia não fica de lado: Clean Code, SOLID, DRY, KISS, YAGNI, teste unitário que entrega valor e E2E, sem overengineering. Está no `.claude/rules/arquitetura.md` e no ADR-0010. |
+| DD-038 | 19/12/2026 | O `packages/shared` tem cobertura mínima de 100% de ramos, e o teste falha abaixo disso. O app Angular não tem limite de cobertura. |
+| DD-039 | 19/12/2026 | Entra um quarto papel, o DevOps, na sessão `DEVOPS-KART-METAL`. O nome fica sem o `-1.0`. O DevOps planeja e implementa o deploy e a integração: GitHub Actions, GitHub Pages, o Supabase de produção, o keep-alive e o Dependabot. A T0.3, a T0.5, a T1.3 e a T1.4 passam do Desenvolvedor para ele. O `.github/` sai do Desenvolvedor. |
+| DD-040 | 19/12/2026 | Quando um convidado de fora da Copa faz a pole na tomada de tempo ou a melhor volta na corrida, o bônus vai para o melhor piloto da Copa naquela sessão, como a posição, que só conta entre os pilotos da Copa. |
+| DD-041 | 19/12/2026 | Quem lança o resultado da etapa é o dono, depois da corrida, mesmo quando ele corre. Outra pessoa só anota a pole e guarda o PDF. |
+| DD-042 | 19/12/2026 | Se o piloto da Copa com a melhor volta da corrida não completou, o +2 da volta mais rápida vai para o piloto da Copa com a melhor volta entre os que completaram. O banco guarda só a marca do bônus, e quem escolhe o dono dela é o admin. |
+| DD-043 | 19/12/2026 | As migrations vão à produção pelo `deploy.yml`, no push da `main`, com a aprovação do dono no Environment `supabase-production`. É o caminho (b) do `docs/plano/deploy.md` (ADR-0011). |
+| DD-044 | 19/12/2026 | A integração nativa do Supabase com o GitHub é desconectada, e o app do Supabase sai do repositório. |
+| DD-045 | 19/12/2026 | A Fase 1 fecha com a release `v0.2.0`, que leva o esquema à produção pelo `deploy.yml`. Para o piloto, o app publicado não muda. |
+| DD-046 | 19/12/2026 | O keep-alive roda uma vez por dia. |
+| DD-047 | 19/12/2026 | A confirmação do dono para mexer no esquema de produção passa a ser o ok da release na conversa mais a aprovação dele no Environment `supabase-production`. Sessão nenhuma aprova deploy. |
+| DD-048 | 19/12/2026 | A segunda sessão de desenvolvimento se chama `DESENVELVEDOR-AUXILIAR-KART-METAL-1.0`, com "DESENVELVEDOR", o nome com que o dono a abriu. Ela ocupa a vaga do `DESENVOLVEDOR-2-KART-METAL-1.0` da DD-103. Se o dono renomear a sessão, o `CLAUDE.md` e o `.claude/rules/sessoes.md` acompanham. |
+| DD-049 | 19/12/2026 | O Dependabot só avisa. A PR dele é fechada sem merge, porque o commit sairia com o autor `dependabot[bot]`. Uma sessão refaz a atualização numa PR própria, com a conta Douglasproglima, citando a PR do bot. Regras em `.claude/rules/dependencias.md`. |
+
+## Processo
+
+| # | Data | Decisão |
+|---|---|---|
+| DD-101 | 19/12/2026 | A `develop` é a integração e a branch padrão. A `main` é a produção e só recebe release, com o ok do dono, ou hotfix. Cada release ganha a tag `vX.Y.Z`. |
+| DD-102 | 19/12/2026 | Todo commit sai com a conta Douglasproglima, sem coautor e com a mensagem em uma linha. |
+| DD-103 | 19/12/2026 | As sessões se chamam `PLANEJADOR-KART-METAL-1.0`, `DESENVOLVEDOR-KART-METAL-1.0` e `ORQUESTRADOR-KART-METAL-1.0`. Uma segunda sessão de desenvolvimento, `DESENVOLVEDOR-2-KART-METAL-1.0`, tem o mesmo papel do Desenvolvedor, no próprio worktree. |
+| DD-104 | 19/12/2026 | A cada etapa, quem criou um worktree, uma branch ou um contêiner o remove assim que o merge é confirmado. |
+| DD-105 | 19/12/2026 | O projeto tem um roadmap com checklist (`docs/ROADMAP.md`), um estado atual (`docs/ESTADO.md`) e um registro de achados (`docs/plano/achados.md`), para qualquer sessão ou outra IA saber em que etapa está. |

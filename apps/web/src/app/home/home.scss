@@ -1,0 +1,18 @@
+.page {
+  padding-top: var(--ckm-space-6);
+  padding-bottom: calc(var(--ckm-space-8) + var(--ckm-safe-bottom));
+}
+
+.intro {
+  padding: var(--ckm-space-4);
+}
+
+.intro__title {
+  margin: 0 0 var(--ckm-space-3);
+  font-size: var(--ckm-font-size-2xl);
+}
+
+.intro__text {
+  margin: 0;
+  color: var(--ckm-text-secondary);
+}
