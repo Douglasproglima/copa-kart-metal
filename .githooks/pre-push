@@ -1,0 +1,56 @@
+#!/bin/sh
+allowed_email="douglasproglima@gmail.com"
+zero_sha="0000000000000000000000000000000000000000"
+violations=""
+
+commits_to_push() {
+    local_sha="$1"
+    remote_sha="$2"
+    if [ "$remote_sha" = "$zero_sha" ]; then
+        git rev-list "$local_sha" --not --remotes
+    else
+        git rev-list "$remote_sha..$local_sha"
+    fi
+}
+
+check_commit() {
+    commit="$1"
+    author_email=$(git log -1 --format=%ae "$commit" | tr '[:upper:]' '[:lower:]')
+    committer_email=$(git log -1 --format=%ce "$commit" | tr '[:upper:]' '[:lower:]')
+    message=$(git log -1 --format=%B "$commit")
+    short_sha=$(git rev-parse --short "$commit")
+
+    if [ "$author_email" != "$allowed_email" ] || [ "$committer_email" != "$allowed_email" ]; then
+        violations="$violations
+  $short_sha: autor '$author_email', committer '$committer_email'"
+    fi
+    if printf '%s\n' "$message" | grep -qiE '^[[:space:]]*co-authored-by:' || printf '%s\n' "$message" | sed 1d | grep -qiE 'generated with \[?claude code'; then
+        violations="$violations
+  $short_sha: mensagem com coautor ou assinatura de ferramenta"
+    fi
+    if [ "$(printf '%s\n' "$message" | grep -cvE '^[[:space:]]*$')" -gt 1 ]; then
+        violations="$violations
+  $short_sha: mensagem com mais de uma linha"
+    fi
+}
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [ "$local_sha" = "$zero_sha" ] && continue
+    for commit in $(commits_to_push "$local_sha" "$remote_sha"); do
+        check_commit "$commit"
+    done
+done
+
+if [ -n "$violations" ]; then
+    echo "" >&2
+    echo "PUSH BLOQUEADO: commits fora da regra deste repositório (só a conta Douglasproglima, uma linha, sem coautor):" >&2
+    echo "$violations" >&2
+    echo "" >&2
+    echo "Nada saiu desta máquina. Corrija antes do push, por exemplo:" >&2
+    echo "  git rebase <base> --exec 'git commit --amend --no-edit --reset-author'" >&2
+    echo "Confira antes: git config user.email deve ser Douglasproglima@gmail.com." >&2
+    echo "" >&2
+    exit 1
+fi
+
+exit 0

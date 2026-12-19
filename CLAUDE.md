@@ -85,8 +85,8 @@ Trunk-based: só a `main` é permanente, protegida, e cada mudança entra por PR
 no GitHub Pages, então merge é publicação. Detalhes em `.claude/rules/git-workflow.md`.
 
 O repositório é pessoal (conta `Douglasproglima`) e público, porque o GitHub Pages grátis exige isso. Em todo clone ou
-worktree novo, rodar `git config core.hooksPath .githooks` antes do primeiro commit. O hook bloqueia a identidade de
-trabalho.
+worktree novo, rodar `git config core.hooksPath .githooks` antes do primeiro commit. Os hooks aceitam só a conta
+Douglasproglima, sem coautor e com mensagem de uma linha, no commit e de novo no push.
 
 ## Onde está cada coisa
 

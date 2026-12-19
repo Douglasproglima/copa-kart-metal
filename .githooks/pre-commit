@@ -17,6 +17,7 @@ block_foreign_identity() {
         echo "  git config user.email \"Douglasproglima@gmail.com\"" >&2
         echo "  git config user.name \"Douglas Lima\"" >&2
         echo "E confira se GIT_AUTHOR_EMAIL ou GIT_COMMITTER_EMAIL não estão definidas no ambiente." >&2
+        echo "Num --amend de commit com autor errado, use: git commit --amend --reset-author" >&2
         echo "" >&2
         exit 1
     fi

@@ -28,6 +28,10 @@ versão publicada para alguém instalar uma versão antiga, e o merge na `main` 
   com outro e-mail.
 - Sem `Co-Authored-By` e sem "Generated with Claude Code", nem no commit nem na PR. O `.githooks/commit-msg` recusa as
   duas e a mensagem com mais de uma linha.
+- O `.githooks/pre-push` confere tudo de novo em cada commit que vai sair, porque rebase, merge, revert e cherry-pick
+  gravam commit sem passar pelo `pre-commit`. `--no-verify` está negado no `.claude/settings.json`.
+- No merge pelo GitHub, o autor do squash é a conta Douglasproglima e o committer é o próprio GitHub. O título do squash é
+  o título da PR, sem corpo.
 - `git config core.hooksPath .githooks` em todo clone e worktree. É configuração local, não vem sozinha num clone.
 
 ## Commits
