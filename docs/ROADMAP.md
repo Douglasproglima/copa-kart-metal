@@ -64,9 +64,15 @@ Plano: `docs/plano/fase-2-telas.md`.
 
 ## Fase 3: a primeira etapa de verdade (16/01/2027)
 
-- [ ] Cadastrar o campeonato de 2027, os pilotos e as etapas na produção · dono
-- [ ] Lançar o resultado da Etapa 1 · dono
-- [ ] Conferir a classificação no celular depois do lançamento · Orquestrador
+Plano: `docs/plano/fase-3-primeira-etapa.md`.
+
+- [ ] Plano da Fase 3 · Planejador
+- [ ] T3.1 · O cadastro de 2027 na produção · dono
+- [ ] T3.2 · O ensaio no banco local, com a folha de exemplo · dono e Orquestrador
+- [ ] T3.3 · A divulgação no grupo · dono
+- [ ] T3.4 · O dia da corrida: lançar o resultado da Etapa 1 · dono
+- [ ] T3.5 · A conferência do app contra a conta à mão · Orquestrador
+- [ ] T3.6 · Os achados e o hotfix, se houver · Orquestrador
 
 ## Fase 4: Integração com o Kartódromo de Betim (estudo, depois da v1.0)
 
