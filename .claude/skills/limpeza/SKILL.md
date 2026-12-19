@@ -18,7 +18,8 @@ Siga `.claude/rules/limpeza.md`. Remova só o que esta sessão criou.
      Depois rode `git worktree remove --force <caminho>`. Se falhar, não rode `prune`: saia da pasta e repita. Se sobrar
      a pasta, siga o `.claude/rules/limpeza.md`.
    - Processo: pelo PID achado na porta, `taskkill /PID <pid> /F`. Nunca pelo nome.
-   - Supabase local: `npm run db:stop`.
+   - Supabase local: não pare. Ele é o mesmo para todas as sessões, e quem o para é o Orquestrador, no fim do dia ou
+     antes de uma pausa, depois de avisar as outras (`.claude/rules/testes.md`).
    - Contêiner avulso: `docker rm -v <nome>`.
    - Pasta que sobrou, criada por você (DD-036): confira que ela não está no `git worktree list` e que nada nela está
      em uso. Apague com `MSYS_NO_PATHCONV=1 cmd /c rd /s /q "<caminho do Windows>"` e confira que sumiu. Nunca `rm -rf`,
