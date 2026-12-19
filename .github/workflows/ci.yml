@@ -86,7 +86,11 @@ jobs:
         uses: ./.github/actions/install-dependencies
       - name: Install the browsers and their system libraries
         run: npx playwright install --with-deps chromium webkit
-      - name: End-to-end tests on the GitHub Pages build
+      - name: Start the local Supabase
+        run: npm run db:start
+      - name: Reset the database with migrations and seed
+        run: npm run db:reset
+      - name: End-to-end tests on the GitHub Pages build against the local Supabase
         run: npm run e2e
       - name: Upload the Playwright traces
         if: failure()

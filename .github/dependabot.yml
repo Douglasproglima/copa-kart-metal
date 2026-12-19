@@ -9,10 +9,8 @@ updates:
       day: monday
       time: '06:00'
       timezone: America/Sao_Paulo
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: chore
-      include: scope
+    open-pull-requests-limit: 3
+    rebase-strategy: disabled
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
@@ -20,6 +18,18 @@ updates:
       - dependency-name: '@angular/*'
         update-types: [version-update:semver-major]
       - dependency-name: angular-eslint
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: typescript-eslint
+        update-types: [version-update:semver-major]
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      - dependency-name: '@eslint/js'
+        update-types: [version-update:semver-major]
+      - dependency-name: vitest
+        update-types: [version-update:semver-major]
+      - dependency-name: rxjs
         update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
@@ -30,9 +40,8 @@ updates:
       day: monday
       time: '06:00'
       timezone: America/Sao_Paulo
-    commit-message:
-      prefix: chore
-      include: scope
+    open-pull-requests-limit: 1
+    rebase-strategy: disabled
     groups:
       github-actions:
         patterns: ['*']
