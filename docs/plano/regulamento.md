@@ -10,6 +10,18 @@ A regra técnica, com os casos de teste, está no ADR-0008.
 O peso das etapas cresce ao longo do ano. Quem começa mal tem chance real de recuperar, e a disputa vai até a última
 bandeirada.
 
+## Quem é piloto da Copa
+
+- O piloto da Copa está cadastrado no campeonato. Só ele aparece no app e soma pontos.
+- O convidado corre a bateria, mas não entra no app. As posições contam só entre os pilotos da Copa: quem chega atrás
+  de um convidado sobe uma posição.
+- O grupo muda ao longo do ano. Tem quem corre todas as etapas, quem falta, quem desiste e quem entra depois. A etapa
+  em que o piloto da Copa faltou vale 0 para ele.
+- Quando alguém novo aparece no meio do ano, o admin decide caso a caso, na hora de lançar o resultado. Não tem regra
+  fixa:
+  - se a pessoa passa a ser piloto da Copa, ela entra no campeonato, e as etapas anteriores valem 0 para ela;
+  - se é convidado, ela fica fora do app, e os pilotos da Copa daquela bateria sobem de posição.
+
 ## Pontos de posição
 
 Cada posição tem uma pontuação base:

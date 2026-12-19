@@ -203,8 +203,14 @@ Dicas do formulário:
 
 De onde vem cada dado:
 
-- **Posição.** É a da folha, que já segue a ordem de chegada com as penalidades aplicadas. Se alguém de fora da Copa correu
-  junto, reordene as posições só entre os pilotos do campeonato: 1, 2, 3, sem buraco.
+- **Posição.** É a da folha, que já segue a ordem de chegada com as penalidades aplicadas. Se correu alguém de fora da Copa,
+  veja "Convidado", logo abaixo: as posições se renumeram só entre os pilotos do campeonato, sem buraco.
+- **Convidado.** Quem correu de fora da Copa não entra em `race_results` e não aparece no app. Lance só os pilotos da Copa,
+  com as posições renumeradas entre eles: quem chegou atrás do convidado sobe uma posição. Se o convidado fez a pole ou a
+  melhor volta, o bônus vai para o melhor piloto da Copa naquela sessão.
+- **Piloto novo no meio do ano.** Quem decide é o dono, caso a caso, na hora de lançar o resultado. Se a pessoa vai ser
+  piloto da Copa daqui em diante, cadastre-a antes em `drivers`. As etapas anteriores valem 0 para ela, sem lançar nada. Se
+  ela é convidada, siga o item "Convidado".
 - **NC e EX.** Não classificado e excluído são "não completou": `completed` desmarcado, sem posição. Fazem 0 ponto de
   posição.
 - **DC.** O desclassificado segue a folha: entra no último lugar entre os pilotos da Copa, com `completed` marcado, e faz
