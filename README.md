@@ -69,6 +69,148 @@ primeira vez, instale-os com `npx playwright install chromium webkit`.
 O banco local sobe com `npm run db:start` e precisa do Docker. O passo a passo está em
 [`.claude/rules/testes.md`](.claude/rules/testes.md).
 
+## Guia do admin
+
+O admin lança tudo pelo Table Editor do painel do Supabase. O app só lê. Quatro tabelas importam:
+`championships`, `drivers`, `stages` e `race_results`.
+
+Para treinar sem tocar nos dados de verdade, suba o banco local com `npm run db:start` e abra o Studio em
+`http://127.0.0.1:15323`. Ele já vem com dois campeonatos de exemplo, com nomes fictícios.
+
+### Como usar o Table Editor
+
+- Para criar uma linha: abra a tabela, clique no botão verde **Insert** (canto superior direito) e depois em **Insert row**. O
+  formulário abre do lado direito.
+- Para mudar uma linha que já existe: dê duplo clique na célula, edite e confirme.
+- Os campos de verdadeiro ou falso (`is_current`, `is_final`, `completed`, `pole`, `fastest_lap`) são um menu
+  **TRUE** ou **FALSE**. Não é uma caixa de marcar.
+- O `status` da etapa é texto livre: digite exatamente `upcoming`, `finished` ou `cancelled`.
+- Número com casa decimal leva ponto, e não vírgula: o peso 1,2 se digita `1.2`. Com vírgula, o Studio responde
+  `invalid input syntax for type numeric`.
+- O `id` de cada linha o banco gera sozinho. Deixe o campo `id` em branco.
+
+### 1. Criar o campeonato
+
+Na tabela `championships`, crie uma linha com o `name` (por exemplo, `Copa 2027`). O campeonato que o app mostra é o que
+tem `is_current` marcado. Só um campeonato pode ficar marcado. Para trocar, primeiro desmarque o anterior (`FALSE`) e depois marque o
+novo (`TRUE`).
+
+Marque o campeonato novo como atual só quando ele já tiver os pilotos e as etapas cadastrados e você quiser que o app passe a
+mostrá-lo. Enquanto isso, o app continua no campeonato anterior.
+
+<p align="center">
+  <img src="docs/images/admin-championships.png" alt="Tabela championships no Table Editor do Supabase, com os dois campeonatos de exemplo" width="900">
+</p>
+
+### 2. Cadastrar os pilotos
+
+Na tabela `drivers`, uma linha por piloto do campeonato:
+
+- `championship_id`: o `id` do campeonato. Veja o `id` na coluna `id` da tabela `championships`.
+- `nickname`: o apelido. É o único nome que o app mostra, e não se repete dentro do campeonato.
+- `photo_path`: deixe vazio. A foto só entra com o ok da pessoa.
+- `draw_order`: deixe vazio. Veja o sorteio, mais abaixo.
+
+O mesmo amigo em dois campeonatos são dois cadastros.
+
+<p align="center">
+  <img src="docs/images/admin-drivers.png" alt="Tabela drivers no Table Editor, com pilotos de exemplo" width="900">
+</p>
+
+### 3. Cadastrar as etapas
+
+Na tabela `stages`, uma linha por etapa:
+
+- `championship_id`, `stage_number` (a partir de 1, único no campeonato) e `title`.
+- `location`: o local. Pode ficar vazio.
+- `starts_at`: a data e a hora. Deixe vazio se a data ainda não existe. O banco guarda em UTC, então o fuso importa. Há dois
+  caminhos, e o resultado certo para as 18:00 de Brasília é o mesmo: `21:00:00+00`.
+  - **Formulário Insert row.** O campo é um seletor de data e hora, com a nota "Your local timezone will be automatically
+    applied (-0300)". Ele não aceita o texto com o fuso. Escolha a data e a hora de Brasília, e o Studio aplica o fuso do
+    seu navegador. Isso só está certo se o seu computador estiver no fuso de Brasília (-03).
+  - **Edição na grade.** Dê duplo clique na célula `starts_at` e digite `2027-01-16 18:00-03`, sempre com o `-03`. A prévia
+    mostra `Invalid Date` antes de salvar. É normal, e grava certo. Sem o `-03`, o banco assume UTC e a hora volta 3 horas
+    adiantada (15:00 em Brasília).
+  - **Para conferir** depois de gravar: a célula tem de mostrar `2027-01-16 21:00:00+00`.
+- `weight`: o peso, de 0,1 a 5,0, com uma casa decimal e **ponto**: `1.2`. Sem informar, é 1,0.
+- `is_final`: marque na Final. No máximo uma por campeonato, em qualquer etapa. O campeonato pode não ter Final.
+- `status`: começa em `upcoming`. Não mude à mão antes da hora (veja o passo 5).
+
+O Studio mostra a hora em UTC: as 18:00 de Brasília aparecem como `21:00:00+00`. Isso é o esperado.
+
+<p align="center">
+  <img src="docs/images/admin-insert-stages.png" alt="Formulário Insert row da tabela stages, com o seletor de data e hora e a nota do fuso" width="360">
+</p>
+
+<p align="center">
+  <img src="docs/images/admin-stages.png" alt="Tabela stages no Table Editor, com as etapas de exemplo e a hora em UTC" width="900">
+</p>
+
+### 4. Lançar o resultado de uma etapa
+
+Na tabela `race_results`, **uma linha por piloto do campeonato**, com a folha oficial do kartódromo (o PDF ou o site) ao
+lado:
+
+| Coluna | O que colocar |
+|---|---|
+| `championship_id`, `stage_id`, `driver_id` | Os `id` do campeonato, da etapa e do piloto. Olhe a coluna `id` de cada tabela (dá para ordenar por ela ou filtrar por coluna no topo da grade) |
+| `completed` | Marcado para quem completou a corrida. Desmarcado para quem não completou |
+| `finish_position` | A posição, a partir de 1. Vazia se `completed` está desmarcado. Não se repete na etapa |
+| `pole` | Marcado no piloto da pole. No máximo um por etapa |
+| `fastest_lap` | Marcado no piloto da volta mais rápida. No máximo um por etapa, e só quem completou |
+| `kart_number` | O número do kart, de 1 a 999. Opcional |
+
+<p align="center">
+  <img src="docs/images/admin-race-results.png" alt="Tabela race_results no Table Editor, com os resultados de exemplo" width="900">
+</p>
+
+Dicas do formulário:
+
+- O menu `completed` começa em "Select a value": escolha TRUE ou FALSE em toda linha.
+- A chave **Create more**, embaixo, mantém o formulário aberto para a próxima linha. Com ela ligada, a segunda linha pode perder
+  o valor de `completed` (`null value in column "completed"`), mesmo que a tela mostre TRUE. Escolha o valor de novo em cada
+  linha, ou deixe o **Create more** desligado.
+- A busca com IA do Studio não funciona no banco local. Use o filtro por coluna.
+
+<p align="center">
+  <img src="docs/images/admin-insert-race-results.png" alt="Formulário Insert row da tabela race_results, com o menu de completed" width="360">
+</p>
+
+De onde vem cada dado:
+
+- **Posição.** É a da folha, que já segue a ordem de chegada com as penalidades aplicadas. Se alguém de fora da Copa correu
+  junto, reordene as posições só entre os pilotos do campeonato: 1, 2, 3, sem buraco.
+- **NC e EX.** Não classificado e excluído são "não completou": `completed` desmarcado, sem posição. Fazem 0 ponto de
+  posição.
+- **DC.** O desclassificado segue a folha: entra no último lugar entre os pilotos da Copa, com `completed` marcado, e faz
+  os pontos dessa posição, no mínimo 1.
+- **Quem faltou.** Não precisa de linha. A ausência conta 0.
+- **Volta mais rápida.** O banco guarda só a marca de quem leva o +2, e não o tempo de cada volta. Quem escolhe é o admin,
+  olhando a coluna da melhor volta na primeira página do PDF. Pule o convidado de fora e quem não completou (NC ou EX), e
+  marque o primeiro piloto da Copa que sobrar.
+- **Pole.** Não está no resultado da corrida. Ela vem da tomada de tempo, antes da corrida, e é do melhor piloto da Copa
+  nessa sessão, mesmo que um convidado tenha feito a melhor volta. A pole vale mesmo para quem não completou.
+
+### 5. Fechar a etapa
+
+Só depois de lançar todas as linhas, mude o `status` da etapa para `finished`. Etapa `upcoming` ou `cancelled` não
+pontua, mesmo com resultado lançado.
+
+### 6. Cancelar uma etapa
+
+Mude o `status` para `cancelled`. A etapa continua na lista, não pontua e não conta para o descarte.
+
+### 7. Registrar o sorteio
+
+O sorteio de desempate só acontece quando dois ou mais pilotos empatam em tudo. Registre o resultado no `draw_order` de
+cada empatado: 1 fica na frente, 2 em seguida, e o número não se repete no campeonato. Enquanto algum dos empatados estiver
+sem número, a apuração os mantém na mesma posição.
+
+### 8. Se o projeto pausar
+
+O plano grátis do Supabase pausa o projeto depois de dias sem uso. Para reativar, abra o painel, entre no projeto e use o
+botão de restaurar.
+
 ## Como contribuir
 
 Leia o [`AGENTS.md`](AGENTS.md) e o [`docs/ROADMAP.md`](docs/ROADMAP.md). Toda mudança sai da `develop` e volta por PR.

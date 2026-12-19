@@ -46,7 +46,7 @@ Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 - [ ] O projeto de produção, o Environment `supabase-production` com o secret, e a integração nativa desconectada · dono
 - [ ] T1.3 · O job `migrations` e o banco de produção · DevOps
 - [ ] T1.4 · O keep-alive · DevOps
-- [ ] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor
+- [x] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor · #45 · 19/12/2026
 - [ ] Release `v0.2.0`, que leva o esquema à produção, com o ok do dono · Orquestrador
 
 ## Fase 2: as quatro telas e a v1.0.0 (meta 08/01/2027)
@@ -59,7 +59,7 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [ ] T2.2 · O casco do app, com o brasão e os avisos de PWA · Desenvolvedor
 - [ ] T2.5 · A tela Etapas · Desenvolvedor
 - [ ] T2.3 · A tela Início · Desenvolvedor
-- [ ] T2.4 · A tela Classificação · Desenvolvedor
+- [x] T2.4 · A tela Classificação · Desenvolvedor · #52 · 19/12/2026
 - [ ] T2.6 · A tela Regras · Desenvolvedor
 - [ ] T2.7 · O roteiro no Android e no iPhone de verdade · dono
 - [ ] T2.8 · O README da Fase 2 · Desenvolvedor
