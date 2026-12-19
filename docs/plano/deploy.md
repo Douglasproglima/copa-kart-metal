@@ -402,6 +402,43 @@ TLS, o storage, as duas peças tiradas do diff da produção e nenhuma migration
   liberada e o push. Depois, as duas versões no histórico, as quatro tabelas com RLS e o diff com todas as migrations
   vazio.
 
+### A rodada real: o esquema na produção
+
+Depois do merge da #63 (53d1edf), o push na `main` traria a migration nova e pararia no drift, sem o `repair`. O
+Orquestrador cancelou essa run (50540853820) antes da aprovação e disparou
+`gh workflow run deploy.yml --ref main -f repair_applied=20261219120000`, na run 50540925563.
+
+| Job | Início e fim (UTC) | Resultado |
+|---|---|---|
+| `build` | 21:18:18 a 21:18:46 | success |
+| `migrations` | 21:23:45 a 21:24:57, depois da aprovação do dono | success, em 1 min 12 s |
+| `pages` | 21:25:00 a 21:25:08 | success |
+| `smoke` | 21:25:10 a 21:25:15 | success |
+
+O log do `migrations`, em ordem:
+
+1. O `migration list` mostrou `20261219120000` e `20261219165712` com o `remote` vazio.
+2. "Version 20261219120000 is the oldest pending migration".
+3. A sombra aplicou a `20261219120000` e deu "No schema changes found".
+4. "Repaired migration history: [20261219120000] => applied".
+5. O dry-run listou só a `20261219165712_championship_schema.sql`.
+6. "No pending migration drops or deletes data".
+7. "Applying migration 20261219165712_championship_schema.sql..." e "Finished supabase db push."
+
+A conferência da produção, de fora, com a chave publicável, às 21:25 UTC:
+
+| O quê | Resultado |
+|---|---|
+| `GET` em `championships`, `drivers`, `stages` e `race_results` | 200 e `[]` |
+| O `Date` na resposta 200, com o `Origin` do Pages | Vem, e o `access-control-expose-headers` inclui `Date` |
+| `POST` anônimo em `championships` | 401, com o `42501` "permission denied for table championships" |
+| `GET` sem `apikey` | 401 |
+| Objeto inexistente no `driver-photos`, pela URL pública | "Object not found" (`NoSuchKey`). Um bucket inexistente dá `NoSuchBucket` |
+| Upload anônimo no `driver-photos` | Recusado: "new row violates row-level security policy" |
+
+A tabela `supabase_migrations.schema_migrations` não está na API pública. As duas versões no histórico vêm do log do
+job: o `repair` registrou a `20261219120000`, e o push aplicou a `20261219165712`. A tag `v0.2.1` está no 53d1edf.
+
 ### A primeira migration
 
 O plano da Fase 1 diz que ela não tem release, e que a `main` recebe a Fase 1 junto com a Fase 2. Com o caminho (b),
