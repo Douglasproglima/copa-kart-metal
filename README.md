@@ -21,8 +21,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/tela-inicio.png" alt="Tela Início, com a próxima corrida e a contagem regressiva" width="240">
-  <img src="docs/images/tela-classificacao.png" alt="Tela Classificação, aba Geral, com a variação de posição e os bônus" width="240">
+  <img src="docs/images/tela-inicio.png" alt="Tela Início, com a próxima corrida e a contagem regressiva" width="200">
+  <img src="docs/images/tela-classificacao.png" alt="Tela Classificação, aba Geral, com a variação de posição e os bônus" width="200">
+  <img src="docs/images/etapas-390x844.png" alt="Tela Etapas, com o cartão de cada etapa" width="200">
+  <img src="docs/images/regras-390x844.png" alt="Tela Regras, com a tabela de pontos por peso" width="200">
 </p>
 
 ## O que é
@@ -84,6 +86,10 @@ npm run e2e
 
 O `npm run e2e` serve o build sob `/copa-kart-metal/`, como o GitHub Pages, e roda nos dois navegadores. Antes da
 primeira vez, instale-os com `npx playwright install chromium webkit`.
+
+Com o computador ocupado (outra compilação, o Docker, outras sessões), o teste de acessibilidade do iPhone pode estourar os
+30 s. Rode o e2e local com `npx playwright test --workers=2`. Para rodar duas vezes ao mesmo tempo, mude a porta do servidor:
+`E2E_PORT=4311 npm run e2e`.
 
 O banco local sobe com `npm run db:start` e precisa do Docker. O passo a passo está em
 [`.claude/rules/testes.md`](.claude/rules/testes.md).
