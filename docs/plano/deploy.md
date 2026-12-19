@@ -124,22 +124,35 @@ aponta para o banco local nas portas da T0.2, é da T2.1. Teste nunca aponta par
 
 ## O Dependabot (T0.3)
 
-O dono decidiu em 19/12/2026 que a PR do Dependabot é só um aviso. O commit do bot sai com o autor `dependabot[bot]`, e
-a regra de ouro aceita só a conta Douglasproglima. O fluxo:
+O dono decidiu em 19/12/2026 que a PR do Dependabot é só um aviso (DD-049, `.claude/rules/dependencias.md`). O commit
+do bot sai com o autor `dependabot[bot]`, e a regra de ouro aceita só a conta Douglasproglima. O fluxo:
 
 1. O Dependabot abre a PR de aviso, e o CI roda nela. O vermelho já diz se a atualização quebra algo.
-2. Uma sessão refaz a mesma atualização numa branch própria (`chore/deps-<data>`), com a conta do dono: `npm install`
-   das versões da PR, ou o SHA novo da action. A PR nova cita a do bot e segue o `.claude/rules/dependencias.md`.
-3. A PR do bot é fechada sem merge, com um comentário que aponta a PR nova.
-4. Os alertas de segurança do Dependabot continuam ligados, e as PRs de segurança seguem o mesmo fluxo.
+2. O Orquestrador passa a atualização a quem é dono do arquivo: npm ao Desenvolvedor, GitHub Actions ao DevOps.
+3. Quem recebe refaz a atualização numa branch `chore/<nome>`, com a conta do dono, e a PR cita a do bot pelo número.
+4. Depois do merge da refeita, o Orquestrador fecha a do bot sem merge, com um comentário que aponta a refeita.
+5. Os alertas de segurança do Dependabot continuam ligados, e as PRs de segurança seguem o mesmo fluxo.
 
 O `.github/dependabot.yml`:
 
 - `npm` na raiz, que tem o único `package-lock.json`, e `github-actions`. Os dois toda segunda às 06:00 de Brasília, com
   `target-branch: develop`.
 - Um grupo para as atualizações `minor` e `patch` de cada ecossistema. O aviso da semana é uma PR só.
-- A versão principal fica fora do grupo e vem num aviso próprio (`.claude/rules/dependencias.md`). Os pacotes
-  `@angular/*` e o `angular-eslint` ignoram a versão principal, porque ela só entra pelo `ng update`.
+- A versão principal fica fora do grupo e vem num aviso próprio (`.claude/rules/dependencias.md`).
+- O que é preso à versão do Angular não gera aviso, porque só muda junto com ele, pelo `ng update`. A lista sai dos
+  `peerDependencies` do Angular 22 e do `angular-eslint` 22, lidos com `npm view` em 19/12/2026:
+
+| Pacote | Aviso ignorado | O que o Angular 22 aceita |
+|---|---|---|
+| `@angular/*` e `angular-eslint` | major | Só pelo `ng update` |
+| `typescript` | major e minor | `>=6.0 <6.1`, no `@angular/build` e no `@angular/compiler-cli`. Até a 6.1 quebra |
+| `typescript-eslint` | major | `^8.0.0`, no `angular-eslint` |
+| `eslint` e `@eslint/js` | major | `^9.0.0 \|\| ^10.0.0`, no `angular-eslint`. O `@eslint/js` segue o `eslint` |
+| `vitest` | major | `^4.0.8 \|\| ^5.0.0`, no `@angular/build` |
+| `rxjs` | major | `^6.5.3 \|\| ^7.4.0`, no `@angular/core` |
+
+- O aviso da PR #32 (o `typescript` de 6.0.3 para 7.0.2) é o motivo da lista. A cada `ng update`, a lista se confere de
+  novo contra os `peerDependencies` da versão nova.
 - `open-pull-requests-limit` de 3 no npm e de 1 nas actions. Aviso parado não precisa se acumular.
 - `rebase-strategy: disabled`. O bot não atualiza o aviso a cada merge na `develop`, e o CI não roda de novo à toa.
 - Sem `commit-message`: o commit do bot nunca entra no histórico.
