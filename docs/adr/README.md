@@ -32,4 +32,9 @@ O que fica mais fácil, o que fica mais difícil e o que precisa ser vigiado.
 
 | ADR | Decisão | Estado |
 |---|---|---|
-| | Nenhum ainda. O primeiro registra a stack do `CLAUDE.md`, depois do prompt inicial | |
+| [ADR-0001](ADR-0001-banco-com-campeonatos.md) | O banco guarda os campeonatos e o resultado bruto de cada etapa, no Supabase grátis | aceito |
+| [ADR-0003](ADR-0003-apuracao-em-packages-shared.md) | A apuração é calculada uma vez só, em `packages/shared`, com a conta em inteiros | aceito |
+| [ADR-0008](ADR-0008-regulamento.md) | O regulamento: pontos, bônus, descarte e desempate, para qualquer número de pilotos e etapas | aceito |
+
+Os números 0002 e 0004 a 0007 entram na próxima PR de ADRs. O 0009 do rascunho foi absorvido pelo ADR-0008 e não será
+usado.
