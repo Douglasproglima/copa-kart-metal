@@ -12,7 +12,6 @@ const weightFormat = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, 
 export class WeightBadge {
   readonly weightTenths = input.required<number>();
   readonly isFinal = input(false);
-  protected readonly label = computed(
-    () => `Peso ${weightFormat.format(this.weightTenths() / WEIGHT_STEPS_PER_UNIT)}x`,
-  );
+  readonly stacked = input(false);
+  protected readonly value = computed(() => `${weightFormat.format(this.weightTenths() / WEIGHT_STEPS_PER_UNIT)}x`);
 }
