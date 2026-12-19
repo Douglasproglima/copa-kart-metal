@@ -11,6 +11,7 @@ export default defineConfig({
   use: {
     baseURL: appUrl,
     trace: 'retain-on-failure',
+    reducedMotion: 'reduce',
   },
   projects: [
     { name: 'android', use: { ...devices['Pixel 7'] } },
