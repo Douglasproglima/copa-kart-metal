@@ -48,16 +48,17 @@ Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 
 ## Fase 2: as quatro telas e a v1.0.0 (meta 08/01/2027)
 
-O plano da fase ainda vai ser escrito. As tarefas abaixo são o esboço aprovado e se detalham no plano.
+Plano: `docs/plano/fase-2-telas.md`.
 
-- [ ] Plano da Fase 2 · Planejador
-- [ ] O app lendo o Supabase, com o cache do service worker · Desenvolvedor
-- [ ] Início, com a contagem para a próxima etapa · Desenvolvedor
-- [ ] Etapas · Desenvolvedor
-- [ ] Classificação, com as abas Geral e Por etapa · Desenvolvedor
-- [ ] Regras · Desenvolvedor
-- [ ] O brasão na abertura e na tela sem dados · Desenvolvedor
-- [ ] O roteiro no Android e no iPhone de verdade · dono
+- [x] Plano da Fase 2 · Planejador · #11 · 19/12/2026
+- [ ] T2.1 · Os dados no app · Desenvolvedor
+- [ ] T2.2 · O casco do app, com o brasão e os avisos de PWA · Desenvolvedor
+- [ ] T2.5 · A tela Etapas · Desenvolvedor
+- [ ] T2.3 · A tela Início · Desenvolvedor
+- [ ] T2.4 · A tela Classificação · Desenvolvedor
+- [ ] T2.6 · A tela Regras · Desenvolvedor
+- [ ] T2.7 · O roteiro no Android e no iPhone de verdade · dono
+- [ ] T2.8 · O README da Fase 2 · Desenvolvedor
 - [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
 
 ## Fase 3: a primeira etapa de verdade (16/01/2027)

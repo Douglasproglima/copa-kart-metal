@@ -25,7 +25,7 @@ O prazo do dono: as quatro telas no ar antes de 10/01/2027. A Etapa 1 é em 16/0
 |---|---|---|---|
 | 0 | [O esqueleto publicado](fase-0-esqueleto.md): monorepo, CI, Supabase local, tela vazia no GitHub Pages, release `v0.1.0` | 23/12/2026 | Planejada |
 | 1 | [O banco, a apuração e a produção](fase-1-banco-e-apuracao.md): campeonatos, apuração em `packages/shared`, banco de produção e keep-alive | 30/12/2026 | Planejada |
-| 2 | As quatro telas, os três estados, o PWA nos aparelhos e a release `v1.0.0` | 08/01/2027 | A planejar |
+| 2 | [As quatro telas e a v1.0.0](fase-2-telas.md): os dados no app, o casco, as quatro telas, o PWA nos aparelhos e a release `v1.0.0` | 08/01/2027 | Planejada |
 | 3 | A primeira etapa de verdade, lançada pelo admin | 16/01/2027 | A planejar |
 
 ## Arquivos de apoio

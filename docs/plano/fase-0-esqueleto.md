@@ -59,8 +59,8 @@ Toca: `package.json`, `package-lock.json`, `.nvmrc`, `.npmrc` (se precisar), `ts
 
 Pronto quando:
 
-- Num clone limpo, `npm ci`, `npm run lint`, `npm run format:check`, `npm test` e `npm run build` passam. A PR traz a
-  saída de cada um.
+- Num worktree limpo (sem branch), `npm ci`, `npm run lint`, `npm run format:check`, `npm test` e `npm run build`
+  passam. A PR traz a saída de cada um.
 - Cada pacote novo aparece na PR com a licença e o motivo, e o `npm audit --audit-level=high` sai limpo
   (`.claude/rules/dependencias.md`).
 - Um `.scss` de componente com `color: #fff` faz o `npm run lint` falhar. A PR mostra o vermelho e depois o verde, com o
@@ -146,7 +146,7 @@ Pronto quando:
 
 ## T0.3 · chore(ci): o CI e o Dependabot
 
-Toca: `.github/workflows/ci.yml`, `.github/dependabot.yml`.
+Toca: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `.github/pull_request_template.md`.
 
 - Roda em `pull_request` para `develop` e para `main`.
 - `permissions: contents: read` no topo. Um job que precisar de mais pede só o que precisa.
@@ -169,6 +169,8 @@ Toca: `.github/workflows/ci.yml`, `.github/dependabot.yml`.
 | `audit` | `npm audit --audit-level=high` |
 
 - `.github/dependabot.yml`: `npm` e `github-actions`, semanal, agrupado, `target-branch: develop`.
+- `.github/pull_request_template.md` ganha no checklist a linha "Marquei o item desta tarefa no `docs/ROADMAP.md`"
+  (`.claude/rules/git-workflow.md`).
 
 Pronto quando:
 
@@ -222,7 +224,7 @@ O que entra:
 
 Pronto quando:
 
-- Os comandos do README, colados na ordem num clone limpo, funcionam. A PR traz a saída.
+- Os comandos do README, colados na ordem num worktree limpo (sem branch), funcionam. A PR traz a saída.
 - O README renderizado na branch, no GitHub, foi conferido: imagens, badges e links sem 404. A PR traz o print.
 - O logo de `docs/images/` tem 150 KB ou menos. A PR mostra o peso.
 

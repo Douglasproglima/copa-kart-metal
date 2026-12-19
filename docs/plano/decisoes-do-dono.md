@@ -38,6 +38,7 @@ diz qual linha ela substitui.
 | DD-026 | 19/12/2026 | A licença é MIT, com o titular Douglasproglima. |
 | DD-027 | 19/12/2026 | A licença MPL-2.0 é liberada só para ferramenta de teste, que fica nas `devDependencies` e não vai para o app. O caso é o `@axe-core/playwright` e o `axe-core`, que ele puxa. |
 | DD-028 | 19/12/2026 | Na v1.0, o resultado da etapa é digitado à mão no Table Editor. Importar o resultado do site do Kartódromo de Betim é evolução posterior. A corrida de 16/01/2027 sai no site do kartódromo com o nome "COPA KART METAL - 2027". |
+| DD-029 | 19/12/2026 | O selo do bônus de volta mais rápida diz "Volta + rápida +2". O da pole continua "Pole +2". |
 
 ## Processo
 

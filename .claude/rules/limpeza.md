@@ -14,6 +14,7 @@ quanto pesa e até quando.
 | O quê | Como remover |
 |---|---|
 | Worktree de tarefa (`.claude/worktrees/*`) | `git worktree remove --force <caminho>`, de fora da pasta |
+| Worktree de prova, sem branch (`.claude/worktrees/<sessão>-prova-<n>`) | Igual: `git worktree remove --force <caminho>`, de fora da pasta. Ele leva o `node_modules` junto. Prova em pasta limpa nunca é `git clone` para uma pasta temporária (`.claude/rules/testes.md`) |
 | Servidor de desenvolvimento ou estático (`ng serve`, o servidor do `e2e`) | Pela porta ou pelo PID, nunca pelo nome |
 | Supabase local | `npm run db:stop` ao fim da tarefa. `npx supabase stop --no-backup` só quando o banco local pode ser jogado fora |
 | Contêiner avulso para uma medição | Criado com `--rm`. Se não foi, `docker rm -v <nome>` |
