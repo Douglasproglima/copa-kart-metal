@@ -157,6 +157,8 @@ Pronto quando:
 
 ## T1.3 · chore(db): o banco de produção
 
+Quem faz: o DevOps (`DEVOPS-KART-METAL`, DD-039).
+
 Toca: nenhum arquivo do repositório, a não ser `supabase/config.toml` se o `link` mudar algo nele.
 
 Só começa com o ok do dono na conversa, porque mexe na produção (`.claude/rules/supabase.md`).
@@ -178,6 +180,8 @@ Pronto quando:
   saiu do painel.
 
 ## T1.4 · chore(ci): o keep-alive
+
+Quem faz: o DevOps (`DEVOPS-KART-METAL`, DD-039).
 
 Toca: `.github/workflows/keep-alive.yml`.
 

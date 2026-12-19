@@ -1,7 +1,7 @@
 # Temporários: quem cria, remove
 
-Vale para as três sessões. Um worktree com o build do Angular passa de centenas de MB, e o disco da máquina já ficou sem
-espaço por causa de sobras de sessão.
+Vale para todas as sessões. Um worktree com o build do Angular passa de centenas de MB, e o disco da máquina já ficou
+sem espaço por causa de sobras de sessão.
 
 ## A regra
 

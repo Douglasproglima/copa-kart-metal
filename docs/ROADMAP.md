@@ -28,8 +28,8 @@ Plano: `docs/plano/fase-0-esqueleto.md`.
 - [x] T0.1 · O monorepo · Desenvolvedor · #9 · 19/12/2026
 - [ ] T0.2 · O Supabase local · Desenvolvedor
 - [x] T0.4 · A tela vazia publicável · Desenvolvedor · #15 · 19/12/2026
-- [ ] T0.3 · O CI e o Dependabot · Desenvolvedor
-- [ ] T0.5 · A publicação no GitHub Pages · Desenvolvedor
+- [ ] T0.3 · O CI e o Dependabot · DevOps
+- [ ] T0.5 · A publicação no GitHub Pages · DevOps
 - [ ] T0.6 · O README da Fase 0 e o `LICENSE` · Desenvolvedor
 - [ ] Criar o projeto de produção no Supabase · dono
 - [ ] Ligar os checks no ruleset e a fonte do Pages · Orquestrador
@@ -43,8 +43,8 @@ Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 - [ ] T1.1 · O esquema com campeonatos · Desenvolvedor
 - [ ] T1.2 · A apuração em `packages/shared` · Desenvolvedor
 - [ ] Ok do dono para o `link` e o `db push` na produção · dono
-- [ ] T1.3 · O banco de produção · Desenvolvedor
-- [ ] T1.4 · O keep-alive · Desenvolvedor
+- [ ] T1.3 · O banco de produção · DevOps
+- [ ] T1.4 · O keep-alive · DevOps
 - [ ] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor
 
 ## Fase 2: as quatro telas e a v1.0.0 (meta 08/01/2027)
@@ -89,3 +89,4 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
 | 19/12/2026 | Uma segunda sessão de desenvolvimento entrou. | Decisão do dono: a T0.2 e a T0.4 andam juntas. |
 | 19/12/2026 | Entrou a seção "Depois da v1.0 (evoluções)", com a importação do resultado do site do kartódromo. | O dono quer evoluir o app depois da v1.0. Se as fases da v1.0 terminarem antes de 10/01/2027, as evoluções começam. |
 | 19/12/2026 | A seção "Depois da v1.0 (evoluções)" virou a Fase 4, Integração com o Kartódromo de Betim, começando por um estudo. | O dono confirmou que a integração é uma fase futura, depois da v1.0 (DD-034). |
+| 19/12/2026 | A T0.3, a T0.5, a T1.3 e a T1.4 passaram do Desenvolvedor para a sessão DevOps. | O dono abriu a sessão `DEVOPS-KART-METAL` para o deploy e a integração (DD-039). |
