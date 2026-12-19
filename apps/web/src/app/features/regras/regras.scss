@@ -117,6 +117,9 @@
 .weight-list__item {
   display: flex;
   justify-content: space-between;
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-lg);
   padding: var(--ckm-space-2) var(--ckm-space-3);
   border-bottom: 1px solid var(--ckm-border-steel);
 }

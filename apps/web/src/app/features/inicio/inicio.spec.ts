@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ChampionshipStore } from '../../state/championship-store';
-import { Inicio, stageHeading } from './inicio';
+import { Inicio } from './inicio';
 
 interface StoreStage {
   readonly id: number;
@@ -35,16 +35,6 @@ type StoreState =
 function ready(stages: readonly StoreStage[], championship: object | null = { id: 2 }): StoreState {
   return { status: 'ready', snapshot: { championship, stages }, updatedAt: new Date() };
 }
-
-describe('stageHeading', () => {
-  it('writes only the number when the title already says it', () => {
-    expect(stageHeading({ stageNumber: 5, title: 'Etapa 5' })).toBe('Etapa 5');
-  });
-
-  it('adds the title after the number when the title says something else', () => {
-    expect(stageHeading({ stageNumber: 7, title: 'Final' })).toBe('Etapa 7 · Final');
-  });
-});
 
 describe('Inicio', () => {
   let fixture: ComponentFixture<Inicio>;
@@ -118,24 +108,31 @@ describe('Inicio', () => {
   it('shows the next stage with its place, its date in Sao Paulo time, its weight and the countdown', async () => {
     const root = await open(ready([FINISHED, NEXT]), NEXT);
     const card = root.querySelector('.next');
-    expect(card?.querySelector('h2')?.textContent).toBe('Etapa 5');
+    expect(card?.querySelector('[role="heading"]')?.textContent).toBe('Etapa 5');
+    expect(card?.textContent).toContain('Próxima corrida');
     expect(card?.textContent).toContain('Kartódromo Exemplo');
     expect(card?.textContent).toContain('13/03 às 18:00');
     expect(card?.querySelector('ckm-weight-badge')?.textContent).toContain('Peso 1,5x');
     expect(card?.querySelector('ckm-countdown [role="timer"]')).not.toBeNull();
   });
 
+  it('puts the next stage in the heading outline, under the title of the screen', async () => {
+    const root = await open(ready([NEXT]), NEXT);
+    expect(root.querySelector('.next [role="heading"]')?.getAttribute('aria-level')).toBe('2');
+  });
+
   it('highlights the Final', async () => {
     const final = { ...NEXT, title: 'Final', stageNumber: 7, isFinal: true, weightTenths: 20 };
     const root = await open(ready([final]), final);
-    expect(root.querySelector('.next')?.classList.contains('ckm-steel-card--active')).toBe(true);
-    expect(root.querySelector('.next h2')?.textContent).toBe('Etapa 7 · Final');
+    expect(root.querySelector('.next .ckm-steel-card--active')).not.toBeNull();
+    expect(root.querySelector('.next [role="heading"]')?.textContent).toBe('Final');
+    expect(root.querySelector('.next .card__number')?.textContent).toBe('7');
     expect(root.querySelector('.badge--final')).not.toBeNull();
   });
 
-  it('does not highlight a regular stage', async () => {
+  it('highlights the next stage, as the stage card does', async () => {
     const root = await open(ready([NEXT]), NEXT);
-    expect(root.querySelector('.next')?.classList.contains('ckm-steel-card--active')).toBe(false);
+    expect(root.querySelector('.next .ckm-steel-card--active')).not.toBeNull();
   });
 
   it('says "Data a definir", with no countdown and no place, for an upcoming stage without a date', async () => {
@@ -144,7 +141,7 @@ describe('Inicio', () => {
     const card = root.querySelector('.next');
     expect(card?.textContent).toContain('Data a definir');
     expect(card?.querySelector('ckm-countdown')).toBeNull();
-    expect(card?.querySelector('.next__location')).toBeNull();
+    expect(card?.textContent).not.toContain('Kartódromo');
   });
 
   it('says the championship is over when there is no upcoming stage, and leads to the standings', async () => {

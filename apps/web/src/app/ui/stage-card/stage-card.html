@@ -1,0 +1,17 @@
+<article
+  class="card ckm-steel-card"
+  [class.ckm-steel-card--active]="highlighted()"
+  [class.card--cancelled]="stage().status === 'cancelled'"
+>
+  <span class="card__number ckm-num" aria-hidden="true">{{ stage().number }}</span>
+  <div class="card__body">
+    <div class="card__title" role="heading" [attr.aria-level]="headingLevel()">{{ stage().title }}</div>
+    <p class="card__line card__start ckm-num">{{ startText() }}</p>
+    @if (stage().location; as location) {
+      <p class="card__line">{{ location }}</p>
+    }
+    <p class="card__status">{{ statusText() }}</p>
+  </div>
+  <ckm-weight-badge [weightTenths]="stage().weightTenths" [isFinal]="stage().isFinal" />
+  <div class="card__extra"><ng-content /></div>
+</article>
