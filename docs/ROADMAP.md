@@ -30,7 +30,7 @@ Plano: `docs/plano/fase-0-esqueleto.md`.
 - [x] T0.4 · A tela vazia publicável · Desenvolvedor · #15 · 19/12/2026
 - [x] Plano do deploy e da integração com o GitHub e o Supabase · DevOps · #23 · 19/12/2026
 - [x] T0.3 · O CI e o Dependabot · DevOps · #28 · 19/12/2026
-- [ ] T0.5 · A publicação no GitHub Pages · DevOps
+- [x] T0.5 · A publicação no GitHub Pages · DevOps · #26 · 19/12/2026
 - [x] T0.6 · O README da Fase 0 e o `LICENSE` · Desenvolvedor · #37 · 19/12/2026
 - [ ] Criar o projeto de produção no Supabase · dono
 - [ ] Ligar os checks no ruleset e a fonte do Pages · Orquestrador
