@@ -171,4 +171,35 @@ describe('ChampionshipStore', () => {
     const requests = http.match((candidate) => candidate.url.endsWith('/rest/v1/championships'));
     expect(requests.map((request) => request.cancelled)).toEqual([true, false]);
   });
+
+  it('loads only once when asked to ensure it is loaded, but loads again when asked to load', () => {
+    store.ensureLoaded();
+    store.ensureLoaded();
+    flushAllTables();
+    store.ensureLoaded();
+    http.expectNone(() => true);
+    store.load();
+    flushAllTables();
+    expect(store.state().status).toBe('ready');
+  });
+
+  it('points to the first upcoming stage that has a date as the next stage', () => {
+    store.load();
+    flushTable('championships', [CHAMPIONSHIP_ROW]);
+    flushTable('stages', [
+      { ...STAGE_ROWS[0], status: 'finished' },
+      { ...STAGE_ROWS[1], id: 22, stage_number: 3, starts_at: null, status: 'upcoming' },
+      { ...STAGE_ROWS[1], starts_at: '2027-01-30T21:00:00+00:00' },
+    ]);
+    flushTable('drivers', DRIVER_ROWS);
+    flushTable('race_results', RESULT_ROWS);
+    expect(store.nextStage()?.stageNumber).toBe(2);
+  });
+
+  it('has no next stage while loading or when every dated stage is done', () => {
+    expect(store.nextStage()).toBeNull();
+    store.load();
+    flushAllTables();
+    expect(store.nextStage()).toBeNull();
+  });
 });

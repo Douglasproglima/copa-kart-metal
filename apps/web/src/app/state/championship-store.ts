@@ -1,11 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { computeStandings, type Standings } from '@copa-kart-metal/shared';
+import { computeStandings, type Standings, type StandingsInput } from '@copa-kart-metal/shared';
 import { forkJoin, map, Observable, of, Subscription, switchMap } from 'rxjs';
 import { Championship, ChampionshipService } from '../data/championship.service';
 import { DriverService } from '../data/driver.service';
 import { RaceResultService } from '../data/race-result.service';
-import { StageService } from '../data/stage.service';
+import { Stage, StageService } from '../data/stage.service';
 import { toStandingsInput, type ChampionshipData } from './standings-input';
 
 export interface ChampionshipSnapshot extends ChampionshipData {
@@ -43,18 +43,39 @@ export class ChampionshipStore {
 
   private readonly currentState = signal<ChampionshipState>(LOADING);
   private loading: Subscription | undefined;
+  private started = false;
 
   readonly state = this.currentState.asReadonly();
 
-  readonly standings = computed<Standings | null>(() => {
+  readonly standingsInput = computed<StandingsInput | null>(() => {
     const state = this.currentState();
     if (state.status !== 'ready' || state.snapshot.championship === null) {
       return null;
     }
-    return computeStandings(toStandingsInput(state.snapshot));
+    return toStandingsInput(state.snapshot);
   });
 
+  readonly standings = computed<Standings | null>(() => {
+    const input = this.standingsInput();
+    return input === null ? null : computeStandings(input);
+  });
+
+  readonly nextStage = computed<Stage | null>(() => {
+    const state = this.currentState();
+    if (state.status !== 'ready') {
+      return null;
+    }
+    return state.snapshot.stages.find((stage) => stage.status === 'upcoming' && stage.startsAt !== null) ?? null;
+  });
+
+  ensureLoaded(): void {
+    if (!this.started) {
+      this.load();
+    }
+  }
+
   load(): void {
+    this.started = true;
     this.loading?.unsubscribe();
     this.currentState.set(LOADING);
     this.loading = this.fetchSnapshot().subscribe({
