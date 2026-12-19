@@ -90,6 +90,9 @@ A proteção é por ruleset, em Settings, Rules. Quem configura é o Orquestrado
 
 - O título é o próprio commit do squash.
 - O corpo segue o `.github/pull_request_template.md`: o quê, por quê, como verificar com os comandos exatos, e o checklist.
+- Toda PR de tarefa marca o próprio item no `docs/ROADMAP.md`: `[x]`, o número da PR e a data. O número só existe
+  depois de abrir, então a marca vai num segundo commit. Fora de `docs/images/`, é a única linha de `docs/` que o
+  Desenvolvedor edita, e o Orquestrador confere na auditoria.
 - Quem abre a PR para ali. Empurrar a branch e abrir a PR não pedem confirmação.
 
 ## Merge

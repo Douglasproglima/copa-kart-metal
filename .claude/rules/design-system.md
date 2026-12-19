@@ -1,0 +1,185 @@
+# Design system: Dark Industrial
+
+Vale para todo `.scss`, template e asset de `apps/web`. Resume o design system v1.1.1 da pasta de planejamento do dono,
+já com as decisões de 19/12/2026 (`docs/plano/decisoes-do-dono.md`) e os ADRs 0004, 0006 e 0007. Onde este arquivo e o
+documento da pasta divergem, vale este.
+
+## A base
+
+- Um tema só, escuro (ADR-0006). Não existe tema claro nem fundo claro.
+- Os tokens moram em `apps/web/src/styles/tokens.css`, importado uma vez no `styles.scss` global. Todo valor de cor,
+  fonte, espaço, raio, sombra, duração e camada vem de lá, como `var(--ckm-*)`.
+- Fontes no próprio app, pelo `@fontsource`: Oswald 500 e 700 para títulos e números, Roboto Condensed 400 e 700 para o
+  corpo. Sem Google Fonts. O peso 500 só existe na Oswald: na Roboto Condensed ele vira um negrito falso.
+- Modelo visual da Classificação: `docs/plano/referencias/05-tela-classificacao-proposta.png`. Os nomes e a data ali são
+  marcadores, e o peso se escreve com vírgula.
+
+## Os tokens
+
+Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contraste medido sobre `--ckm-bg-surface`.
+
+| Token | Valor | Uso | Contraste |
+|---|---|---|---|
+| `--ckm-bg-canvas` | `#121417` | Fundo do app, com o quadriculado sutil | |
+| `--ckm-bg-surface` | `#1E2228` | Cards, cabeçalho, barra inferior | |
+| `--ckm-bg-elevated` | `#2A2E34` | Topo de tabela, card em destaque | |
+| `--ckm-border-steel` | `#3A3F45` | Borda decorativa | 1,50:1 |
+| `--ckm-border-input` | `#6B7280` | Borda de controle | 3,30:1 |
+| `--ckm-primary` | `#FF5A1F` | Laranja: ação, aba ativa, Final | 5,12:1 |
+| `--ckm-primary-hover` e `--ckm-primary-pressed` | `#FF7A45` e `#E04810` | Hover e toque | |
+| `--ckm-on-primary` e `--ckm-on-accent` | `#121417` | Texto sobre laranja e sobre âmbar | 5,92:1 e 10,09:1 |
+| `--ckm-accent` | `#FFB020` | Âmbar: peso, contagem, 1º lugar, bônus | 8,73:1 |
+| `--ckm-text-primary` | `#E6E8EB` | Títulos e dados críticos | 13,01:1 |
+| `--ckm-text-secondary` | `#A0A6AE` | Legenda e metadado | 6,51:1 |
+| `--ckm-text-muted` | `#8B929B` | Desabilitado | 5,08:1 |
+| `--ckm-success` | `#22C55E` | Subiu | 7,01:1 |
+| `--ckm-danger` | `#F87171` | Caiu, erro | 5,77:1 |
+| `--ckm-danger-strong` | `#EF4444` | Só fundo ou ícone grande | 4,24:1 |
+| `--ckm-warning` | igual ao `accent` | Descarte ativo | |
+| `--ckm-podium-gold`, `-silver`, `-bronze` | `accent`, `#CBD5E1`, `#CD7F32` | 1º, 2º e 3º | 8,73:1, 10,76:1, 5,08:1 |
+
+| Papel | Fonte e peso | Tamanho | Detalhe |
+|---|---|---|---|
+| Posição e contagem | Oswald 700 | `--ckm-font-size-display` (3rem) | `.ckm-num` |
+| Título de tela | Oswald 700 | `--ckm-font-size-3xl` (2rem) | caixa alta, `letter-spacing: 0.04em` |
+| Título de seção | Oswald 700 | `xl` a `2xl` | caixa alta |
+| Aba e botão | Oswald 500 ou 700 | `sm` a `base` | caixa alta, `letter-spacing: 0.06em` |
+| Corpo | Roboto Condensed 400 | `base` (1rem) | `line-height: 1.5`. Na tela de Regras, no máximo uns 65 caracteres por linha |
+| Apelido | Roboto Condensed 700 | `lg` | |
+| Pontos | Oswald 700 | `xl` | `.ckm-num` |
+| Legenda | Roboto Condensed 400 | `sm` | nunca para dado crítico |
+
+- Espaço: a escala `--ckm-space-1` a `--ckm-space-8`, de 4 a 32 px. Card com `--ckm-space-4` por dentro, linhas da
+  classificação separadas por `--ckm-space-2`.
+- Raio: `sm` (4 px) em selos, `md` (8 px) em cards e botões, `lg` (12 px) em modais, `full` em pílulas.
+- Sombra: `--ckm-shadow-steel-card` nos cards, `--ckm-shadow-fire-glow` na Final, `--ckm-shadow-amber-glow` no 1º lugar
+  e na contagem.
+- Movimento: `--ckm-duration-fast` (120 ms) em toque e abas, `--ckm-duration-base` (200 ms) em telas, sempre com
+  `--ckm-ease-out`.
+- Camadas: `--ckm-z-nav` 100, `--ckm-z-modal` 200, `--ckm-z-toast` 300.
+
+## As regras que não se quebram
+
+1. Nada de hex, `px` de espaçamento ou `font-family` soltos no `.scss` de componente. O Stylelint barra.
+2. Texto sobre laranja (`--ckm-primary`) ou âmbar (`--ckm-accent`) é escuro: `var(--ckm-on-primary)` e
+   `var(--ckm-on-accent)`. Texto claro sobre laranja dá 2,54:1 e reprova.
+3. Posição, pontos, horário e contagem regressiva usam `--ckm-text-primary`, nunca `secondary` nem `muted`. O app é
+   usado na pista, ao sol.
+4. Nada se informa só pela cor. Subiu é `▲` mais o número, caiu é `▼` mais o número, manteve é `–`. O pódio mostra `1º`,
+   `2º` e `3º` além da cor.
+5. Alvo de toque de 48 px (`var(--ckm-touch-min)`) em tudo que se toca. É mais que os 44 px de
+   `.claude/rules/frontend-angular.md`, por causa do uso na pista.
+6. O `:focus-visible` global do `tokens.css` não sai.
+7. HTML de verdade: `<button>`, `<a href>`, `<nav>`, `<main>`. Botão só com ícone leva `aria-label`. SVG decorativo leva
+   `aria-hidden="true"`.
+8. Números com a classe `.ckm-num` (`tabular-nums`). Pontos são sempre inteiros, como saem de `packages/shared`.
+9. O `prefers-reduced-motion` do `tokens.css` não se sobrescreve.
+10. Conteúdo e barra inferior limitados a `var(--ckm-container-max)` (480 px), centralizados no desktop. Nada de rolagem
+    horizontal a partir de 320 px de largura.
+11. No máximo um elemento com brilho (`glow`) por tela.
+
+Proibido também: laranja como texto pequeno sobre `--ckm-bg-elevated` (4,38:1), `muted` sobre `elevated`, e
+`--ckm-border-steel` como borda de controle. Controle usa `--ckm-border-input`.
+
+## Os componentes
+
+Prefixo `ckm-`, standalone, `OnPush`, entradas com `input()`. Componente novo, ou entrada nova que muda o que a tela
+mostra, passa pelo Planejador antes.
+
+| Componente | O que é | Como se comporta |
+|---|---|---|
+| `.ckm-steel-card` | Classe do `tokens.css` para caixa de informação | `--active` na Final e no card da contagem |
+| `ckm-button` | Botão. `variant`: `primary`, `secondary` ou `ghost`. `size`: `md` (48 px) ou `lg` (56 px). `loading`, `disabled`, `fullWidth` | `<button type="button">`, ou `<a>` quando navega. `disabled` com `aria-disabled`, `loading` com `aria-busy` |
+| `ckm-app-header` | Cabeçalho de 56 px mais a área segura do topo | À esquerda, o wordmark. À direita, o contexto, como "Após a Etapa 3" |
+| `ckm-bottom-nav` | Barra fixa com Início, Classificação, Etapas e Regras | Ícone de 24 px e rótulo sempre visível. Ativo em `--ckm-primary`, com `aria-current="page"`. Área segura da base |
+| `ckm-segmented-tabs` | Abas Geral e Por etapa (DD-017) | `role="tablist"`, `role="tab"` e `aria-selected`. Não há aba de bônus |
+| `ckm-ranking-row` | Uma linha da classificação: posição, variação, apelido, pontos, bônus e selos | Ver abaixo |
+| `ckm-weight-badge` | O peso da etapa | Ver abaixo |
+| `ckm-discard-badge` | Selo "Descarte ativo" | Na linha do piloto, só quando o descarte já vale. No detalhe, a etapa descartada aparece riscada |
+| `ckm-stage-card` | Uma etapa: número, título, data, local, peso e situação | Ver abaixo |
+| `ckm-countdown` | Contagem até a próxima etapa, em dias, horas e minutos | Atualiza a cada 60 s. Sem animação com `prefers-reduced-motion` |
+| `ckm-skeleton` | Bloco de carregando | Sem brilho com `prefers-reduced-motion` |
+| `ckm-empty-state` | Tela sem dados | O brasão, um título, um texto e uma ação opcional (DD-021) |
+| `ckm-toast` | Aviso curto | `role="status"` |
+| `ckm-offline-banner` | Sem internet | "Sem internet. Mostrando os dados de [quando]" |
+| `ckm-update-banner` | Versão nova pronta | "Nova versão disponível" e o botão "Atualizar" |
+| `ckm-install-prompt` | Como instalar | No Android, o aviso do navegador. No Safari do iPhone, o passo a passo do Compartilhar |
+
+### `ckm-ranking-row`
+
+- `position`: número a partir de 1. Pilotos empatados sem sorteio têm a mesma posição e o selo "empate" (DD-015).
+- `delta`: a variação contra a classificação depois da etapa concluída anterior (DD-016). Sem etapa anterior, não há
+  seta. O `aria-label` diz "Subiu 2 posições", "Caiu 1 posição" ou "Manteve a posição".
+- `nickname`: o apelido. Nunca o nome completo.
+- `points`: inteiro, com o sufixo "pts".
+- `bonuses`: "Pole +2" e "VMR +2", em `--ckm-accent`. O `aria-label` do segundo diz "volta mais rápida".
+- Selos: "Descarte ativo" e "empate".
+- Selo da posição de 34 x 34 px: ouro, prata e bronze no pódio, com o texto em `--ckm-on-podium`. Os demais,
+  transparentes com borda `steel`.
+- Sem destaque de "usuário logado": o app não tem login.
+
+### `ckm-weight-badge`
+
+- Texto "Peso 1,2x", com o número no formato pt-BR (DD-018).
+- Fundo `--ckm-accent` e texto `--ckm-on-accent`.
+- Na Final, fundo `--ckm-primary` com `--ckm-shadow-fire-glow`. A Final vem de `is_final` da etapa, nunca de um peso
+  fixo.
+
+### `ckm-stage-card`
+
+- A situação vem do banco: `upcoming`, `finished` ou `cancelled`. A tela deriva duas coisas: a próxima etapa, que é a
+  primeira `upcoming` com data, e se a etapa é a Final.
+- A próxima etapa e a Final usam `.ckm-steel-card--active`.
+- A etapa concluída mostra o vencedor. A cancelada mostra o selo "Cancelada" e não mostra vencedor (DD-014).
+- Etapa sem data mostra "Data a definir".
+
+## Marca e ícones
+
+| Peça | Onde | Origem |
+|---|---|---|
+| Wordmark | Cabeçalho | HTML e CSS: quadrado quadriculado de 24 px com borda de 2 px em `--ckm-primary`, e "COPA KART **METAL**" em Oswald 700, caixa alta, com "METAL" em `--ckm-primary` |
+| Brasão | Tela de abertura e tela sem dados, nunca abaixo de 160 px | `docs/plano/apoio/marca/logo-oficial.png`, convertido para WebP, com o peso medido |
+| Ícone do app e favicons | Manifesto, `index.html` | T0.4 (`docs/plano/fase-0-esqueleto.md`) |
+| Ícones de interface | Barra inferior, botões, listas | `docs/plano/apoio/icones/ui/`: SVG de traço, 24 x 24, `stroke="currentColor"`. O `helmet.svg` e o `flag.svg` ficam fracos em 24 px: redesenhar ou trocar pelo equivalente do Lucide (ISC) |
+
+O pack de ilustrações não entra no app (DD-021).
+
+## Checklist de cada tela
+
+- [ ] Nenhum hex, `px` de espaçamento ou fonte solta no `.scss`.
+- [ ] Texto sobre laranja e âmbar com `--ckm-on-primary` e `--ckm-on-accent`.
+- [ ] Posição, pontos e horários em `--ckm-text-primary`, com `.ckm-num`.
+- [ ] Variação com seta e número.
+- [ ] Alvos de toque de 48 px. Foco visível com Tab.
+- [ ] Barra inferior com a aba ativa em `aria-current` e a área segura do iPhone.
+- [ ] Sem rolagem horizontal em 320 px. Centralizada em 480 px no desktop.
+- [ ] Os três estados: carregando, sem internet com cache, e erro, inclusive o projeto pausado.
+- [ ] No máximo um brilho na tela.
+- [ ] O axe em 390x844 sem violação `critical` nem de contraste (ADR-0007).
+- [ ] Pontos inteiros, iguais aos de `packages/shared`.
+
+## De onde veio cada parte
+
+A origem é o `DESIGN_SYSTEM.md` v1.1.1 da pasta de planejamento do dono. O que mudou em relação a ele está na coluna da
+direita.
+
+| Seção aqui | Origem | O que mudou |
+|---|---|---|
+| A base | §0, §1 e §3 | Fontes só pelo `@fontsource`, sem o link do Google Fonts (DD-022). O `championship-rules.json` saiu (ADR-0003) |
+| Os tokens | §3, §4 e §5 | Nada. Os valores são os do `tokens.css` v1.1.0 |
+| As regras que não se quebram | §2 e o "Proibido" do §3 | Largura mínima de 320 px, e não 360 (ADR-0007) |
+| `.ckm-steel-card`, `ckm-button` | §6.1 e §6.2 | Nada |
+| `ckm-ranking-row` | §6.3 | Posição sem teto de 30. Selo "empate" (DD-015). Variação contra a etapa concluída anterior (DD-016). Saiu o `highlight` de usuário logado. A entrada `pilotName` virou `nickname` |
+| `ckm-weight-badge` | §6.4 | Vírgula no peso (DD-018). Final por `is_final`, não por peso 2,0 (ADR-0001) |
+| `ckm-discard-badge` | §6.5 | A Final, e não a "Etapa 7", nunca é descartada (ADR-0008) |
+| `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001) |
+| `ckm-countdown` | §6.7 | Nada |
+| `ckm-segmented-tabs` | §6.8 | Saiu a aba Bônus (DD-017) |
+| `ckm-bottom-nav` | §6.9 | "Ranking dos 30" virou só a classificação |
+| `ckm-app-header` | §6.10 | Nada |
+| `ckm-skeleton`, `ckm-empty-state`, `ckm-toast` | §6.11 | O estado vazio usa o brasão, não o pack de ilustrações (DD-021) |
+| Os três banners | §6.12 | Textos sem travessão nem gíria |
+| Marca e ícones | §7.1 a §7.4 | Brasão também na tela de abertura e na tela sem dados (DD-021). Manifesto com caminhos relativos e nome sem o ano (T0.4). Pack de ilustrações fora |
+| Checklist de cada tela | §9 | Saiu o Lighthouse, entrou o axe (ADR-0007). 320 px |
+| Nenhuma | §8, regras de negócio na tela | Estão no ADR-0008 e no `docs/plano/regulamento.md` |
+| Nenhuma | §10, histórico | Fica na pasta do dono |
