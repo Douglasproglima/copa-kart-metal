@@ -173,6 +173,13 @@ O README ganha a seção do admin, escrita para quem lança os dados pelo Table 
 - cadastrar as etapas com o número, o peso, a Final e a data com o fuso (`2027-01-16 18:00-03`), com a medida da T1.1;
 - lançar o resultado de uma etapa: uma linha por piloto do campeonato, as posições reordenadas se alguém de fora correu,
   a pole e a volta mais rápida;
+- de onde vem cada dado, no resultado oficial do kartódromo (o PDF ou o site):
+  - a posição é a da folha, que já segue a ordem de chegada com as penalidades aplicadas;
+  - NC (não classificado) e EX (excluído) são "não completou": sem posição, e 0 ponto de posição;
+  - DC (desclassificado) entra na posição que a folha mostra, que é a última. Está a confirmar com o dono (seção
+    abaixo);
+  - a volta mais rápida é a melhor volta da sessão, do rodapé, e só vale para quem completou;
+  - a pole não está no resultado da corrida: ela vem da tomada de tempo antes dela (DD-033);
 - marcar a etapa como `finished` só depois de lançar todas as linhas;
 - cancelar uma etapa;
 - registrar o sorteio no `draw_order` quando o app mostrar o selo "empate";
@@ -187,6 +194,15 @@ Pronto quando:
   etapa e marca como `finished`, sem perguntar nada. Ele relata cada passo que travou.
 - Os prints do Table Editor estão em `docs/images/` sem dado de produção e sem nome de amigo.
 - O README não tem travessão nem promessa do que ainda não existe.
+
+## A confirmar com o dono
+
+Sem resposta até a T1.5, vale a recomendação.
+
+- **O piloto DC (desclassificado) pontua?** O kartódromo põe o DC na última posição da folha. Lançado assim, ele faz os
+  pontos dessa posição, que são pelo menos 1. Recomendação: seguir a folha, porque é o resultado oficial e o banco já
+  aceita. A outra saída é lançar o DC como "não completou", com 0 ponto. As duas cabem no esquema do ADR-0001, sem
+  mudança.
 
 ## Ações fora do código
 

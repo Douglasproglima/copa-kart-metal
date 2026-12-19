@@ -32,7 +32,8 @@ Quem não corre ou não completa a bateria não faz ponto de posição.
 
 ## Bônus
 
-- **Pole position:** +2 pontos, mesmo sem completar a corrida.
+- **Pole position:** +2 pontos, mesmo sem completar a corrida. A pole é de quem faz a melhor volta na tomada de tempo
+  antes da corrida.
 - **Volta mais rápida:** +2 pontos, só se completar a corrida.
 - Os dois somam. Dá para fazer +4 numa etapa.
 - O bônus não é multiplicado pelo peso.

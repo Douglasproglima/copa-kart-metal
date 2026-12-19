@@ -13,8 +13,8 @@ quanto pesa e até quando.
 
 | O quê | Como remover |
 |---|---|
-| Worktree de tarefa (`.claude/worktrees/*`) | `git worktree remove --force <caminho>`, de fora da pasta |
-| Worktree de prova, sem branch (`.claude/worktrees/<sessão>-prova-<n>`) | Igual: `git worktree remove --force <caminho>`, de fora da pasta. Ele leva o `node_modules` junto. Prova em pasta limpa nunca é `git clone` para uma pasta temporária (`.claude/rules/testes.md`) |
+| Worktree de tarefa (`.claude/worktrees/*`) | De fora da pasta: as junctions do npm primeiro, depois `git worktree remove --force <caminho>` (seção "Worktree, o que se mediu") |
+| Worktree de prova, sem branch (`.claude/worktrees/<sessão>-prova-<n>`) | Igual ao de tarefa. Prova em pasta limpa nunca é `git clone` para uma pasta temporária (`.claude/rules/testes.md`) |
 | Servidor de desenvolvimento ou estático (`ng serve`, o servidor do `e2e`) | Pela porta ou pelo PID, nunca pelo nome |
 | Supabase local | `npm run db:stop` ao fim da tarefa. `npx supabase stop --no-backup` só quando o banco local pode ser jogado fora |
 | Contêiner avulso para uma medição | Criado com `--rm`. Se não foi, `docker rm -v <nome>` |
@@ -46,8 +46,15 @@ o dono precisa estendê-lo a este repositório primeiro.
 - Sair da pasta do worktree numa chamada anterior ao `remove`. O Windows trava a pasta onde o shell está, e o Git para no
   meio. Sair e remover na mesma chamada também falha: o Git tira o registro e sobra a pasta (medido pelo Orquestrador em
   19/12/2026).
+- Worktree em que rodou `npm ci` tem junctions: o npm liga `node_modules/@copa-kart-metal/web` à pasta `apps/web`, e
+  igual para cada pacote do monorepo. O `git worktree remove --force` para na junction com "Directory not empty": o
+  worktree sai do registro, e sobram uns 430 MB no disco. Medido pelo Orquestrador em 19/12/2026, com e sem junction.
+- Por isso, antes do `remove`, de fora da pasta, apagar só as junctions:
+  `for j in <caminho>/node_modules/@copa-kart-metal/*; do cmd //c rmdir "$(cygpath -w "$j")"; done`. O `rmdir` de uma
+  junction apaga o link, não a pasta para onde ela aponta.
 - Se sobrar a pasta vazia e sem entrada no `git worktree list`, ela sai com `rmdir <caminho>`, que só apaga pasta vazia.
-  Se ela não estiver vazia, pedir ao dono.
+  Se ela não estiver vazia, pedir ao dono que rode `cmd /c rd /s /q <caminho>`, que não segue junction. O
+  `Remove-Item -Recurse` pode seguir a junction e apagar a pasta de destino.
 - Se o `remove` falhar, **não** rodar `git worktree prune`. O Git já apagou o `.git` do worktree, e o `prune` o desregistra:
   a pasta fica sem dono e não dá mais para repetir o `remove`. Sair da pasta e repetir o `remove`.
 - Nunca apagar a pasta do worktree por fora. O Git fica com a entrada.
