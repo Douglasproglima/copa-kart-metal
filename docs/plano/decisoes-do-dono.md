@@ -49,6 +49,8 @@ diz qual linha ela substitui.
 | DD-037 | 19/12/2026 | Mesmo sendo um projeto simples e para amigos, a engenharia não fica de lado: Clean Code, SOLID, DRY, KISS, YAGNI, teste unitário que entrega valor e E2E, sem overengineering. Está no `.claude/rules/arquitetura.md` e no ADR-0010. |
 | DD-038 | 19/12/2026 | O `packages/shared` tem cobertura mínima de 100% de ramos, e o teste falha abaixo disso. O app Angular não tem limite de cobertura. |
 | DD-039 | 19/12/2026 | Entra um quarto papel, o DevOps, na sessão `DEVOPS-KART-METAL`. O nome fica sem o `-1.0`. O DevOps planeja e implementa o deploy e a integração: GitHub Actions, GitHub Pages, o Supabase de produção, o keep-alive e o Dependabot. A T0.3, a T0.5, a T1.3 e a T1.4 passam do Desenvolvedor para ele. O `.github/` sai do Desenvolvedor. |
+| DD-040 | 19/12/2026 | Quando um convidado de fora da Copa faz a pole na tomada de tempo ou a melhor volta na corrida, o bônus vai para o melhor piloto da Copa naquela sessão, como a posição, que só conta entre os pilotos da Copa. |
+| DD-041 | 19/12/2026 | Quem lança o resultado da etapa é o dono, depois da corrida, mesmo quando ele corre. Outra pessoa só anota a pole e guarda o PDF. |
 
 ## Processo
 
