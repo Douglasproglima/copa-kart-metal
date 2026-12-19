@@ -1,0 +1,207 @@
+# Fase 1: o banco, a apuração e a produção
+
+Meta: 30/12/2026. A fase fecha com o banco de produção no ar, com o esquema do ADR-0001, o keep-alive rodando e a
+apuração do ADR-0008 pronta em `packages/shared`, com testes. O app ainda não lê o banco: isso é a Fase 2.
+
+Começa depois da T0.1 e da T0.2 mergeadas, porque usa os scripts `db:*`, o Vitest e o teste genérico de RLS.
+
+## Ordem e paralelo
+
+```text
+T1.1 (banco) ──── T1.3 (produção) ──┬── T1.4 (keep-alive)
+                                    └── T1.5 (README do admin)
+T1.2 (apuração) ─────────────────────────────────────────────
+```
+
+- A T1.1 e a T1.2 não tocam nenhum arquivo em comum e podem andar em duas sessões de Desenvolvedor. A T1.2 não depende
+  dos tipos gerados: ela tem os próprios tipos de entrada, e quem converte a linha do banco nesses tipos é o serviço do
+  app, na Fase 2.
+- A T1.3 espera a T1.1 mergeada, o projeto de produção criado pelo dono e o ok dele na conversa.
+- A T1.4 entra logo depois da T1.3, para o projeto não pausar.
+- Nenhuma tarefa desta fase mexe no `package.json`. Se uma precisar, ela diz na PR e avisa a outra sessão.
+
+## T1.1 · feat(db): o esquema com campeonatos
+
+Toca: `supabase/migrations/**`, `supabase/seed.sql`, `supabase/tests/**`, `packages/shared/src/database.types.ts`.
+
+O esquema é o do ADR-0001, numa migration criada com `npx supabase migration new`:
+
+- as tabelas `championships`, `drivers`, `stages` e `race_results`, com as constraints e os índices do ADR;
+- RLS ligada e uma política de leitura por tabela, sem filtro;
+- o trigger de `updated_at`, com `set search_path = ''`;
+- o bucket `driver-photos`, público, só imagem, com limite de tamanho por arquivo, e sem política de escrita.
+
+O seed tem dois campeonatos fictícios, com N e M diferentes, para provar que nada está fixo. Nenhum nome de amigo de
+verdade.
+
+| Campeonato | Pilotos | Etapas | O que precisa ter |
+|---|---|---|---|
+| Passado, `is_current` falso | 12 | 4, todas concluídas, sem Final | Dois pilotos empatados em tudo e sem `draw_order` |
+| Atual, `is_current` verdadeiro | 30 | 7, com os pesos de 2027 e a 7 como Final | 3 concluídas, 1 cancelada, 3 futuras, uma delas sem data. Pelo menos um piloto que faltou a uma etapa, uma pole de quem não completou e o `kart_number` vazio em alguma linha |
+
+Os testes pgTAP, além do teste genérico da T0.2:
+
+- O `anon` lê as quatro tabelas.
+- O `anon` não consegue `insert`, `update` nem `delete` em nenhuma delas, nem enviar arquivo ao bucket.
+- Dois campeonatos atuais falham.
+- Duas Finais no mesmo campeonato falham. Uma Final em cada campeonato passa.
+- Um resultado com o piloto de um campeonato e a etapa de outro falha.
+- O peso 0,0 e o 5,1 falham. O 2,3 passa.
+- Posição repetida na etapa, duas poles, duas voltas mais rápidas, volta mais rápida sem completar e posição sem
+  completar falham.
+- O mesmo `kart_number` duas vezes na etapa falha. Dois vazios passam.
+- O mesmo `draw_order` duas vezes no campeonato falha. Dois vazios passam.
+- Apagar um campeonato que tem etapas falha.
+
+A hora da etapa (ADR-0001): no Studio local, digitar `2027-01-16 18:00` sem fuso e `2027-01-16 18:00-03` com fuso em
+duas etapas. Ler as duas pela API REST e anotar na PR o que voltou. A T1.5 usa essa medida.
+
+Pronto quando:
+
+- `npm run db:reset` e `npm run db:test` passam. A PR traz a saída, com o número de testes.
+- Cada teste de constraint foi visto falhar antes de a constraint existir. A PR mostra o vermelho de pelo menos três
+  deles e o verde.
+- `npm run db:types` não deixa diferença depois do commit.
+- O `curl` com a chave publicável local lista o campeonato atual, e um `POST` na mesma tabela é recusado. A PR traz os
+  dois.
+- A PR traz a medida da hora com e sem fuso.
+
+## T1.2 · feat(shared): a apuração
+
+Toca: `packages/shared/src/scoring/**` e o `index.ts` de `packages/shared`, se ele exportar o módulo.
+
+A regra é a do ADR-0008, com a conta do ADR-0003, em funções puras com nomes em inglês. Os nomes abaixo são sugestão:
+
+- `basePoints(position)` e `stagePoints(weightTenths, position)`.
+- Um arquivo só de constantes: a base do 1º ao 5º, os dois bônus, a quantidade de etapas descartadas e o mínimo de
+  etapas concluídas para o descarte valer.
+- `computeStandings(input)`: recebe as etapas do campeonato (número, situação, peso em décimos, se é Final), os pilotos
+  (id, apelido, `draw_order`) e os resultados. Devolve a classificação com:
+  - posição, com empate quando o sorteio não decide;
+  - total com descarte e total bruto;
+  - pontos por etapa e qual foi descartada;
+  - se o descarte está ativo.
+- Uma forma de calcular a classificação só até uma etapa. A Fase 2 usa isso na seta de subida e descida, que compara com
+  a classificação depois da etapa concluída anterior.
+
+Os testes:
+
+- A base: 1º = 35, 5º = 26, 6º = 25, 30º = 1, 31º = 1 e 35º = 1.
+- A conta para todo peso de 0,1 a 5,0 e toda base de 1 a 35, contra a conta exata com inteiros.
+- 2,3 × 25 = 58, num teste com esse nome.
+- A tabela de 2027 do ADR-0008 inteira, copiada para o teste como dado.
+- O exemplo do regulamento: A = 244 e 215, B = 248 e 232, com a Etapa 5 descartada para o A no empate com a 6.
+- Quem não completou faz 0. A pole sem completar soma 2. A volta mais rápida sem completar não soma.
+- Etapa futura e etapa cancelada não entram, mesmo com resultado lançado.
+- Descarte:
+  - com 1 etapa concluída, não vale;
+  - com 2, sai a de menor total, com o bônus junto;
+  - a Final nunca sai;
+  - a etapa cancelada não conta para o mínimo;
+  - a ausência é a primeira a sair.
+- O piloto que saiu continua na classificação e faz 0 nas etapas seguintes.
+- Um teste para cada critério de desempate, decidindo sozinho.
+- O critério da Final é pulado num campeonato sem Final.
+- Um empate de três pilotos em que o critério 4 separa um e os outros dois voltam uma etapa.
+- O empate sem `draw_order` deixa os pilotos na mesma posição, e a posição seguinte pula. Com `draw_order` nos dois, o
+  menor fica na frente.
+- Um campeonato com 35 pilotos, um com 4 etapas e Final, e um sem Final.
+- A classificação até uma etapa ignora as etapas de número maior.
+
+Pronto quando:
+
+- `npm test` passa, e a PR traz a saída com o número de testes de `packages/shared`.
+- A cobertura de linhas e de ramos de `packages/shared/src/scoring/` é 100%. A PR traz o relatório.
+- Os testes do exemplo do regulamento e do 2,3 × 25 foram vistos falhar antes da implementação. A PR mostra o vermelho e
+  o verde.
+- Nenhum número da regra aparece fora do arquivo de constantes. A PR mostra o `grep` que confere isso.
+
+## T1.3 · chore(db): o banco de produção
+
+Toca: nenhum arquivo do repositório, a não ser `supabase/config.toml` se o `link` mudar algo nele.
+
+Só começa com o ok do dono na conversa, porque mexe na produção (`.claude/rules/supabase.md`).
+
+1. O dono cria o projeto no supabase.com, na região mais perto de São Paulo, se ainda não criou.
+2. O dono faz o login do CLI na própria sessão: `! npx supabase login`. O token não passa pela conversa.
+3. `npx supabase link --project-ref <ref>`. A senha do banco é digitada pelo dono.
+4. `npx supabase db diff --linked`, para ver se alguém mexeu no esquema pelo painel. Num projeto novo, sai vazio.
+5. Com o ok do dono para o push: `npx supabase db push`.
+6. O seed não vai para a produção. O campeonato de verdade é lançado pelo admin, na Fase 3.
+
+Pronto quando:
+
+- `npx supabase db diff --linked` sai vazio depois do push. A PR, ou o relatório ao Orquestrador, traz a saída.
+- Com a chave publicável de produção, o `GET` de `championships` responde 200 com uma lista vazia, e o `POST` é
+  recusado.
+- O bucket `driver-photos` existe e é público.
+- A URL do projeto e a chave publicável foram passadas ao Orquestrador para a T1.4 e para a T2.1. A chave secreta não
+  saiu do painel.
+
+## T1.4 · chore(ci): o keep-alive
+
+Toca: `.github/workflows/keep-alive.yml`.
+
+O plano grátis pausa o projeto depois de dias sem requisição. Um workflow agendado faz uma leitura de tempos em tempos.
+
+- `schedule` com um intervalo de no máximo metade do prazo de pausa do plano vigente. A tarefa confere o prazo na
+  documentação do Supabase e cita a página na PR. Também `workflow_dispatch`, para rodar à mão.
+- Um `curl` em `GET /rest/v1/championships?select=id&limit=1`, com a chave publicável no cabeçalho `apikey`. O job falha
+  se a resposta não for 200.
+- A URL e a chave publicável vêm de variáveis do repositório (`vars`), não de secrets, porque são públicas por desenho.
+  O Orquestrador cria as duas.
+- `permissions: {}`, a action fixada por SHA, sem comentário no YAML.
+
+Um risco a vigiar: o GitHub desliga workflow agendado em repositório público depois de 60 dias sem atividade no
+repositório. Na temporada, as PRs semanais do Dependabot devem manter a atividade. A PR confere isso na documentação do
+GitHub e diz o que encontrou.
+
+Pronto quando:
+
+- A rodada manual pelo `workflow_dispatch` fica verde. A PR traz o link.
+- Com a chave errada numa rodada de prova, o job fica vermelho. A PR traz o link.
+- A primeira rodada agendada aparece verde. O Orquestrador confere e avisa.
+
+## T1.5 · docs: o README da Fase 1, com o guia do admin
+
+Toca: `README.md`, `docs/images/**`.
+
+O README ganha a seção do admin, escrita para quem lança os dados pelo Table Editor:
+
+- criar o campeonato e marcar o atual, desmarcando o anterior;
+- cadastrar os pilotos com o apelido, e a foto só com o ok da pessoa;
+- cadastrar as etapas com o número, o peso, a Final e a data com o fuso (`2027-01-16 18:00-03`), com a medida da T1.1;
+- lançar o resultado de uma etapa: uma linha por piloto do campeonato, as posições reordenadas se alguém de fora correu,
+  a pole e a volta mais rápida;
+- marcar a etapa como `finished` só depois de lançar todas as linhas;
+- cancelar uma etapa;
+- registrar o sorteio no `draw_order` quando o app mostrar o selo "empate";
+- o que fazer quando o projeto pausar: reativar no painel.
+
+Esta fase traz só o passo a passo no Table Editor. O tempo entre lançar e ver no celular é medido na Fase 2, quando o
+app lê o banco.
+
+Pronto quando:
+
+- Seguindo só o README, o Orquestrador cadastra no Supabase local um campeonato com 3 pilotos e 2 etapas, lança uma
+  etapa e marca como `finished`, sem perguntar nada. Ele relata cada passo que travou.
+- Os prints do Table Editor estão em `docs/images/` sem dado de produção e sem nome de amigo.
+- O README não tem travessão nem promessa do que ainda não existe.
+
+## Ações fora do código
+
+- **Dono:** criar o projeto de produção, se ainda não criou na Fase 0, e dar o ok na conversa para o `link` e para o
+  `db push`.
+- **Orquestrador:** criar as variáveis do repositório da T1.4 e conferir a primeira rodada agendada.
+
+## O que não entra nesta fase
+
+- O app lendo o banco, o `dataGroup` do service worker e a configuração do Supabase no app: T2.1.
+- O lançamento do campeonato de 2027 de verdade: Fase 3.
+- Bônus e descarte por campeonato: ficam no código (ADR-0003).
+
+## A fase fecha quando
+
+- As cinco tarefas estão mergeadas na `develop`, cada uma com o próprio "Pronto quando" conferido pelo Orquestrador.
+- O banco de produção tem o esquema e responde à leitura anônima, e a primeira rodada agendada do keep-alive está verde.
+- Não há release nesta fase: nada muda para o piloto. A `main` recebe a Fase 1 junto com a Fase 2, na `v1.0.0`.
