@@ -9,6 +9,10 @@ on:
         description: Publish the Angular safety worker to unregister a broken service worker
         type: boolean
         default: false
+      apply_migrations:
+        description: Run the migrations job, with the destructive migration guard on
+        type: boolean
+        default: false
       dump_done:
         description: The owner dumped the production data, so the migrations job may apply a destructive migration
         type: boolean
@@ -43,10 +47,11 @@ jobs:
         id: new-migrations
         env:
           BEFORE: ${{ github.event.before }}
+          APPLY_MIGRATIONS: ${{ inputs.apply_migrations }}
           DUMP_DONE: ${{ inputs.dump_done }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            echo "found=$DUMP_DONE" >> "$GITHUB_OUTPUT"
+            if [ "$APPLY_MIGRATIONS" = true ] || [ "$DUMP_DONE" = true ]; then echo "found=true"; else echo "found=false"; fi >> "$GITHUB_OUTPUT"
             exit 0
           fi
           added=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- supabase/migrations/)
@@ -81,7 +86,7 @@ jobs:
     environment: supabase-production
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-      PGSSLMODE: require
+      PRODUCTION_DB_URL: ${{ secrets.SUPABASE_DB_URL }}?sslmode=require
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -91,6 +96,7 @@ jobs:
       - name: The database secret is set and its password is masked
         run: |
           test -n "$SUPABASE_DB_URL" || { echo "::error::Environment secret SUPABASE_DB_URL is empty"; exit 1; }
+          case "$SUPABASE_DB_URL" in *\?*) echo "::error::SUPABASE_DB_URL must have no query string, the job appends sslmode=require"; exit 1 ;; esac
           password=${SUPABASE_DB_URL#*://*:}
           echo "::add-mask::${password%@*}"
 
@@ -98,10 +104,10 @@ jobs:
         uses: ./.github/actions/install-dependencies
 
       - name: List the migrations production already has
-        run: npx supabase migration list --remote="$SUPABASE_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/migration-list.json"
+        run: npx supabase migration list --remote="$PRODUCTION_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/migration-list.json"
 
       - name: List the migrations this release would apply
-        run: npx supabase db push --dry-run --remote="$SUPABASE_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/dry-run.json"
+        run: npx supabase db push --dry-run --remote="$PRODUCTION_DB_URL" | tail -n 1 | tee "$RUNNER_TEMP/dry-run.json"
 
       - name: Stop if the production schema changed outside the migrations
         run: |
@@ -111,7 +117,7 @@ jobs:
           for version in $(jq -r '.migrations[] | select(.remote != "") | .remote' "$RUNNER_TEMP/migration-list.json"); do
             cp supabase/migrations/"$version"_*.sql "$applied/supabase/migrations/"
           done
-          drift=$(npx supabase db diff --remote="$SUPABASE_DB_URL" --workdir "$applied" | tail -n 1 | jq -er '.diff')
+          drift=$(npx supabase db diff --remote="$PRODUCTION_DB_URL" --workdir "$applied" | tail -n 1 | jq -er '.diff')
           if [ -n "$(printf '%s' "$drift" | tr -d '[:space:]')" ]; then
             echo "::error::Production differs from the migrations it already has. Someone changed the schema in the dashboard. The owner decides what to do."
             printf '%s\n' "$drift"
@@ -136,7 +142,7 @@ jobs:
           esac
 
       - name: Apply the pending migrations
-        run: npx supabase db push --remote="$SUPABASE_DB_URL" --yes
+        run: npx supabase db push --remote="$PRODUCTION_DB_URL" --yes
 
   pages:
     name: pages
