@@ -27,7 +27,7 @@ Plano: `docs/plano/fase-0-esqueleto.md`.
 
 - [x] T0.1 · O monorepo · Desenvolvedor · #9 · 19/12/2026
 - [ ] T0.2 · O Supabase local · Desenvolvedor
-- [ ] T0.4 · A tela vazia publicável · Desenvolvedor
+- [x] T0.4 · A tela vazia publicável · Desenvolvedor · #15 · 19/12/2026
 - [ ] T0.3 · O CI e o Dependabot · Desenvolvedor
 - [ ] T0.5 · A publicação no GitHub Pages · Desenvolvedor
 - [ ] T0.6 · O README da Fase 0 e o `LICENSE` · Desenvolvedor
