@@ -5,7 +5,9 @@ Mantido pelo Planejador. O Desenvolvedor lê e não altera.
 ## A fonte de verdade
 
 O prompt inicial do dono, guardado em `prompt-inicial.md`, nesta pasta. Em conflito entre um arquivo deste plano e o
-prompt, o prompt prevalece. O repositório é público: o prompt não leva nome completo, telefone nem foto de ninguém.
+prompt, o prompt prevalece. As decisões que o dono tomou depois do prompt ficam em `decisoes-do-dono.md`, com data,
+e nos pontos tratados ali esse arquivo vale acima do prompt. O repositório é público: o prompt não leva nome
+completo, telefone nem foto de ninguém.
 
 ## Como o plano se organiza
 
@@ -17,13 +19,17 @@ prompt, o prompt prevalece. O repositório é público: o prompt não leva nome 
 
 ## Estado das fases
 
-| Fase | Assunto | Estado |
-|---|---|---|
-| 0 | O esqueleto: monorepo, CI, Supabase local, GitHub Pages publicando uma tela vazia | A planejar, depois do prompt inicial |
+O prazo do dono: as quatro telas no ar antes de 10/01/2027. A Etapa 1 é em 16/01/2027, às 18:00.
 
-## Decisões que esperam o prompt inicial
+| Fase | Assunto | Meta | Estado |
+|---|---|---|---|
+| 0 | [O esqueleto publicado](fase-0-esqueleto.md): monorepo, CI, Supabase local, tela vazia no GitHub Pages, release `v0.1.0` | 23/12/2026 | Planejada |
+| 1 | O banco com campeonatos e a apuração em `packages/shared`, o banco de produção e o keep-alive | 30/12/2026 | A planejar |
+| 2 | As quatro telas, os três estados, o PWA nos aparelhos e a release `v1.0.0` | 08/01/2027 | A planejar |
+| 3 | A primeira etapa de verdade, lançada pelo admin | 16/01/2027 | A planejar |
 
-- As telas e o que cada uma mostra.
-- O modelo do banco: pilotos, etapas, resultados e como a classificação se forma (lançada pelo admin ou calculada numa view).
-- Tema escuro desde o início ou depois.
-- Domínio próprio ou `douglasproglima.github.io/copa-kart-metal/`.
+## Arquivos de apoio
+
+`apoio/` guarda as cópias dos arquivos da pasta de planejamento do dono que o Desenvolvedor leva ao destino final, para
+ninguém depender do Drive. Cada cópia sai daqui depois que chega ao destino. O `apoio/README.md` diz o que vale quando
+uma cópia diverge do plano.
