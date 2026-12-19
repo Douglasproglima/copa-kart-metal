@@ -21,7 +21,8 @@ Na ordem. A skill `/subir-ambiente` faz o mesmo e confere cada passo.
 2. **Dependências:** `npm ci` na raiz. Nunca `npm install` para montar o ambiente, porque ele reescreve o lock.
 3. **Docker Desktop rodando:** `docker info` responde. O Supabase local é um conjunto de contêineres.
 4. **Supabase local:** `npm run db:start`. Na primeira vez ele baixa as imagens e demora. `npx supabase status` mostra a URL
-   da API (porta 54321), o banco (54322), o Studio (54323) e a chave publicável local.
+   da API (porta 15321), o banco (15322), o Studio (15323) e a chave publicável local. As portas não são as padrão do
+   Supabase (54321 a 54323) porque o Windows reserva essa faixa. Estão no `supabase/config.jsonc`.
 5. **Banco com dados:** `npm run db:reset` aplica as migrations e o `seed.sql`.
 6. **Banco provado:** `npm run db:test`.
 7. **Navegadores do Playwright:** `npx playwright install chromium webkit`, na versão do Playwright fixada no

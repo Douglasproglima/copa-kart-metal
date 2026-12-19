@@ -52,7 +52,7 @@ por peso e uma linha por piloto. O relatório traz um print de cada.
 
 Quem faz: o dono, com o Orquestrador ao lado. Até quarta-feira, 13/01/2027.
 
-O dono lança, no banco local com o seed (`npm run db:start` e `npm run db:reset`, Studio em `http://localhost:54323`), a
+O dono lança, no banco local com o seed (`npm run db:start` e `npm run db:reset`, Studio em `http://localhost:15323`), a
 folha de exemplo do Anexo A. Ela tem o formato do PDF oficial do kartódromo (A-009) e só pilotos fictícios. O ensaio
 treina o guia da T1.5 com os casos difíceis da folha: um convidado de fora da Copa, um DC e um NC.
 
@@ -163,6 +163,9 @@ sai à mão.
 
 - **O horário da tomada de tempo em 16/01.** O dono ainda não sabe. Fica a confirmar com o kartódromo até
   segunda-feira, 11/01/2027, e entra na tabela da T3.4.
+- **O DC com a melhor volta.** O DC conta como quem completou (DD-035), e pela regra de hoje levaria o +2. O dono está
+  em dúvida. Recomendação: o DC perde o +2, que vai para o próximo piloto da Copa entre os que completaram. Sem
+  resposta até segunda-feira, 11/01/2027, vale a recomendação.
 
 ## O que não entra nesta fase
 
