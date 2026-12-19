@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { answerWithoutCurrentChampionship } from './support/supabase-rest';
+import { expectNoHorizontalScroll } from './support/horizontal-scroll';
 
 const phoneViewport = { width: 390, height: 844 };
 
@@ -30,11 +31,7 @@ test.describe('tela Regras', () => {
     await page.goto('regras');
     await expect(page.locator('.weight-list')).toHaveCount(5);
     await expect(page.locator('table')).toBeHidden();
-    const { scrollWidth, innerWidth } = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }));
-    expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+    await expectNoHorizontalScroll(page);
     await page.screenshot({ path: testInfo.outputPath(`regras-320-${testInfo.project.name}.png`) });
   });
 
