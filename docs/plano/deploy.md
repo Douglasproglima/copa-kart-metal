@@ -582,7 +582,9 @@ A versão nova foi um segundo build, que muda só o `appData` do `ngsw-config.js
 endereço. No log do servidor, depois disso, vieram 6 pedidos do `ngsw.json`, 2 do `ngsw-worker.js`, o `index.html` e
 as quatro tabelas de novo.
 
-O passo 5 tem uma lacuna: o dono não disse se os 5 s foram com o app aberto ou fechado. O plano pede os dois.
+O passo 5 tem uma lacuna: o dono não disse se os 5 s foram com o app aberto ou fechado. O plano pede os dois. A
+medida que vai para o guia do admin se refaz depois da `v1.0.0`, no app publicado e com os dados da produção, na T3.2
+ou na T3.5.
 
 Os prints estão em `docs/images/`:
 
