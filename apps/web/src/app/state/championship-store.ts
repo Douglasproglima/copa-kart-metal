@@ -12,7 +12,7 @@ export interface ChampionshipSnapshot extends ChampionshipData {
   readonly championship: Championship | null;
 }
 
-export type LoadError = 'network' | 'server';
+export type LoadError = 'network' | 'paused' | 'server';
 
 export type ChampionshipState =
   | { readonly status: 'loading' }
@@ -30,8 +30,17 @@ function oldest(dates: readonly Date[]): Date {
   return new Date(Math.min(...dates.map((date) => date.getTime())));
 }
 
+const PROJECT_PAUSED_STATUS = 540;
+const UNREACHABLE_STATUS = 0;
+
 function toLoadError(error: unknown): LoadError {
-  return error instanceof HttpErrorResponse && error.status === 0 ? 'network' : 'server';
+  if (!(error instanceof HttpErrorResponse)) {
+    return 'server';
+  }
+  if (error.status === UNREACHABLE_STATUS) {
+    return 'network';
+  }
+  return error.status === PROJECT_PAUSED_STATUS ? 'paused' : 'server';
 }
 
 @Injectable({ providedIn: 'root' })

@@ -139,7 +139,21 @@ describe('ChampionshipStore', () => {
     expect(store.state()).toEqual({ status: 'error', error: 'network' });
   });
 
-  it('reports a server error when the project answers with a failure, such as a paused project', () => {
+  it('reports a paused project when the platform answers 540', () => {
+    store.load();
+    http.expectOne(() => true).flush('project paused', { status: 540, statusText: 'Project Paused' });
+    expect(store.state()).toEqual({ status: 'error', error: 'paused' });
+  });
+
+  it('reports a paused project when a later request answers 540', () => {
+    store.load();
+    flushTable('championships', [CHAMPIONSHIP_ROW]);
+    const first = http.match((candidate) => candidate.url.includes('/rest/v1/')).at(0);
+    first?.flush('project paused', { status: 540, statusText: 'Project Paused' });
+    expect(store.state()).toEqual({ status: 'error', error: 'paused' });
+  });
+
+  it('reports a server error when the project answers with another failure', () => {
     store.load();
     http.expectOne(() => true).flush('paused', { status: 503, statusText: 'Service Unavailable' });
     expect(store.state()).toEqual({ status: 'error', error: 'server' });
