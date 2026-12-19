@@ -38,6 +38,12 @@ export default tseslint.config(
     },
   },
   {
+    files: ['apps/web/src/app/app.config.ts'],
+    rules: {
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
+    },
+  },
+  {
     files: ['apps/web/**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
   },

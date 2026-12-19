@@ -1,0 +1,149 @@
+:root {
+  --ckm-bg-canvas: #121417;
+  --ckm-bg-surface: #1E2228;
+  --ckm-bg-elevated: #2A2E34;
+
+  --ckm-border-steel: #3A3F45;
+  --ckm-border-rivet: #525860;
+  --ckm-border-input: #6B7280;
+  --ckm-border-glow: var(--ckm-primary);
+
+  --ckm-primary: #FF5A1F;
+  --ckm-primary-hover: #FF7A45;
+  --ckm-primary-pressed: #E04810;
+  --ckm-on-primary: #121417;
+  --ckm-accent: #FFB020;
+  --ckm-on-accent: #121417;
+
+  --ckm-text-primary: #E6E8EB;
+  --ckm-text-secondary: #A0A6AE;
+  --ckm-text-muted: #8B929B;
+
+  --ckm-success: #22C55E;
+  --ckm-danger: #F87171;
+  --ckm-danger-strong: #EF4444;
+  --ckm-warning: var(--ckm-accent);
+
+  --ckm-podium-gold: var(--ckm-accent);
+  --ckm-podium-silver: #CBD5E1;
+  --ckm-podium-bronze: #CD7F32;
+  --ckm-on-podium: #121417;
+
+  --ckm-font-heading: 'Oswald', sans-serif;
+  --ckm-font-body: 'Roboto Condensed', sans-serif;
+
+  --ckm-font-size-xs: 0.75rem;
+  --ckm-font-size-sm: 0.875rem;
+  --ckm-font-size-base: 1rem;
+  --ckm-font-size-lg: 1.125rem;
+  --ckm-font-size-xl: 1.25rem;
+  --ckm-font-size-2xl: 1.5rem;
+  --ckm-font-size-3xl: 2rem;
+  --ckm-font-size-display: 3rem;
+
+  --ckm-font-weight-regular: 400;
+  --ckm-font-weight-medium: 500;
+  --ckm-font-weight-bold: 700;
+
+  --ckm-line-height-tight: 1.1;
+  --ckm-line-height-base: 1.5;
+  --ckm-letter-spacing-heading: 0.04em;
+
+  --ckm-radius-sm: 4px;
+  --ckm-radius-md: 8px;
+  --ckm-radius-lg: 12px;
+  --ckm-radius-full: 9999px;
+
+  --ckm-shadow-steel-card: 0 4px 20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --ckm-shadow-fire-glow: 0 0 16px rgba(255, 90, 31, 0.45);
+  --ckm-shadow-amber-glow: 0 0 12px rgba(255, 176, 32, 0.40);
+
+  --ckm-focus-ring-color: var(--ckm-accent);
+  --ckm-focus-ring-width: 3px;
+  --ckm-focus-ring-offset: 2px;
+
+  --ckm-space-1: 0.25rem;
+  --ckm-space-2: 0.5rem;
+  --ckm-space-3: 0.75rem;
+  --ckm-space-4: 1rem;
+  --ckm-space-5: 1.25rem;
+  --ckm-space-6: 1.5rem;
+  --ckm-space-8: 2rem;
+
+  --ckm-duration-fast: 120ms;
+  --ckm-duration-base: 200ms;
+  --ckm-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --ckm-z-nav: 100;
+  --ckm-z-modal: 200;
+  --ckm-z-toast: 300;
+
+  --ckm-touch-min: 48px;
+  --ckm-container-max: 480px;
+  --ckm-header-height: 56px;
+  --ckm-nav-height: 64px;
+  --ckm-safe-top: env(safe-area-inset-top, 0px);
+  --ckm-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  --ckm-bg-checkered: repeating-conic-gradient(#171A1F 0% 25%, #121417 0% 50%) 50% / 24px 24px;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--ckm-bg-canvas);
+  background-image: var(--ckm-bg-checkered);
+  color: var(--ckm-text-primary);
+  font-family: var(--ckm-font-body);
+  font-size: var(--ckm-font-size-base);
+  line-height: var(--ckm-line-height-base);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .ckm-heading {
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
+  line-height: var(--ckm-line-height-tight);
+  text-transform: uppercase;
+  letter-spacing: var(--ckm-letter-spacing-heading);
+}
+
+:focus-visible {
+  outline: var(--ckm-focus-ring-width) solid var(--ckm-focus-ring-color);
+  outline-offset: var(--ckm-focus-ring-offset);
+}
+
+.ckm-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.ckm-container {
+  max-width: var(--ckm-container-max);
+  margin-inline: auto;
+  padding-inline: var(--ckm-space-4);
+}
+
+.ckm-steel-card {
+  background: linear-gradient(145deg, var(--ckm-bg-elevated) 0%, var(--ckm-bg-surface) 100%);
+  border: 1px solid var(--ckm-border-steel);
+  border-radius: var(--ckm-radius-md);
+  box-shadow: var(--ckm-shadow-steel-card);
+  position: relative;
+}
+
+.ckm-steel-card--active {
+  border-color: var(--ckm-border-glow);
+  box-shadow: var(--ckm-shadow-fire-glow), var(--ckm-shadow-steel-card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
