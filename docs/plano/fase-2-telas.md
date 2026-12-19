@@ -72,7 +72,7 @@ Pronto quando:
 
 Toca: `apps/web/src/app/app.routes.ts`, `apps/web/src/app/app.config.ts`, `apps/web/src/app/layout/**`,
 `apps/web/src/app/ui/**` (só os componentes listados aqui), `apps/web/src/assets/icons/**`,
-`apps/web/public/brand/**`, `scripts/generate-brand.mjs`.
+`apps/web/public/brand/**`, `scripts/generate-brand.mjs`, `scripts/generate-icons.mjs`, `scripts/assets/**`.
 
 As camadas, a direção das dependências e o que testar estão no `.claude/rules/arquitetura.md`.
 
@@ -91,6 +91,9 @@ As camadas, a direção das dependências e o que testar estão no `.claude/rule
   `apps/web/public/brand/brasao.webp`, no tamanho que a tela usa em 2x. Ele aparece na tela de abertura e no estado
   vazio (DD-021), nunca abaixo de 160 px. O pack de ilustrações não entra.
 - A tela de abertura: o brasão no centro, enquanto o primeiro dado carrega.
+- As fontes dos ícones do app: os dois JPG de `docs/plano/apoio/icones/` vão para `scripts/assets/`, e o
+  `scripts/generate-icons.mjs` passa a ler de lá. O `npm run icons` roda de novo, e a PR diz o peso de cada PNG. Hoje o
+  `icon-512.png` e o `icon-maskable-512.png` têm 427 KB cada. Se der para reduzir sem perder a arte, reduz.
 - Os três avisos de PWA:
   - `ckm-offline-banner`: "Sem internet. Mostrando os dados de [dia e hora]", com o horário do cabeçalho `Date`;
   - `ckm-update-banner`: aparece quando o `SwUpdate.versionUpdates` dá `VERSION_READY`, e recarrega quando o piloto
@@ -107,6 +110,7 @@ Pronto quando:
 - O axe passa em 390x844 e nada rola na horizontal em 320 px.
 - O estado vazio aparece com o banco local sem campeonato atual. A PR traz o print.
 - O `brasao.webp` tem o peso medido na PR, e a tela de abertura aparece num print em 390x844.
+- O `npm run icons` passa lendo de `scripts/assets/`, com os PNG sem metadado.
 - O aviso de instalação do iPhone tem teste de componente para os dois casos: no Safari e fora dele.
 
 ## T2.3 · feat(web): a tela Início

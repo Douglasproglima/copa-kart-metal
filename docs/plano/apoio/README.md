@@ -5,12 +5,20 @@ tarefa indicada. Depois do merge dessa tarefa, o Planejador remove a cópia daqu
 
 | Cópia | Destino final | Tarefa |
 |---|---|---|
-| `tokens.css` | `apps/web/src/styles/tokens.css` | T0.4 |
-| `icones/icon-pwa-maskable-proposta.jpg` | origem dos PNG de `apps/web/public/icons/` | T0.4 |
-| `icones/monograma-favicon-proposta.jpg` | origem do `favicon-32.png` | T0.4 |
-| `icones/favicon.svg` | `apps/web/public/favicon.svg` | T0.4 |
+| `icones/icon-pwa-maskable-proposta.jpg` e `icones/monograma-favicon-proposta.jpg` | `scripts/assets/`, como fonte do `npm run icons` (`scripts/generate-icons.mjs`) | T2.2 |
 | `marca/logo-oficial.png` | origem do logo otimizado de `docs/images/` e do brasão em WebP do app | T0.6 e Fase 2 |
 | `icones/ui/*.svg` | `apps/web/src/assets/icons/` | Fase 2 |
+
+Já saíram daqui, depois da T0.4 (PR #15), porque chegaram ao destino: o `tokens.css`, que foi para
+`apps/web/src/styles/tokens.css` com os mesmos 70 valores e sem comentário, e o `favicon.svg`, que foi para
+`apps/web/public/favicon.svg`.
+
+Os dois JPG ficam até a T2.2. O `scripts/generate-icons.mjs` os lê daqui para gerar os PNG de `apps/web/public/icons/`.
+Na T2.2, o Desenvolvedor copia os dois para `scripts/assets/` e aponta o script para lá. Depois do merge, o Planejador
+remove as cópias daqui.
+
+Antes de remover um arquivo daqui, procure pelo nome do arquivo, não só pelo caminho. O `generate-icons.mjs` monta o
+caminho com `join('docs', 'plano', 'apoio', 'icones')`, e a busca por `apoio/` não o achou.
 
 Fora de `apoio/`, a referência visual `docs/plano/referencias/05-tela-classificacao-proposta.png` fica no repositório
 como modelo da tela de Classificação. Ela não tem destino e não sai.
@@ -19,9 +27,6 @@ como modelo da tela de Classificação. Ela não tem destino e não sai.
 
 | Na cópia | O que vale |
 |---|---|
-| `tokens.css` tem comentários | O destino final vai sem comentário. Os valores não mudam |
-| `favicon.svg` tem um comentário e um bloco `<metadata>` com C2PA (8.372 bytes) | O destino final vai sem os dois, com menos de 2 KB |
-| Os JPG trazem metadados C2PA | Os PNG gerados saem sem metadado |
 | O `DESIGN_SYSTEM.md` §7.2 traz `start_url: "/"` e o `name` com o ano | `start_url` e `scope` `"./"`, e o `name` "Copa Kart Metal", sem ano |
 | O `DESIGN_SYSTEM.md` §1 sugere o link do Google Fonts | Fontes no próprio app, pelo `@fontsource`, sem Google Fonts |
 | O `logo-oficial.png` tem 2,1 MB | O README usa a versão otimizada, com no máximo 150 KB. O app usa o brasão em WebP, com o peso medido |
