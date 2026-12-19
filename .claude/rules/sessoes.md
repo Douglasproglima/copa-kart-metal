@@ -30,7 +30,9 @@ das sessões.
 - **Merge na `main` é release e publica o app.** O Orquestrador mergeia na `develop` depois de aprovar com evidência. A
   release da `develop` para a `main` só sai com o ok do dono na conversa, com o resumo do que muda para o piloto (tela
   nova, regra de pontuação, visual) e para o admin. Hotfix na `main` também passa pelo dono.
-- **Mexer no projeto de produção do Supabase** (migration, `db push`, apagar dado) só com o dono confirmando na conversa.
+- **Mexer no projeto de produção do Supabase.** Migration só por release, com o ok do dono na conversa e a aprovação
+  dele no Environment `supabase-production` (ADR-0011). Apagar dado só com o dono confirmando na conversa. Sessão
+  nenhuma aprova deploy.
 
 ## Comunicação entre as sessões
 

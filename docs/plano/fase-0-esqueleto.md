@@ -68,8 +68,8 @@ Pronto quando:
 
 ## T0.2 · chore(db): o Supabase local
 
-Toca: `supabase/config.toml`, `supabase/tests/**`, `supabase/seed.sql` (vazio por enquanto),
-`packages/shared/src/database.types.ts`.
+Toca: `supabase/config.jsonc` (o formato do Supabase CLI 3.7.0), `supabase/tests/**`, `supabase/seed.sql` (vazio por
+enquanto), `packages/shared/src/database.types.ts`.
 
 - `npx supabase init`, com o `project_id` `copa-kart-metal`. Os volumes do Docker levam esse nome, e a limpeza só toca
   neles (`.claude/rules/limpeza.md`).
@@ -185,7 +185,10 @@ Pronto quando:
 
 Quem faz: o DevOps (`DEVOPS-KART-METAL`, DD-039).
 
-Toca: `.github/workflows/pages.yml`.
+Toca: `.github/workflows/deploy.yml`.
+
+O desenho do workflow, com os jobs `build`, `pages` e `smoke` e a saída de emergência, está no `docs/plano/deploy.md`
+e no ADR-0011. O job `migrations` entra depois, na T1.3.
 
 - Roda só em `push` na `main`, que é a release ou o hotfix.
 - Usa as actions oficiais do Pages (`configure-pages`, `upload-pages-artifact`, `deploy-pages`), fixadas por SHA.
@@ -214,7 +217,7 @@ O que entra:
 - O logo oficial, otimizado em `docs/images/`, com no máximo 150 KB e 512 px, e uma frase do que o app faz. A tarefa
   confere se o fundo cinza do PNG original é transparente. No tema escuro do GitHub, um quadrado cinza destoa.
 - Badges reais do shields.io:
-  - dinâmicos: o CI (`ci.yml`) e a publicação no Pages (`pages.yml`), com o `badge.svg` do GitHub Actions;
+  - dinâmicos: o CI (`ci.yml`) e a publicação (`deploy.yml`), com o `badge.svg` do GitHub Actions;
   - estáticos: Angular 22, Supabase, PWA e licença MIT, com link para o `LICENSE`.
 - "O que é e o que não é", com o escopo do prompt: quatro telas, sem login e sem tela de edição.
 - Um link grande "Abrir o app" e o QR code do endereço. O QR é gerado uma vez por `scripts/readme-qr.mjs` e commitado

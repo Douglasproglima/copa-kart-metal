@@ -18,7 +18,7 @@ T1.0 (lint) ── T1.2 (apuração) ──────────────�
 - A T1.1 e a T1.2 não tocam nenhum arquivo em comum e podem andar em duas sessões de Desenvolvedor. A T1.2 não depende
   dos tipos gerados: ela tem os próprios tipos de entrada, e quem converte a linha do banco nesses tipos é o serviço do
   app, na Fase 2.
-- A T1.3 espera a T1.1 mergeada, o projeto de produção criado pelo dono e o ok dele na conversa.
+- A T1.3 espera a T1.1 e a T0.5 mergeadas. O banco de produção só muda na release `v0.2.0`, no fim da fase (DD-045).
 - A T1.4 entra logo depois da T1.3, para o projeto não pausar.
 - Só a T1.0 mexe no `package.json` e no `package-lock.json`. Se outra precisar, ela diz na PR e avisa a outra sessão.
 
@@ -158,24 +158,32 @@ Pronto quando:
   o verde.
 - Nenhum número da regra aparece fora do arquivo de constantes. A PR mostra o `grep` que confere isso.
 
-## T1.3 · chore(db): o banco de produção
+## T1.3 · chore(ci): o job `migrations` e o banco de produção
 
 Quem faz: o DevOps (`DEVOPS-KART-METAL`, DD-039).
 
-Toca: nenhum arquivo do repositório, a não ser `supabase/config.toml` se o `link` mudar algo nele.
+Toca: `.github/workflows/deploy.yml` (o job `migrations`).
 
-Só começa com o ok do dono na conversa, porque mexe na produção (`.claude/rules/supabase.md`).
+O desenho está no `docs/plano/deploy.md` e no ADR-0011. O esquema da T1.1 chega à produção pela release `v0.2.0`, no
+fim desta fase (DD-045), e não por um `db push` à mão.
 
-1. O dono cria o projeto no supabase.com, na região mais perto de São Paulo, se ainda não criou.
-2. O dono faz o login do CLI na própria sessão: `! npx supabase login`. O token não passa pela conversa.
-3. `npx supabase link --project-ref <ref>`. A senha do banco é digitada pelo dono.
-4. `npx supabase db diff --linked`, para ver se alguém mexeu no esquema pelo painel. Num projeto novo, sai vazio.
-5. Com o ok do dono para o push: `npx supabase db push`.
-6. O seed não vai para a produção. O campeonato de verdade é lançado pelo admin, na Fase 3.
+- O job `migrations` entra entre o `build` e o `pages`. Ele só roda quando o push traz migration nova, e espera a
+  aprovação do dono no Environment `supabase-production` (DD-043).
+- Antes do push: a lista do que já está lá, o `--dry-run`, o `db diff` contra a produção e a trava de migration
+  destrutiva.
+- O CLI usa `--remote` com a URL do Session pooler, que é o único secret. Sem token de acesso da conta.
 
-Pronto quando:
+Fora do código, antes da release:
 
-- `npx supabase db diff --linked` sai vazio depois do push. A PR, ou o relatório ao Orquestrador, traz a saída.
+- o dono cria o projeto no supabase.com, na região mais perto de São Paulo, se ainda não criou;
+- o dono cria o Environment `supabase-production` e o secret `SUPABASE_DB_URL` nele. O DevOps nunca vê a senha;
+- o dono desconecta a integração nativa do Supabase com o GitHub (DD-044);
+- o seed não vai para a produção. O campeonato de verdade é lançado pelo admin, na Fase 3.
+
+Pronto quando, depois do merge da release `v0.2.0` na `main`:
+
+- A rodada do `deploy.yml` mostra a lista, o `--dry-run`, o `db diff` vazio e o push, com a aprovação do dono no
+  Environment. O relatório ao Orquestrador traz o link.
 - Com a chave publicável de produção, o `GET` de `championships` responde 200 com uma lista vazia, e o `POST` é
   recusado.
 - O bucket `driver-photos` existe e é público.
@@ -190,8 +198,8 @@ Toca: `.github/workflows/keep-alive.yml`.
 
 O plano grátis pausa o projeto depois de dias sem requisição. Um workflow agendado faz uma leitura de tempos em tempos.
 
-- `schedule` com um intervalo de no máximo metade do prazo de pausa do plano vigente. A tarefa confere o prazo na
-  documentação do Supabase e cita a página na PR. Também `workflow_dispatch`, para rodar à mão.
+- `schedule` uma vez por dia (DD-046), como está no `docs/plano/deploy.md`. Também `workflow_dispatch`, para rodar à
+  mão.
 - Um `curl` em `GET /rest/v1/championships?select=id&limit=1`, com a chave publicável no cabeçalho `apikey`. O job falha
   se a resposta não for 200.
 - A URL e a chave publicável vêm de variáveis do repositório (`vars`), não de secrets, porque são públicas por desenho.
@@ -247,8 +255,9 @@ Pronto quando:
 
 ## Ações fora do código
 
-- **Dono:** criar o projeto de produção, se ainda não criou na Fase 0, e dar o ok na conversa para o `link` e para o
-  `db push`.
+- **Dono:** criar o projeto de produção, se ainda não criou na Fase 0, criar o Environment `supabase-production` com o
+  secret `SUPABASE_DB_URL`, desconectar a integração nativa (DD-044), dar o ok da release `v0.2.0` na conversa e aprovar
+  o job `migrations` no Environment.
 - **Orquestrador:** criar as variáveis do repositório da T1.4 e conferir a primeira rodada agendada.
 
 ## O que não entra nesta fase
@@ -261,4 +270,5 @@ Pronto quando:
 
 - As cinco tarefas estão mergeadas na `develop`, cada uma com o próprio "Pronto quando" conferido pelo Orquestrador.
 - O banco de produção tem o esquema e responde à leitura anônima, e a primeira rodada agendada do keep-alive está verde.
-- Não há release nesta fase: nada muda para o piloto. A `main` recebe a Fase 1 junto com a Fase 2, na `v1.0.0`.
+- A release `v0.2.0` está na `main`, com o ok do dono, a tag e o GitHub Release (DD-045). Ela leva o esquema à produção
+  pelo `deploy.yml`, e o "Pronto quando" da T1.3 está conferido. Para o piloto, o app publicado não muda.

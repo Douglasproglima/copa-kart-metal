@@ -40,7 +40,8 @@ tabela e nunca saem:
 |---|---|
 | URL do projeto e chave publicável (a antiga `anon`) | No código do app. É pública por desenho, e a RLS é que protege |
 | Chave secreta (a antiga `service_role`) | Só no painel do Supabase. Nunca no repositório, no app, no log do CI ou na conversa |
-| Senha do banco e token de acesso do CLI | Só na máquina do dono ou em secret do GitHub, se um dia o CI precisar |
+| A URL do banco com a senha | Na máquina do dono e no secret `SUPABASE_DB_URL` do Environment `supabase-production` (ADR-0011) |
+| Token de acesso do CLI | Só na máquina do dono. Nunca no GitHub |
 
 - `.env` e `.env.*` ficam no `.gitignore`, e o `.claude/settings.json` nega a leitura deles.
 - Chave vazada se troca no painel na hora. Apagar o commit não basta.
@@ -65,14 +66,21 @@ Uma mudança de tabela, coluna ou view muda um contrato. A PR que muda prova, el
 
 ## Produção
 
-- Aplicar migration no projeto de produção (`npx supabase db push`) só com o dono confirmando na conversa. Antes,
-  `npx supabase db diff --linked` para ver se alguém mexeu no esquema pelo painel.
-- Migration que apaga coluna ou tabela leva um `npx supabase db dump --data-only` guardado fora do repositório antes de
-  rodar. O plano grátis não tem restauração para um ponto no tempo.
-- `npx supabase db reset --linked` apaga o banco de produção. Está negado no `.claude/settings.json` e não se contorna.
+- Migration chega à produção só por release, pelo `deploy.yml` (ADR-0011). A confirmação do dono é dupla: o ok da
+  release na conversa e a aprovação dele no Environment `supabase-production`, na tela do GitHub (DD-047). Sessão
+  nenhuma aprova deploy: o `gh api` com `pending_deployments` está negado no `.claude/settings.json`.
+- Antes do push, o job compara o esquema da produção com as migrations (`npx supabase db diff --remote`). Se alguém
+  mexeu pelo painel, o job para, e quem resolve é o dono.
+- Migration que apaga coluna ou tabela para o job. O dono faz o dump na máquina dele,
+  `npx supabase db dump --data-only --remote=<url> -f <arquivo fora do repositório>`, e só então o job segue. O plano
+  grátis não tem restauração para um ponto no tempo. O dump nunca vira artefato do Actions.
+- Fora do workflow, `db push` e `db dump` pedem confirmação no `.claude/settings.json`.
+- `db reset` com `--linked` ou `--remote` apaga o banco de produção. Está negado no `.claude/settings.json` e não se
+  contorna.
+- A integração nativa do Supabase com o GitHub fica desligada (DD-044).
 - O plano grátis pausa o projeto depois de dias sem nenhuma requisição (conferir o prazo no plano vigente). Um workflow
-  de keep-alive faz uma leitura de tempos em tempos para isso não acontecer (ADR-0005). Se pausar mesmo assim, o dono
-  reativa no painel, e o app mostra o cache enquanto isso.
+  de keep-alive faz uma leitura uma vez por dia para isso não acontecer (ADR-0005, DD-046). Se pausar mesmo assim, o
+  dono reativa no painel, e o app mostra o cache enquanto isso.
 
 ## Código no servidor
 

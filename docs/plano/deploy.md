@@ -48,8 +48,7 @@ branch da tarefa ──PR──▶ develop ──────────PR de r
 4. Se as migrations falharem, o Pages não publica. O app no ar continua o da release anterior, e o banco não mudou.
 
 Um arquivo só faz as duas publicações. É o que garante a ordem: banco antes do app. Por isso o plano chama o workflow de
-`deploy.yml`, e não de `pages.yml`. A T0.5 e a T0.6 citam `pages.yml` (o arquivo e o badge do README). O Planejador
-troca o nome nas duas.
+`deploy.yml`, e não de `pages.yml`.
 
 ### Migration que muda o que o app lê
 
@@ -381,46 +380,5 @@ Em Settings, Environments: o `github-pages` só com a `main`, e o `supabase-prod
 5. Trocar a regra do `.claude/rules/supabase.md`: o "dono confirmando na conversa" passa a ser a aprovação dele no
    Environment, depois do ok da release na conversa. A troca só vale com o ADR-0011 aceito.
 
-## Rascunho do ADR-0011
-
-```markdown
-# ADR-0011: O deploy sai da main por um workflow do GitHub, com o banco antes do app e a aprovação do dono
-
-- Estado: proposto
-- Data: 2026-12-19
-
-## Contexto
-
-A main é a produção. O app vai para o GitHub Pages, e o esquema vai para o Supabase grátis. A regra era aplicar
-migration só com o dono confirmando na conversa, com o db diff antes e o dump antes de apagar. O dono conectou a
-integração nativa do Supabase com o GitHub. Ela aplica as migrations a cada merge na production branch, sem aprovação,
-sem diff e sem dump. O branching por PR é só do Pro.
-
-## Decisão
-
-- Um workflow, o deploy.yml, roda no push da main: build, migrations, Pages e smoke, nessa ordem.
-- O job de migrations só roda quando a release traz migration nova. Ele espera a aprovação do dono no Environment
-  supabase-production, restrito à main. Antes do push, ele lista o que vai rodar, compara o esquema da produção com as
-  migrations e para se forem diferentes. Ele também para em migration destrutiva até o dono fazer o dump.
-- O Supabase CLI fala com o banco pelo --remote com a URL do Session pooler. O único secret é essa URL, guardada no
-  Environment. Não há token de acesso da conta no GitHub.
-- A integração nativa do Supabase fica desligada.
-- O CI tem oito jobs obrigatórios, todos sem secret. As actions são só as do GitHub, fixadas por SHA.
-- O keep-alive roda uma vez por dia, só com a chave publicável. O Orquestrador confere todo mês se ele não foi
-  desligado pelos 60 dias sem atividade.
-
-## Alternativas descartadas
-
-- Integração nativa com a production branch main: sem a aprovação do dono, sem diff, sem dump, e publica o banco sem
-  ordem com o app.
-- Primeiro db push sempre à mão pelo dono: deixa o caminho automático sem prova até a v1.0.0.
-- Token de acesso do Supabase no GitHub: dá acesso à conta, e a URL do banco basta.
-- Dump como artefato do Actions: no repositório público, quem tem leitura baixa.
-
-## Consequências
-
-- A regra do supabase.md muda: a confirmação do dono é a aprovação no Environment, depois do ok da release.
-- Migration que remove ou renomeia vai em duas releases.
-- As sessões usam a conta do dono no gh. A aprovação de deploy pela API fica negada no .claude/settings.json.
-- Se o keep-alive for desligado e ninguém perceber, o projeto pausa, e o app mostra o cache até o dono reativar.
-```
+O dono decidiu em 19/12/2026, nas DD-043 a DD-047, seguindo as recomendações. A decisão está no
+`docs/adr/ADR-0011-deploy-pela-main.md`.

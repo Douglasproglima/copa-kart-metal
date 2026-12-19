@@ -7,7 +7,7 @@ Siga `.claude/rules/limpeza.md`. Remova só o que esta sessão criou.
 
 1. **Liste antes de remover.**
    - `git worktree list` e, para cada worktree seu, `git -C <caminho> status --short` e `git -C <caminho> log origin/develop..HEAD --oneline`.
-   - Portas ouvindo: `netstat -ano | grep -E ":(4200|4300|54321|54322|54323) .*LISTENING"`.
+   - Portas ouvindo: `netstat -ano | grep -E ":(4200|4300|15320|15321|15322|15323) .*LISTENING"`.
    - `docker ps --format "{{.Names}}"` filtrando pelos nomes deste projeto.
    - `test-results/`, `playwright-report/`, os seus arquivos em `.playwright-mcp/` e as pastas do scratchpad.
    - O tamanho de cada item (`du -sh`).

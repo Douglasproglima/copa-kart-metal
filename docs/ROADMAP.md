@@ -43,10 +43,11 @@ Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 - [ ] T1.0 · As regras de arquitetura no lint e na cobertura · Desenvolvedor
 - [ ] T1.1 · O esquema com campeonatos · Desenvolvedor
 - [ ] T1.2 · A apuração em `packages/shared` · Desenvolvedor
-- [ ] Ok do dono para o `link` e o `db push` na produção · dono
-- [ ] T1.3 · O banco de produção · DevOps
+- [ ] O projeto de produção, o Environment `supabase-production` com o secret, e a integração nativa desconectada · dono
+- [ ] T1.3 · O job `migrations` e o banco de produção · DevOps
 - [ ] T1.4 · O keep-alive · DevOps
 - [ ] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor
+- [ ] Release `v0.2.0`, que leva o esquema à produção, com o ok do dono · Orquestrador
 
 ## Fase 2: as quatro telas e a v1.0.0 (meta 08/01/2027)
 
@@ -97,3 +98,4 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
 | 19/12/2026 | Entrou a seção "Depois da v1.0 (evoluções)", com a importação do resultado do site do kartódromo. | O dono quer evoluir o app depois da v1.0. Se as fases da v1.0 terminarem antes de 10/01/2027, as evoluções começam. |
 | 19/12/2026 | A seção "Depois da v1.0 (evoluções)" virou a Fase 4, Integração com o Kartódromo de Betim, começando por um estudo. | O dono confirmou que a integração é uma fase futura, depois da v1.0 (DD-034). |
 | 19/12/2026 | A T0.3, a T0.5, a T1.3 e a T1.4 passaram do Desenvolvedor para a sessão DevOps. | O dono abriu a sessão `DEVOPS-KART-METAL` para o deploy e a integração (DD-039). |
+| 19/12/2026 | A Fase 1 ganhou a release `v0.2.0`, e a T1.3 passou a entregar o job `migrations` do `deploy.yml`. | O dono aceitou o caminho do ADR-0011: o esquema vai à produção por release, com a aprovação dele no Environment (DD-043 e DD-045). |

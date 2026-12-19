@@ -41,5 +41,6 @@ O que fica mais fácil, o que fica mais difícil e o que precisa ser vigiado.
 | [ADR-0007](ADR-0007-testes-e-acessibilidade.md) | Testes em quatro camadas e acessibilidade WCAG 2.2 AA medida | aceito |
 | [ADR-0008](ADR-0008-regulamento.md) | O regulamento: pontos, bônus, descarte e desempate, para qualquer número de pilotos e etapas | aceito |
 | [ADR-0010](ADR-0010-arquitetura-do-app.md) | O app em quatro camadas, com a direção das dependências imposta pelo lint | aceito |
+| [ADR-0011](ADR-0011-deploy-pela-main.md) | O deploy sai da `main` por um workflow do GitHub, com o banco antes do app e a aprovação do dono | aceito |
 
 O número 0009 não será usado: o rascunho dele foi absorvido pelo ADR-0008.

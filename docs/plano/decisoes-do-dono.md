@@ -52,6 +52,11 @@ diz qual linha ela substitui.
 | DD-040 | 19/12/2026 | Quando um convidado de fora da Copa faz a pole na tomada de tempo ou a melhor volta na corrida, o bônus vai para o melhor piloto da Copa naquela sessão, como a posição, que só conta entre os pilotos da Copa. |
 | DD-041 | 19/12/2026 | Quem lança o resultado da etapa é o dono, depois da corrida, mesmo quando ele corre. Outra pessoa só anota a pole e guarda o PDF. |
 | DD-042 | 19/12/2026 | Se o piloto da Copa com a melhor volta da corrida não completou, o +2 da volta mais rápida vai para o piloto da Copa com a melhor volta entre os que completaram. O banco guarda só a marca do bônus, e quem escolhe o dono dela é o admin. |
+| DD-043 | 19/12/2026 | As migrations vão à produção pelo `deploy.yml`, no push da `main`, com a aprovação do dono no Environment `supabase-production`. É o caminho (b) do `docs/plano/deploy.md` (ADR-0011). |
+| DD-044 | 19/12/2026 | A integração nativa do Supabase com o GitHub é desconectada, e o app do Supabase sai do repositório. |
+| DD-045 | 19/12/2026 | A Fase 1 fecha com a release `v0.2.0`, que leva o esquema à produção pelo `deploy.yml`. Para o piloto, o app publicado não muda. |
+| DD-046 | 19/12/2026 | O keep-alive roda uma vez por dia. |
+| DD-047 | 19/12/2026 | A confirmação do dono para mexer no esquema de produção passa a ser o ok da release na conversa mais a aprovação dele no Environment `supabase-production`. Sessão nenhuma aprova deploy. |
 
 ## Processo
 
