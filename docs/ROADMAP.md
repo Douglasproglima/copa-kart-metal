@@ -15,8 +15,8 @@ Prazo do dono: as quatro telas no ar antes de 10/01/2027. A Etapa 1 é em 16/01/
 - [x] Estrutura do projeto e hooks de commit · Orquestrador · #1 · 19/12/2026
 - [x] D1 · Nomes das sessões e o fluxo `develop`/`main` · Planejador · #2 · 19/12/2026
 - [x] Plano da Fase 0 e os arquivos de apoio dela · Planejador · #3 · 19/12/2026
-- [ ] Roadmap, estado, achados, decisões do dono e `AGENTS.md` · Planejador
-- [ ] D2b · ADRs 0001 (banco), 0003 (apuração) e 0008 (regulamento), e o plano da Fase 1 · Planejador
+- [x] Roadmap, estado, achados, decisões do dono e `AGENTS.md` · Planejador · #4 · 19/12/2026
+- [x] D2b · ADRs 0001 (banco), 0003 (apuração) e 0008 (regulamento), e o plano da Fase 1 · Planejador · #5 · 19/12/2026
 - [ ] D2a · Prompt inicial no repositório e os ADRs 0002, 0004, 0005, 0006 e 0007 · Planejador
 - [ ] D3 · O resto dos arquivos de apoio, com o regulamento genérico · Planejador
 - [ ] D4 · As regras de `.claude/` alinhadas ao prompt e às decisões do dono, e o `design-system.md` · Planejador
