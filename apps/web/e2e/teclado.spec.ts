@@ -9,7 +9,34 @@ interface FocusCheck {
   readonly testedPoints: number;
 }
 
+const framesWithoutScrollToSettle = 3;
+const settleTimeoutInMilliseconds = 3000;
+
+async function waitForScrollToSettle(page: Page): Promise<void> {
+  await page.evaluate(
+    ({ frames, timeout }) =>
+      new Promise<void>((resolve) => {
+        const giveUp = setTimeout(resolve, timeout);
+        let lastPosition = Number.NaN;
+        let stillFrames = 0;
+        const check = (): void => {
+          stillFrames = window.scrollY === lastPosition ? stillFrames + 1 : 0;
+          lastPosition = window.scrollY;
+          if (stillFrames >= frames) {
+            clearTimeout(giveUp);
+            resolve();
+            return;
+          }
+          requestAnimationFrame(check);
+        };
+        check();
+      }),
+    { frames: framesWithoutScrollToSettle, timeout: settleTimeoutInMilliseconds },
+  );
+}
+
 async function checkFocusedElementIsNotCovered(page: Page): Promise<FocusCheck | null> {
+  await waitForScrollToSettle(page);
   return page.evaluate(() => {
     const element = document.activeElement;
     if (element === null || element === document.body) {
@@ -34,14 +61,19 @@ async function checkFocusedElementIsNotCovered(page: Page): Promise<FocusCheck |
   });
 }
 
-async function walkWithKeyboard(page: Page, key: 'Tab' | 'Shift+Tab', steps: number): Promise<FocusCheck[]> {
+async function walkWithKeyboard(page: Page, key: 'Tab' | 'Shift+Tab', maxSteps: number): Promise<FocusCheck[]> {
   const checks: FocusCheck[] = [];
-  for (let step = 0; step < steps; step++) {
+  for (let step = 0; step < maxSteps; step++) {
     await page.keyboard.press(key);
     const check = await checkFocusedElementIsNotCovered(page);
-    if (check !== null) {
-      checks.push(check);
+    if (check === null) {
+      continue;
     }
+    const backAtTheStart = checks.length > 0 && checks[0]?.label === check.label;
+    if (backAtTheStart) {
+      break;
+    }
+    checks.push(check);
   }
   return checks;
 }
@@ -58,15 +90,18 @@ test.describe('foco pelo teclado', () => {
   }) => {
     const checks = await walkWithKeyboard(page, 'Tab', maxTabStops);
     expect(checks.length).toBeGreaterThan(30);
-    expect(checks.filter((check) => check.coveredPoints > 0).map((check) => check.label)).toEqual([]);
+    expect(
+      checks.filter((check) => check.coveredPoints > 0 || check.testedPoints === 0).map((check) => check.label),
+    ).toEqual([]);
   });
 
   test('never hides the focused element behind the header or the bottom bar when tabbing back (2.4.11)', async ({
     page,
   }) => {
-    await walkWithKeyboard(page, 'Tab', maxTabStops);
     const checks = await walkWithKeyboard(page, 'Shift+Tab', maxTabStops);
     expect(checks.length).toBeGreaterThan(30);
-    expect(checks.filter((check) => check.coveredPoints > 0).map((check) => check.label)).toEqual([]);
+    expect(
+      checks.filter((check) => check.coveredPoints > 0 || check.testedPoints === 0).map((check) => check.label),
+    ).toEqual([]);
   });
 });
