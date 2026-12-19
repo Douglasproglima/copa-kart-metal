@@ -69,6 +69,93 @@ primeira vez, instale-os com `npx playwright install chromium webkit`.
 O banco local sobe com `npm run db:start` e precisa do Docker. O passo a passo está em
 [`.claude/rules/testes.md`](.claude/rules/testes.md).
 
+## Guia do admin
+
+O admin lança tudo pelo Table Editor do painel do Supabase. O app só lê. Quatro tabelas importam:
+`championships`, `drivers`, `stages` e `race_results`.
+
+Para treinar sem tocar nos dados de verdade, suba o banco local com `npm run db:start` e abra o Studio em
+`http://127.0.0.1:15323`. Ele já vem com dois campeonatos de exemplo, com nomes fictícios.
+
+### 1. Criar o campeonato
+
+Na tabela `championships`, crie uma linha com o `name` (por exemplo, `Copa 2027`). O campeonato que o app mostra é o que
+tem `is_current` marcado. Só um campeonato pode ficar marcado. Para trocar, primeiro desmarque o anterior e depois marque o
+novo.
+
+### 2. Cadastrar os pilotos
+
+Na tabela `drivers`, uma linha por piloto do campeonato:
+
+- `championship_id`: o `id` do campeonato.
+- `nickname`: o apelido. É o único nome que o app mostra, e não se repete dentro do campeonato.
+- `photo_path`: deixe vazio. A foto só entra com o ok da pessoa.
+- `draw_order`: deixe vazio. Veja o sorteio, mais abaixo.
+
+O mesmo amigo em dois campeonatos são dois cadastros.
+
+### 3. Cadastrar as etapas
+
+Na tabela `stages`, uma linha por etapa:
+
+- `championship_id`, `stage_number` (a partir de 1, único no campeonato) e `title`.
+- `location`: o local. Pode ficar vazio.
+- `starts_at`: a data e a hora, **sempre com o fuso**: `2027-01-16 18:00-03`. O banco guarda em UTC. Se digitar
+  `2027-01-16 18:00` sem o `-03`, ele assume UTC e a hora volta como 15:00 em Brasília. Deixe vazio se a data ainda não
+  existe.
+- `weight`: o peso, de 0,1 a 5,0, com uma casa decimal. Sem informar, é 1,0.
+- `is_final`: marque na Final. No máximo uma por campeonato, em qualquer etapa. O campeonato pode não ter Final.
+- `status`: começa em `upcoming`. Não mude à mão antes da hora (veja o passo 5).
+
+### 4. Lançar o resultado de uma etapa
+
+Na tabela `race_results`, **uma linha por piloto do campeonato**, com a folha oficial do kartódromo (o PDF ou o site) ao
+lado:
+
+| Coluna | O que colocar |
+|---|---|
+| `championship_id`, `stage_id`, `driver_id` | Os `id` do campeonato, da etapa e do piloto |
+| `completed` | Marcado para quem completou a corrida. Desmarcado para quem não completou |
+| `finish_position` | A posição, a partir de 1. Vazia se `completed` está desmarcado. Não se repete na etapa |
+| `pole` | Marcado no piloto da pole. No máximo um por etapa |
+| `fastest_lap` | Marcado no piloto da volta mais rápida. No máximo um por etapa, e só quem completou |
+| `kart_number` | O número do kart, de 1 a 999. Opcional |
+
+De onde vem cada dado:
+
+- **Posição.** É a da folha, que já segue a ordem de chegada com as penalidades aplicadas. Se alguém de fora da Copa correu
+  junto, reordene as posições só entre os pilotos do campeonato: 1, 2, 3, sem buraco.
+- **NC e EX.** Não classificado e excluído são "não completou": `completed` desmarcado, sem posição. Fazem 0 ponto de
+  posição.
+- **DC.** O desclassificado segue a folha: entra no último lugar entre os pilotos da Copa, com `completed` marcado, e faz
+  os pontos dessa posição, no mínimo 1.
+- **Quem faltou.** Não precisa de linha. A ausência conta 0.
+- **Volta mais rápida.** O banco guarda só a marca de quem leva o +2, e não o tempo de cada volta. Quem escolhe é o admin,
+  olhando a coluna da melhor volta na primeira página do PDF. Pule o convidado de fora e quem não completou (NC ou EX), e
+  marque o primeiro piloto da Copa que sobrar.
+- **Pole.** Não está no resultado da corrida. Ela vem da tomada de tempo, antes da corrida, e é do melhor piloto da Copa
+  nessa sessão, mesmo que um convidado tenha feito a melhor volta. A pole vale mesmo para quem não completou.
+
+### 5. Fechar a etapa
+
+Só depois de lançar todas as linhas, mude o `status` da etapa para `finished`. Etapa `upcoming` ou `cancelled` não
+pontua, mesmo com resultado lançado.
+
+### 6. Cancelar uma etapa
+
+Mude o `status` para `cancelled`. A etapa continua na lista, não pontua e não conta para o descarte.
+
+### 7. Registrar o sorteio
+
+O sorteio de desempate só acontece quando dois ou mais pilotos empatam em tudo. Registre o resultado no `draw_order` de
+cada empatado: 1 fica na frente, 2 em seguida, e o número não se repete no campeonato. Enquanto algum dos empatados estiver
+sem número, a apuração os mantém na mesma posição.
+
+### 8. Se o projeto pausar
+
+O plano grátis do Supabase pausa o projeto depois de dias sem uso. Para reativar, abra o painel, entre no projeto e use o
+botão de restaurar.
+
 ## Como contribuir
 
 Leia o [`AGENTS.md`](AGENTS.md) e o [`docs/ROADMAP.md`](docs/ROADMAP.md). Toda mudança sai da `develop` e volta por PR.
