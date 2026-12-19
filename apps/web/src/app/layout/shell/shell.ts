@@ -66,6 +66,6 @@ export class Shell {
   });
 
   constructor() {
-    this.store.load();
+    this.store.ensureLoaded();
   }
 }
