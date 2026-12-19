@@ -86,6 +86,12 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
 - [ ] O ADR da importação: de onde vem o dado, onde a chave secreta roda e como o nome real vira apelido · Planejador
 - [ ] O plano da fase · Planejador
 
+## Ajustes depois da v1.0
+
+- [ ] Abaixo de 320 px de largura (200% de zoom sobre 390 px dá 195 px), o selo do peso cobre o título do card da
+  etapa. Fica abaixo do piso de 320 px do ADR-0007. A medida da sessão auxiliar não achou defeito em 320 px nem em
+  1280 px a 200% · Desenvolvedor
+
 ## Mudanças no roadmap
 
 | Data | O que mudou | Por quê |
@@ -100,3 +106,4 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
 | 19/12/2026 | A seção "Depois da v1.0 (evoluções)" virou a Fase 4, Integração com o Kartódromo de Betim, começando por um estudo. | O dono confirmou que a integração é uma fase futura, depois da v1.0 (DD-034). |
 | 19/12/2026 | A T0.3, a T0.5, a T1.3 e a T1.4 passaram do Desenvolvedor para a sessão DevOps. | O dono abriu a sessão `DEVOPS-KART-METAL` para o deploy e a integração (DD-039). |
 | 19/12/2026 | A Fase 1 ganhou a release `v0.2.0`, e a T1.3 passou a entregar o job `migrations` do `deploy.yml`. | O dono aceitou o caminho do ADR-0011: o esquema vai à produção por release, com a aprovação dele no Environment (DD-043 e DD-045). |
+| 19/12/2026 | Entrou a seção "Ajustes depois da v1.0", com o selo do peso abaixo de 320 px. | A auditoria de acessibilidade antes da v1.0 achou o caso abaixo do piso do ADR-0007. |
