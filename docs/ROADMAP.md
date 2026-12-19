@@ -59,7 +59,7 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [ ] T2.2 · O casco do app, com o brasão e os avisos de PWA · Desenvolvedor
 - [ ] T2.5 · A tela Etapas · Desenvolvedor
 - [ ] T2.3 · A tela Início · Desenvolvedor
-- [ ] T2.4 · A tela Classificação · Desenvolvedor
+- [x] T2.4 · A tela Classificação · Desenvolvedor · #52 · 19/12/2026
 - [ ] T2.6 · A tela Regras · Desenvolvedor
 - [ ] T2.7 · O roteiro no Android e no iPhone de verdade · dono
 - [ ] T2.8 · O README da Fase 2 · Desenvolvedor
