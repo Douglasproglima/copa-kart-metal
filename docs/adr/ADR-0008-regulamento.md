@@ -29,6 +29,8 @@ Uma etapa conta quando está concluída (`finished`). Etapa futura ou cancelada 
 - A base: do 1º ao 5º, 35, 32, 30, 28 e 26. Do 6º em diante, 31 menos a posição, com mínimo de 1. O 30º e quem vier
   depois fazem 1.
 - Os pontos da etapa são o peso da etapa vezes a base, arredondados com o 0,5 para cima. A conta é a do ADR-0003.
+- Quem completa faz no mínimo 1 ponto de posição, também depois do peso (DD-050). Com peso de 0,5 para cima, a conta
+  já dá 1. O mínimo só muda o resultado com peso abaixo de 0,5: com 0,4, o 30º faz 1, e não 0.
 - Quem não completou ou não correu faz 0 ponto de posição.
 
 ### 2. Bônus
