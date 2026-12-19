@@ -62,6 +62,8 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] T2.4 · A tela Classificação · Desenvolvedor · #52 · 19/12/2026
 - [x] T2.6 · A tela Regras · Desenvolvedor · #62 · 19/12/2026
 - [x] T2.7 · O roteiro no Android e no iPhone de verdade · dono · #81 · 19/12/2026
+- [ ] A abertura animada e o ícone `any` com o brasão (DD-054), com o roteiro no aparelho, porque muda o manifesto ·
+  Desenvolvedor
 - [ ] T2.8 · O README da Fase 2 · Desenvolvedor
 - [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
 
@@ -107,3 +109,4 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
 | 19/12/2026 | A T0.3, a T0.5, a T1.3 e a T1.4 passaram do Desenvolvedor para a sessão DevOps. | O dono abriu a sessão `DEVOPS-KART-METAL` para o deploy e a integração (DD-039). |
 | 19/12/2026 | A Fase 1 ganhou a release `v0.2.0`, e a T1.3 passou a entregar o job `migrations` do `deploy.yml`. | O dono aceitou o caminho do ADR-0011: o esquema vai à produção por release, com a aprovação dele no Environment (DD-043 e DD-045). |
 | 19/12/2026 | Entrou a seção "Ajustes depois da v1.0", com o selo do peso abaixo de 320 px. | A auditoria de acessibilidade antes da v1.0 achou o caso abaixo do piso do ADR-0007. |
+| 19/12/2026 | A Fase 2 ganhou a abertura animada antes da `v1.0.0`. | O dono decidiu que ela entra na `v1.0.0` (DD-054). |
