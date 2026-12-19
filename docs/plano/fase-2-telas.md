@@ -137,9 +137,11 @@ O modelo visual é `docs/plano/referencias/05-tela-classificacao-proposta.png`.
   - a variação ▲/▼ com o número, contra a classificação depois da etapa concluída anterior. Na primeira etapa não há
     seta, e etapa cancelada não conta como anterior (DD-016);
   - o apelido e os pontos inteiros;
-  - os selos de bônus da última etapa concluída: "Pole +2" e "Volta + rápida +2" (DD-029);
-  - o selo "Descarte ativo", quando o descarte já vale.
-- Tocar numa linha abre, na própria lista, os pontos do piloto em cada etapa, com a etapa descartada riscada.
+  - os selos de bônus da última etapa concluída (DD-031): "Pole +2" e "Volta + rápida +2" (DD-029).
+- O selo "Descarte ativo" aparece uma vez, no topo da lista, quando o descarte já vale. Ele não se repete na linha
+  (DD-030).
+- Tocar numa linha abre, na própria lista, os pontos do piloto em cada etapa, com a etapa descartada riscada. Não há
+  tela nova de piloto (DD-032).
 - **Por etapa**: escolher uma etapa concluída. A lista mostra a posição na etapa, o apelido, os pontos da etapa e os
   bônus. Quem não completou aparece como "Não completou". A etapa cancelada não aparece para escolher.
 
@@ -217,16 +219,6 @@ Toca: `README.md`, `docs/images/**`.
 
 Pronto quando: o README renderizado no GitHub foi conferido, sem imagem nem link quebrado, e a PR traz o print.
 
-## A confirmar com o dono
-
-Sem resposta até 26/12/2026, vale a recomendação.
-
-- **Onde aparece o "Descarte ativo" na Geral.** Recomendação: um selo só, no topo da lista. A referência 05 mostra o
-  selo em algumas linhas, e na linha de todos os pilotos ele vira ruído. Se o dono escolher o selo por linha, vale o que
-  está no `.claude/rules/design-system.md`. Se escolher o topo, a regra muda na mesma PR.
-- **De qual etapa são os selos de bônus na Geral.** Recomendação: da última etapa concluída.
-- **O detalhe do piloto.** Recomendação: abrir na própria lista, sem tela nova. O prompt tem só quatro telas.
-
 ## O que não entra nesta fase
 
 - A importação do resultado do site do kartódromo (DD-028).
@@ -250,7 +242,7 @@ Sem resposta até 26/12/2026, vale a recomendação.
 | T2.2, os três estados e o texto do projeto pausado | `FRONTEND_ANGULAR.md` §3, último parágrafo | O estado vazio ganhou o brasão (DD-021) |
 | T2.2, os avisos de PWA | `DESIGN_SYSTEM.md` §6.12, prompt §4 | Nada |
 | T2.3, Início | `FRONTEND_ANGULAR.md` §3, linha `/inicio` | "Data a definir" e o campeonato encerrado |
-| T2.4, Classificação | `FRONTEND_ANGULAR.md` §3, linha `/classificacao`, e prompt §4 | Saiu a aba de bônus (DD-017). Entraram o selo "empate" (DD-015), a seta contra a etapa concluída anterior (DD-016) e o texto "Volta + rápida +2" (DD-029) |
+| T2.4, Classificação | `FRONTEND_ANGULAR.md` §3, linha `/classificacao`, e prompt §4 | Saiu a aba de bônus (DD-017). Entraram o selo "empate" (DD-015), a seta contra a etapa concluída anterior (DD-016), o texto "Volta + rápida +2" (DD-029), o "Descarte ativo" no topo (DD-030), os bônus da última etapa (DD-031) e o detalhe na própria lista (DD-032) |
 | T2.5, Etapas | `FRONTEND_ANGULAR.md` §3, linha `/etapas` | As etapas do campeonato atual, não sempre 7. "Cancelada" (DD-014) e "Data a definir" |
 | T2.6, Regras | `FRONTEND_ANGULAR.md` §3, linha `/regras` | A matriz 30 × 5 lida do JSON virou a tabela calculada, uma coluna por peso (DD-019), e o texto genérico (DD-020) |
 | Acessibilidade em cada tela | `FRONTEND_ANGULAR.md` §4 e §6 | Estão no `.claude/rules/design-system.md` e no ADR-0007. O Lighthouse saiu |

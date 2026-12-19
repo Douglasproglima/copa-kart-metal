@@ -13,8 +13,10 @@ Siga `.claude/rules/limpeza.md`. Remova só o que esta sessão criou.
    - O tamanho de cada item (`du -sh`).
 2. **Não remova** worktree com arquivo modificado ou commit sem enviar, nem o que outra sessão criou. Pergunte a quem criou.
 3. **Remova, um item por comando.**
-   - Worktree: saia da pasta numa chamada anterior e rode `git worktree remove --force <caminho>`. Se falhar, não rode
-     `prune`: saia da pasta e repita.
+   - Worktree: saia da pasta numa chamada anterior. Se ele tem `node_modules`, apague antes as junctions do npm:
+     `for j in <caminho>/node_modules/@copa-kart-metal/*; do cmd //c rmdir "$(cygpath -w "$j")"; done`.
+     Depois rode `git worktree remove --force <caminho>`. Se falhar, não rode `prune`: saia da pasta e repita. Se sobrar
+     a pasta, siga o `.claude/rules/limpeza.md`.
    - Processo: pelo PID achado na porta, `taskkill /PID <pid> /F`. Nunca pelo nome.
    - Supabase local: `npm run db:stop`.
    - Contêiner avulso: `docker rm -v <nome>`.

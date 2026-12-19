@@ -67,13 +67,14 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [ ] Lançar o resultado da Etapa 1 · dono
 - [ ] Conferir a classificação no celular depois do lançamento · Orquestrador
 
-## Depois da v1.0 (evoluções)
+## Fase 4: Integração com o Kartódromo de Betim (estudo, depois da v1.0)
 
-Backlog. Nada daqui entra na v1.0, e nenhum item vira tarefa antes de ter plano e ADR. Se as fases da v1.0 terminarem
-antes de 10/01/2027, as evoluções começam.
+Nada daqui entra na v1.0: o resultado da v1.0 é digitado à mão (DD-028). A fase começa por um estudo e só vira tarefa
+com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o estudo começa.
 
-- [ ] Importar o resultado da etapa do site de resultados do Kartódromo de Betim. Os riscos estão nos achados A-009 a
-  A-011
+- [ ] O estudo: a API do site de resultados, o PDF oficial e os riscos (achados A-009 a A-011) · Planejador
+- [ ] O ADR da importação: de onde vem o dado, onde a chave secreta roda e como o nome real vira apelido · Planejador
+- [ ] O plano da fase · Planejador
 
 ## Mudanças no roadmap
 
@@ -86,3 +87,4 @@ antes de 10/01/2027, as evoluções começam.
 | 19/12/2026 | A licença MPL-2.0 entrou para ferramenta de teste. | Decisão do dono: o `@axe-core/playwright` e o `axe-core` são MPL-2.0 e só rodam nos testes. |
 | 19/12/2026 | Uma segunda sessão de desenvolvimento entrou. | Decisão do dono: a T0.2 e a T0.4 andam juntas. |
 | 19/12/2026 | Entrou a seção "Depois da v1.0 (evoluções)", com a importação do resultado do site do kartódromo. | O dono quer evoluir o app depois da v1.0. Se as fases da v1.0 terminarem antes de 10/01/2027, as evoluções começam. |
+| 19/12/2026 | A seção "Depois da v1.0 (evoluções)" virou a Fase 4, Integração com o Kartódromo de Betim, começando por um estudo. | O dono confirmou que a integração é uma fase futura, depois da v1.0 (DD-034). |

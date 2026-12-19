@@ -112,7 +112,7 @@ mostra, passa pelo Planejador antes.
 | `ckm-segmented-tabs` | Abas Geral e Por etapa (DD-017) | `role="tablist"`, `role="tab"` e `aria-selected`. Não há aba de bônus |
 | `ckm-ranking-row` | Uma linha da classificação: posição, variação, apelido, pontos, bônus e selos | Ver abaixo |
 | `ckm-weight-badge` | O peso da etapa | Ver abaixo |
-| `ckm-discard-badge` | Selo "Descarte ativo" | Na linha do piloto, só quando o descarte já vale. No detalhe, a etapa descartada aparece riscada |
+| `ckm-discard-badge` | Selo "Descarte ativo" | Um selo só, no topo da lista Geral, quando o descarte já vale (DD-030). Não se repete na linha. No detalhe do piloto, a etapa descartada aparece riscada |
 | `ckm-stage-card` | Uma etapa: número, título, data, local, peso e situação | Ver abaixo |
 | `ckm-countdown` | Contagem até a próxima etapa, em dias, horas e minutos | Atualiza a cada 60 s. Sem animação com `prefers-reduced-motion` |
 | `ckm-skeleton` | Bloco de carregando | Sem brilho com `prefers-reduced-motion` |
@@ -129,8 +129,10 @@ mostra, passa pelo Planejador antes.
   seta. O `aria-label` diz "Subiu 2 posições", "Caiu 1 posição" ou "Manteve a posição".
 - `nickname`: o apelido. Nunca o nome completo.
 - `points`: inteiro, com o sufixo "pts".
-- `bonuses`: "Pole +2" e "Volta + rápida +2", em `--ckm-accent` (DD-029).
-- Selos: "Descarte ativo" e "empate".
+- `bonuses`: "Pole +2" e "Volta + rápida +2", em `--ckm-accent` (DD-029). Na Geral, são os da última etapa concluída
+  (DD-031).
+- Selo: "empate". O "Descarte ativo" não vai na linha (DD-030).
+- Tocar na linha abre, na própria lista, os pontos do piloto em cada etapa, com a descartada riscada (DD-032).
 - Selo da posição de 34 x 34 px: ouro, prata e bronze no pódio, com o texto em `--ckm-on-podium`. Os demais,
   transparentes com borda `steel`.
 - Sem destaque de "usuário logado": o app não tem login.
@@ -188,7 +190,7 @@ direita.
 | `.ckm-steel-card`, `ckm-button` | §6.1 e §6.2 | Nada |
 | `ckm-ranking-row` | §6.3 | Posição sem teto de 30. Selo "empate" (DD-015). Variação contra a etapa concluída anterior (DD-016). Saiu o `highlight` de usuário logado. A entrada `pilotName` virou `nickname` |
 | `ckm-weight-badge` | §6.4 | Vírgula no peso (DD-018). Final por `is_final`, não por peso 2,0 (ADR-0001) |
-| `ckm-discard-badge` | §6.5 | A Final, e não a "Etapa 7", nunca é descartada (ADR-0008) |
+| `ckm-discard-badge` | §6.5 | A Final, e não a "Etapa 7", nunca é descartada (ADR-0008). Um selo só, no topo da Geral, e não na linha (DD-030) |
 | `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001) |
 | `ckm-countdown` | §6.7 | Nada |
 | `ckm-segmented-tabs` | §6.8 | Saiu a aba Bônus (DD-017) |
