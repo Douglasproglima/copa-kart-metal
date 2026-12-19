@@ -371,8 +371,8 @@ O dono cria os secrets. O DevOps nunca vê nem escreve chave secreta, senha ou t
 
 | Nome | Tipo | Onde | Valor | Usado por |
 |---|---|---|---|---|
-| `SUPABASE_DB_URL` | secret | Environment `supabase-production` | A URI do **Session pooler**, porta 5432, com a senha do banco: `postgresql://postgres.xdueknsmytkbqqvrlqr:<senha>@<host do pooler>:5432/postgres`. No painel: botão Connect, Session pooler | Job `migrations` |
-| `SUPABASE_URL` | variável | Repositório | `https://xdueknsmytkbqqvrlqr.supabase.co` | `keep-alive.yml` |
+| `SUPABASE_DB_URL` | secret | Environment `supabase-production` | A URI do **Session pooler**, porta 5432, com a senha do banco: `postgresql://postgres.xndueknsmytkbqqvrlqr:<senha>@<host do pooler>:5432/postgres`. No painel: botão Connect, Session pooler | Job `migrations` |
+| `SUPABASE_URL` | variável | Repositório | `https://xndueknsmytkbqqvrlqr.supabase.co` | `keep-alive.yml` |
 | `SUPABASE_PUBLISHABLE_KEY` | variável | Repositório | A chave publicável (`sb_publishable_...`), em Settings, API Keys | `keep-alive.yml` |
 
 - O pooler, e não a conexão direta. No Free, a conexão direta é só IPv6, e o GitHub Actions só conecta por IPv4. O
@@ -403,7 +403,7 @@ valor vai do painel do Supabase direto para a tela do GitHub. Também não passa
 
 1. **Copiar a URL do pooler.** No painel do Supabase, no projeto `api-copa-kart-metal`, o botão **Connect** no topo.
    Na aba da string de conexão, escolher o tipo **URI** e o método **Session pooler**. A URL tem a forma
-   `postgresql://postgres.xdueknsmytkbqqvrlqr:[YOUR-PASSWORD]@<host do pooler>:5432/postgres`. Conferir a porta 5432,
+   `postgresql://postgres.xndueknsmytkbqqvrlqr:[YOUR-PASSWORD]@<host do pooler>:5432/postgres`. Conferir a porta 5432,
    que é a do Session pooler. A 6543 é a do Transaction pooler e não serve para migration.
 2. **Pôr a senha no lugar de `[YOUR-PASSWORD]`**, sem os colchetes. É a senha do banco escolhida ao criar o projeto. Se
    ela tiver `@`, `:`, `/`, `?`, `#` ou `%`, a URL quebra. Nesse caso, a senha se troca em Project Settings, Database,
@@ -424,7 +424,7 @@ Depois da release `v0.2.0`, que cria a tabela `championships` na produção. Os 
 (vão no app), mas o dono os cria na tela, como os outros.
 
 1. No GitHub: Settings, "Secrets and variables", Actions, aba **Variables**, "New repository variable".
-2. `SUPABASE_URL` com o valor `https://xdueknsmytkbqqvrlqr.supabase.co`.
+2. `SUPABASE_URL` com o valor `https://xndueknsmytkbqqvrlqr.supabase.co`.
 3. `SUPABASE_PUBLISHABLE_KEY` com a **Publishable key** (`sb_publishable_...`), em Project Settings, API Keys, no
    Supabase. Nunca a **Secret key** (`sb_secret_...`): ela ignora a RLS e não sai do painel.
 4. A sessão confere com `gh variable list`, roda o keep-alive à mão e manda o link da rodada.
