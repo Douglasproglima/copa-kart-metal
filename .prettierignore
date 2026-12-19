@@ -1,0 +1,11 @@
+*.md
+node_modules
+dist
+.angular
+.claude
+coverage
+package-lock.json
+test-results
+playwright-report
+supabase/.temp
+supabase/.branches
