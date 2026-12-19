@@ -1,6 +1,6 @@
 ---
 name: auditar-pr
-description: A revisão do Auditor numa PR do Copa Kart Metal, usando o produto e não só o diff, até a decisão, o merge travado na head conferida e a limpeza. Use quando o Executor avisar que abriu uma PR, ou para uma PR do Dependabot.
+description: A revisão do Orquestrador numa PR do Copa Kart Metal, usando o produto e não só o diff, até a decisão, o merge travado na head conferida e a limpeza. Use quando o Desenvolvedor ou o Planejador avisar que abriu uma PR, para uma PR do Dependabot e para a release da develop para a main.
 argument-hint: "<número da PR>"
 ---
 
@@ -10,6 +10,8 @@ Audite a PR $ARGUMENTS. Desconfie do resumo de quem implementou e confira a evid
 
 - `gh pr view <n> --json title,body,headRefOid,baseRefName,mergeable,files` e `gh pr checks <n>`.
 - Anote a head (`headRefOid`). Toda a revisão vale para ela e só para ela.
+- A base (`baseRefName`) é a `develop`. PR de tarefa contra a `main` volta para o autor trocar a base. A exceção é o
+  hotfix (`.claude/rules/git-workflow.md`).
 - O corpo segue o template? Cada item marcado tem prova (comando e saída, run, print)? O que não foi verificado está dito?
 
 ## 2. O CI
@@ -28,24 +30,35 @@ Audite a PR $ARGUMENTS. Desconfie do resumo de quem implementou e confira a evid
 
 ## 4. Usar o produto
 
-- Num worktree só para isso, com caminho absoluto: `git worktree add --detach <raiz>/.claude/worktrees/auditor-pr<n> <head>`.
+- Num worktree só para isso, com caminho absoluto:
+  `git worktree add --detach <raiz>/.claude/worktrees/orquestrador-pr<n> <head>`.
 - `npm ci`, `npm run db:start`, `npm run db:reset`, `npm run build` e `npm run e2e`.
 - Abrir o build servido sob `/copa-kart-metal/` no navegador, em 390x844 e em 1280x800, nos dois temas, e passar pelas telas
   que a PR toca e pelas vizinhas.
 - Mudança de PWA: o roteiro do aparelho real veio na PR. Se não veio, peça.
-- Compare com a `main` publicada no GitHub Pages: o que mudou para o piloto é o que a PR diz?
+- Compare com a `main` publicada no GitHub Pages: o que vai mudar para o piloto na próxima release é o que a PR diz?
 
 ## 5. Decidir
 
-- **Ajuste:** mande ao Executor a lista do que corrigir, com o motivo e a prova de cada item. Espere a head nova e refaça a
-  partir do passo 1.
-- **Aprovado:** se a mudança altera o que o piloto vê ou o que o admin faz no painel, mostre ao dono o resumo do que entra e
-  espere o ok dele. Depois, `gh pr merge <n> --squash --match-head-commit <head>`.
+- **Ajuste:** mande ao Desenvolvedor a lista do que corrigir, com o motivo e a prova de cada item. Espere a head nova e
+  refaça a partir do passo 1.
+- **Aprovado:** `gh pr merge <n> --squash --match-head-commit <head>`, para a `develop`. O que muda para o piloto ou
+  para o admin entra na lista da próxima release, que passa pelo dono.
 
 ## 6. Depois do merge
 
 - `gh pr view <n> --json state,mergedAt`. Só com `MERGED` siga.
-- Confira o run de publicação do GitHub Pages e abra o app publicado.
 - Apague a branch remota, se ela ainda existir.
 - Remova o seu worktree (`git worktree remove --force`, de fora da pasta) e pare o Supabase local, se foi você que subiu.
-- Avise o Executor e o Planejador: o número, o squash e o que vem na fila.
+- Avise o Desenvolvedor e o Planejador: o número, o squash e o que vem na fila.
+
+## 7. Release (da `develop` para a `main`)
+
+- Abra a PR da `develop` para a `main`. O corpo lista as PRs de tarefa desde a última tag e o que muda para o piloto e
+  para o admin.
+- Use o produto no build da `develop`, como no passo 4, passando por todas as telas.
+- Mostre ao dono o resumo do que entra e espere o ok dele na conversa. Sem o ok, não há merge.
+- `gh pr merge <n> --merge --match-head-commit <head> --subject "<título da PR>" --body ""`.
+- Crie a tag `vX.Y.Z` no merge commit e o GitHub Release com a mesma lista.
+- Confira o run de publicação do GitHub Pages e abra o app publicado.
+- Hotfix: depois do merge dele na `main`, abra a PR da `main` para a `develop`, com merge commit.

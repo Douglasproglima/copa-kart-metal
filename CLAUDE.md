@@ -68,9 +68,14 @@ GitHub Pages ──▶ PWA Angular ──▶ service worker: o app em cache e a 
 
 ## Quem faz o quê
 
-O projeto roda com três sessões do Claude Code: Planejador, Executor e Auditor. O papel é definido por quem abre a
-conversa, nunca por este arquivo. Na dúvida sobre o seu papel, pergunte antes de agir. Regras completas em
-`.claude/rules/sessoes.md`.
+O projeto roda com três sessões do Claude Code:
+
+- Planejador (`PLANEJADOR-KART-METAL-1.0`): o plano, os ADRs e o `.claude/`.
+- Desenvolvedor (`DESENVOLVEDOR-KART-METAL-1.0`): o código, o `.github/`, o `README.md` e o `LICENSE`.
+- Orquestrador (`ORQUESTRADOR-KART-METAL-1.0`): a auditoria e o merge, os hooks, o GitHub, e a fila das outras duas.
+
+O papel é definido por quem abre a conversa, nunca por este arquivo. Na dúvida sobre o seu papel, pergunte antes de
+agir. Regras completas em `.claude/rules/sessoes.md`.
 
 ## Idioma
 
@@ -81,8 +86,10 @@ conversa, nunca por este arquivo. Na dúvida sobre o seu papel, pergunte antes d
 
 ## Git
 
-Trunk-based: só a `main` é permanente, protegida, e cada mudança entra por PR com squash. O merge na `main` publica o app
-no GitHub Pages, então merge é publicação. Detalhes em `.claude/rules/git-workflow.md`.
+Duas branches permanentes e protegidas. A `develop` é a integração e a branch padrão: cada tarefa sai dela e volta por
+PR com squash. A `main` é a produção: só recebe a release, uma PR da `develop` com merge commit e o ok do dono, ou um
+hotfix. O merge na `main` publica o app no GitHub Pages e ganha a tag `vX.Y.Z`. Detalhes em
+`.claude/rules/git-workflow.md`.
 
 O repositório é pessoal (conta `Douglasproglima`) e público, porque o GitHub Pages grátis exige isso. Em todo clone ou
 worktree novo, rodar `git config core.hooksPath .githooks` antes do primeiro commit. Os hooks aceitam só a conta
@@ -106,7 +113,7 @@ Douglasproglima, sem coautor e com mensagem de uma linha, no commit e de novo no
 
 ## Skills do projeto
 
-- `/nova-tarefa <nome>`: branch a partir da `main` atualizada, num worktree próprio, com o hook ligado.
+- `/nova-tarefa <nome>`: branch a partir da `develop` atualizada, num worktree próprio, com o hook ligado.
 - `/subir-ambiente`: Docker, Supabase local, banco com seed e navegadores do Playwright.
-- `/auditar-pr <número>`: a revisão do Auditor, usando o produto, até o merge e a limpeza.
+- `/auditar-pr <número>`: a revisão do Orquestrador, usando o produto, até o merge e a limpeza.
 - `/limpeza`: lista e remove o que a sessão criou.

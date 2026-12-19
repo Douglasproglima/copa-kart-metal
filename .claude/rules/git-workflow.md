@@ -2,24 +2,48 @@
 
 ## Branches
 
-Trunk-based. Só a `main` é permanente. Toda mudança nasce da `main` atualizada, numa branch curta, e volta por PR com
-squash.
+Duas branches permanentes:
 
-| Prefixo | Uso |
-|---|---|
-| `feat/<nome>` | Funcionalidade nova |
-| `fix/<nome>` | Correção de defeito |
-| `chore/<nome>` | Build, CI, dependência, configuração |
-| `docs/<nome>` | Só documentação, plano, ADR ou `.claude/` |
+| Branch | O que é | Como recebe mudança |
+|---|---|---|
+| `develop` | A integração. É a branch padrão do GitHub | PR de tarefa, com squash, em uma linha |
+| `main` | A produção. Cada merge nela publica o app no GitHub Pages | PR de release vinda da `develop`, com merge commit e o ok do dono. Ou PR de hotfix |
 
-Nome em minúsculo, sem acento, palavras separadas por hífen. Não existe `develop`, `release/*` nem tag: o app não tem
-versão publicada para alguém instalar uma versão antiga, e o merge na `main` já publica.
+Toda tarefa nasce da `develop` atualizada, numa branch curta, e volta para a `develop` por PR com squash.
 
-## Proteção da `main`
+| Prefixo | Uso | Sai de e volta para |
+|---|---|---|
+| `feat/<nome>` | Funcionalidade nova | `develop` |
+| `fix/<nome>` | Correção de defeito | `develop` |
+| `chore/<nome>` | Build, CI, dependência, configuração | `develop` |
+| `docs/<nome>` | Só documentação, plano, ADR ou `.claude/` | `develop` |
+| `hotfix/<nome>` | Correção urgente do que já está em produção | `main` |
 
-- PR obrigatória, CI verde obrigatório, sem force-push, sem apagar a branch. Vale até para quem administra o repositório.
+Nome em minúsculo, sem acento, palavras separadas por hífen. Não existe `release/*`: a release é a própria PR da
+`develop` para a `main`.
+
+## Release
+
+- O Orquestrador abre a PR da `develop` para a `main` e só mergeia com o ok do dono na conversa, porque o merge publica.
+- O corpo da PR lista o que entra: as PRs de tarefa desde a release anterior, e o que muda para o piloto e para o admin.
+- O merge é com merge commit, não squash, para a `main` guardar o histórico da `develop`. A mensagem tem uma linha só,
+  como todo commit: `gh pr merge <n> --merge --match-head-commit <sha> --subject "<título da PR>" --body ""`.
+- Depois do merge, a tag `vX.Y.Z` no merge commit e um GitHub Release com a mesma lista do corpo da PR.
+
+## Hotfix
+
+- Só para defeito em produção que não pode esperar a próxima release.
+- `hotfix/<nome>` sai da `main` atualizada e volta por PR para a `main`, com squash e o ok do dono. Depois do merge, uma
+  tag de correção (`vX.Y.Z` com o último número somado).
+- Logo depois, o Orquestrador abre a PR da `main` para a `develop`, com merge commit, para a correção não se perder na
+  próxima release.
+
+## Proteção das branches
+
+- `main` e `develop`: PR obrigatória, CI verde obrigatório, sem force-push, sem apagar a branch. Vale até para quem
+  administra o repositório.
 - Configurar no GitHub, em Settings, Branches. Os checks obrigatórios entram na proteção assim que o primeiro workflow
-  existir.
+  existir. Quem configura é o Orquestrador.
 
 ## Antes do primeiro commit
 
@@ -29,8 +53,9 @@ versão publicada para alguém instalar uma versão antiga, e o merge na `main` 
 - Sem `Co-Authored-By` e sem "Generated with Claude Code", nem no commit nem na PR. O `.githooks/commit-msg` recusa as
   duas e a mensagem com mais de uma linha.
 - O `.githooks/pre-push` confere tudo de novo em cada commit que vai sair, porque rebase, merge, revert e cherry-pick
-  gravam commit sem passar pelo `pre-commit`. Ele confere só o que ainda não está em nenhuma branch remota, então o squash
-  da `main`, com committer do GitHub, não trava quem atualiza a branch. Se não conseguir listar os commits, recusa.
+  gravam commit sem passar pelo `pre-commit`. Ele confere só o que ainda não está em nenhuma branch remota, então o
+  squash e o merge commit feitos pelo GitHub, com committer do GitHub, não travam quem atualiza a branch. Se não
+  conseguir listar os commits, recusa.
 - O `.claude/settings.json` nega os jeitos comuns de pular os hooks (`--no-verify`, `-n`, `-c core.hooksPath`). Não é
   uma tranca completa: quem precisa pular um hook pergunta ao dono antes.
 - No merge pelo GitHub, o autor do squash é a conta Douglasproglima e o committer é o próprio GitHub. O título do squash é
@@ -61,11 +86,15 @@ versão publicada para alguém instalar uma versão antiga, e o merge na `main` 
 
 ## Merge
 
-- **Merge é publicação.** O workflow do GitHub Pages roda a cada push na `main`.
-- Código: o Auditor mergeia depois de aprovar com evidência, travando na head que ele conferiu:
-  `gh pr merge <n> --squash --match-head-commit <sha>`.
+- **Merge na `main` é publicação.** O workflow do GitHub Pages roda a cada push na `main`. Por isso a `main` só recebe
+  release e hotfix (seções acima).
+- PR de tarefa para a `develop`: o Orquestrador mergeia depois de aprovar com evidência, travando na head que ele
+  conferiu: `gh pr merge <n> --squash --match-head-commit <sha>`.
+- O squash leva o título da PR e o corpo vazio.
 - PR só de documentação (todo arquivo do diff é `.md`): quem abriu mergeia assim que o CI ficar verde, sem perguntar a cada
   etapa. Um `.json`, `.yml` ou `.ts` no diff já tira a PR dessa exceção.
+- Enquanto o repositório não tem CI, a exceção acima não vale: o Orquestrador mergeia todas as PRs, inclusive as só de
+  documentação.
 
 ## Depois do merge
 
@@ -75,8 +104,9 @@ versão publicada para alguém instalar uma versão antiga, e o merge na `main` 
 
 ## Nunca
 
-- `git push --force` na `main`.
-- Commit direto na `main`.
+- `git push --force` na `main` ou na `develop`.
+- Commit direto na `main` ou na `develop`.
+- PR de tarefa (`feat`, `fix`, `chore`, `docs`) para a `main`.
 - Reescrever histórico já publicado.
 - Commitar `.env`, chave secreta do Supabase ou senha do banco. Se acontecer, a chave é trocada no painel na hora: apagar o
   commit não basta, porque o repositório é público.

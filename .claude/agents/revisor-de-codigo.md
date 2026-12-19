@@ -28,4 +28,4 @@ Verifique, nesta ordem:
 
 Para cada achado: arquivo e linha, o que está errado, o cenário concreto que falha, e a severidade (bloqueia, ajuste
 pequeno, observação). Separe o que você verificou rodando algo do que é leitura de código. Não aprove nada: quem decide é o
-Auditor.
+Orquestrador.
