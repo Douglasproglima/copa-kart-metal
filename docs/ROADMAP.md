@@ -47,7 +47,7 @@ Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 - [x] T1.3 · O job `migrations` e o banco de produção · DevOps · #44, #55, #57 e #63 · 19/12/2026
 - [ ] T1.4 · O keep-alive · DevOps
 - [x] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor · #45 · 19/12/2026
-- [ ] Release `v0.2.0`, com o ok do dono, e o esquema na produção com a tag `v0.2.1` (#55 e #57) · Orquestrador
+- [x] Release `v0.2.0`, com o ok do dono, e o esquema na produção com a tag `v0.2.1` (#55, #57 e #63) · Orquestrador · #51 · 19/12/2026
 
 ## Fase 2: as quatro telas e a v1.0.0 (meta 08/01/2027)
 
