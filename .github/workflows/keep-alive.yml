@@ -1,0 +1,36 @@
+name: Keep-alive
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+jobs:
+  read-production:
+    name: read-production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: The repository variables are set
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$SUPABASE_URL" || { echo "::error::Repository variable SUPABASE_URL is empty"; exit 1; }
+          test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "::error::Repository variable SUPABASE_PUBLISHABLE_KEY is empty"; exit 1; }
+
+      - name: Read one championship from production with the publishable key
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          body=$(curl --silent --show-error --fail --retry 3 --retry-delay 20 --retry-all-errors \
+            --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            "$SUPABASE_URL/rest/v1/championships?select=id&limit=1")
+          echo "$body" | grep --quiet '^\[' || { echo "::error::Expected a JSON array, got: $body"; exit 1; }
