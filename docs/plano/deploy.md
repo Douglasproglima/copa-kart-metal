@@ -251,10 +251,12 @@ production" continua desligado.
 Entra no `deploy.yml` pela T1.3, entre o `build` e o `pages`.
 
 1. O `build` confere se o push trouxe arquivo novo em `supabase/migrations/`, comparando `github.event.before` com o
-   commit. Se não trouxe, o `migrations` é pulado sem pedir aprovação, e o `pages` segue.
+   commit. Se não trouxe, o `migrations` é pulado sem pedir aprovação, e o `pages` segue. No `workflow_dispatch`, o
+   `migrations` roda com a entrada `apply_migrations` ou com a `dump_done` (seção "Rodar o `migrations` à mão").
 2. O `migrations` roda no Environment `supabase-production`, que espera o dono aprovar.
-3. Os passos, com o Supabase CLI do `package.json` e `--remote="$SUPABASE_DB_URL"`:
-   - o secret existe, e a senha dele entra no `::add-mask::`, para não aparecer sozinha num log;
+3. Os passos, com o Supabase CLI do `package.json` e `--remote="$PRODUCTION_DB_URL"`, que é o secret com
+   `?sslmode=require` no fim (item 6):
+   - o secret existe e não tem `?`, e a senha dele entra no `::add-mask::`, para não aparecer sozinha num log;
    - `npx supabase migration list --remote=...`, para a rodada mostrar o que já está lá e o que é novo;
    - `npx supabase db push --dry-run --remote=...`, para mostrar o que vai rodar;
    - `npx supabase db diff --remote=...`, só com as migrations que a produção já tem (abaixo). Saída com qualquer SQL
@@ -264,8 +266,14 @@ Entra no `deploy.yml` pela T1.3, entre o `build` e o `pages`.
 4. O `--remote=<url>` dispensa o `link` e o token de acesso da conta. Pelo `--help` da 3.7.0, as permissões de token só
    se aplicam ao `--remote` sem URL. O `--linked` e o `--db-url` estão obsoletos na versão 3 e saem na 4.
 5. O `db diff` cria um banco de sombra no Docker. O runner `ubuntu-24.04` tem Docker.
-6. O job roda com `PGSSLMODE=require`. Medido com o CLI 3.7.0: sem ele, o CLI aceita conexão sem TLS e só avisa. Com
-   ele, recusa o servidor sem TLS, com exit 1 e sem a senha na mensagem.
+6. A conexão com a produção exige TLS pelo `sslmode=require` **na URL**, e não pelo `PGSSLMODE`. Medido com o CLI
+   3.7.0:
+   - sem nenhum dos dois, o CLI aceita conexão sem TLS e só avisa;
+   - com o `?sslmode=require` na URL, recusa o servidor sem TLS, com exit 1 e sem a senha na mensagem, e aceita o
+     servidor com TLS;
+   - o `PGSSLMODE=require` no env do job vale para **toda** conexão do CLI, inclusive a do banco de sombra local
+     (`127.0.0.1`), que não tem TLS. Foi o que derrubou o `migrations` da `v0.2.0` (run 50531525436) no passo do diff,
+     antes de aplicar qualquer coisa. A seção "O hotfix da `v0.2.0`" conta o caso.
 7. O `pages` roda se o `build` passou e o `migrations` passou ou foi pulado. O `smoke`, se o `pages` passou. Sem isso,
    o GitHub pula o `pages` toda vez que o `migrations` é pulado. Se o dono recusar a aprovação, o `migrations` falha, e
    o app novo não publica.
@@ -295,8 +303,141 @@ Medido em 19/12/2026, com o CLI 3.7.0, contra um Postgres descartável na imagem
   "não achou" e deixaria passar, o que se viu num teste.
 - O dono faz o dump na máquina dele: `npx supabase db dump --data-only --remote=<url> -f <arquivo fora do repositório>`.
 - Depois, o Orquestrador roda o `deploy.yml` pelo `workflow_dispatch` com a entrada `dump_done: true`, e o dono aprova
-  de novo no Environment.
+  de novo no Environment. O `dump_done` é o único jeito de desligar a trava.
 - O dump nunca vira artefato do Actions. Num repositório público, quem tem leitura do repositório baixa os artefatos.
+
+### Rodar o `migrations` à mão
+
+Quando um push na `main` já passou sem aplicar a migration, como depois de um hotfix do próprio workflow, o push
+seguinte não traz migration nova, e o `build` pula o `migrations`. O "Re-run failed jobs" também não serve, porque
+repete a rodada com o workflow do commit antigo. O caminho:
+
+`gh workflow run deploy.yml --ref main -f apply_migrations=true`
+
+O `migrations` roda com a trava destrutiva ligada, e o dono aprova no Environment, como numa release. O `pages`
+publica de novo a mesma versão.
+
+Quando a produção já tem o que uma migration cria, como as peças do hotfix 3, a migration é marcada como aplicada sem
+rodar:
+
+`gh workflow run deploy.yml --ref main -f repair_applied=<versão>`
+
+A versão precisa ser a pendente mais antiga. O job só marca se a produção bater com ela, e depois aplica as pendentes
+seguintes, com a mesma trava e a mesma aprovação.
+
+### O hotfix da `v0.2.0`
+
+Em 19/12/2026, o `migrations` da `v0.2.0` (run 50531525436) parou no passo do diff com `tls error (The server does
+not support SSL connections)` em `host=127.0.0.1`. Os passos do `migration list` e do `--dry-run`, que falam só com
+a produção, tinham passado com TLS. O banco não mudou, o `pages` e o `smoke` foram pulados, e o app no ar continuou o
+da `v0.1.0`.
+
+- A causa: o `PGSSLMODE=require` no env do job (item 6 da seção "O job `migrations`"). Na prova local da T1.3, o falso
+  remoto não tinha TLS, e o teste rodou com `PGSSLMODE=disable`. O caso não foi exercitado.
+- A prova do hotfix usou um falso remoto **com** TLS, na imagem do Supabase, e o banco de sombra sem TLS, como no CI.
+  Com o `deploy.yml` da `main`, o passo do diff falhou com a mesma mensagem. Com o do hotfix, o diff saiu vazio e o
+  push aplicou.
+- Depois do merge do hotfix, o `migrations` roda pelo `apply_migrations`, e a tag é a `v0.2.1`. A `v0.2.0` fica sem
+  tag.
+
+O `apply_migrations` (run 50533906093) passou do TLS e parou de novo no passo do diff, com o exit 4 do `jq -e` ("no
+valid result was ever produced"). Nada foi aplicado. Duas diferenças entre o runner e a máquina onde se testou:
+
+- **O formato da saída do CLI.** O CLI 3.7.0 tem `--agent` (padrão `auto`) e `--output-format` (padrão `text`). Dentro
+  de um agente de IA, com `AI_AGENT` ou `CLAUDECODE` no ambiente, o `auto` liga o modo agente e a saída sai em JSON. No
+  runner, sai texto. Todos os testes tinham rodado dentro do Claude Code. O job agora passa `--agent no
+  --output-format json` aos comandos cujo resultado ele lê, e `--agent no` ao push.
+- **O shell.** Sem `shell`, o GitHub roda o passo com `bash -e {0}`, sem `pipefail`. Com `shell: bash`, roda com
+  `bash --noprofile --norc -eo pipefail {0}` (documentação do `workflow-syntax`). Sem `pipefail`, um CLI que falha no
+  meio de `npx ... | tail | tee` não derruba o passo. O job agora tem `defaults.run.shell: bash`.
+
+A prova do segundo hotfix rodou no próprio runner (run 50535376211), numa sonda temporária que saiu da branch antes do
+merge. Ela roda os passos do `migrations` tirados do YAML, sem as variáveis de agente e com o shell que o YAML define,
+contra a imagem do Supabase com TLS:
+
+- com o `deploy.yml` da `main` (d46a3d8): o mesmo exit 4 da produção;
+- com o do hotfix: o diff vazio, a trava liberada e o push aplicado;
+- com o shell do job, um CLI que falha no meio do pipe derruba o passo. Só com `bash -e`, o mesmo pipe passa.
+
+A lição para o que vier: o que se prova fora do runner precisa rodar sem as variáveis de agente e com o mesmo shell. O
+que depende do runner se prova no runner.
+
+### O hotfix 3: o `ensure_rls` da produção
+
+O `apply_migrations` seguinte (run 50536214257) passou do TLS e do JSON, e parou na trava de drift. Nada foi aplicado.
+O diff impresso mostrou duas peças na produção que nenhuma migration nossa cria:
+
+- a função `public.rls_auto_enable()`, `security definer`, que liga a RLS em cada tabela nova do `public`;
+- o event trigger `ensure_rls`, em `ddl_command_end`, que chama a função a cada `CREATE TABLE`, `CREATE TABLE AS` e
+  `SELECT INTO`.
+
+Quem criou as duas não está provado. A documentação de RLS do Supabase diz só "To enable RLS automatically on every
+new table, see Event triggers". O dono escolheu trazê-las para as migrations.
+
+- A migration `20261219120000_rls_auto_enable.sql` é cópia byte a byte do diff, com o timestamp anterior ao do
+  esquema. Ela traz os GRANTs que o diff mostrou. Um teste pgTAP prova o trigger.
+- Uma migration nova não basta. A sombra do diff tem só as migrations que a produção já registrou, e a produção não
+  tinha nenhuma: a versão nova ficaria pendente, e o drift continuaria. Por isso a entrada `repair_applied` (seção
+  "Rodar o `migrations` à mão").
+- O diff conta a versão do `repair_applied` como aplicada. Só com o diff vazio o job roda o `migration repair
+  <versão> --status applied --yes`. Se o diff não bater, o job para sem escrever nada, nem o histórico.
+
+O que se mediu, com o CLI 3.7.0:
+
+- O `migration repair` pede `--yes` para alvo remoto. Sem ele, dá `HostedMutationConsentRequiredError`.
+- Num banco sem a `supabase_migrations.schema_migrations`, o `repair` cria a tabela e registra a versão.
+- O `db diff` ignora objetos do `supabase_admin`. Com as peças desse dono, ele pede `DROP` das duas. O drift da
+  produção mostrou `CREATE`, então lá o dono das peças é outro.
+- O `enable row level security` que o trigger repete nas nossas tabelas não gera diferença: o diff com todas as
+  migrations, depois do push, veio vazio.
+- A imagem pura do Postgres do Supabase não tem o schema `storage`, e a produção tem. A "produção" da prova roda antes
+  as migrations do storage pela `storage-api:v1.112.4`, como o CLI faz na sombra.
+
+A prova rodou no runner (run 50540004971), numa sonda temporária que saiu da branch antes do merge. A "produção" tinha
+TLS, o storage, as duas peças tiradas do diff da produção e nenhuma migration registrada:
+
+- com o `deploy.yml` da `main` (763720f): o dry-run lista as duas migrations, e o diff para com o `CREATE` das peças,
+  como na produção;
+- com o do hotfix e `repair_applied=20261219120000`: o diff vazio, o `repair`, o dry-run só com o esquema, a trava
+  liberada e o push. Depois, as duas versões no histórico, as quatro tabelas com RLS e o diff com todas as migrations
+  vazio.
+
+### A rodada real: o esquema na produção
+
+Depois do merge da #63 (53d1edf), o push na `main` traria a migration nova e pararia no drift, sem o `repair`. O
+Orquestrador cancelou essa run (50540853820) antes da aprovação e disparou
+`gh workflow run deploy.yml --ref main -f repair_applied=20261219120000`, na run 50540925563.
+
+| Job | Início e fim (UTC) | Resultado |
+|---|---|---|
+| `build` | 21:18:18 a 21:18:46 | success |
+| `migrations` | 21:23:45 a 21:24:57, depois da aprovação do dono | success, em 1 min 12 s |
+| `pages` | 21:25:00 a 21:25:08 | success |
+| `smoke` | 21:25:10 a 21:25:15 | success |
+
+O log do `migrations`, em ordem:
+
+1. O `migration list` mostrou `20261219120000` e `20261219165712` com o `remote` vazio.
+2. "Version 20261219120000 is the oldest pending migration".
+3. A sombra aplicou a `20261219120000` e deu "No schema changes found".
+4. "Repaired migration history: [20261219120000] => applied".
+5. O dry-run listou só a `20261219165712_championship_schema.sql`.
+6. "No pending migration drops or deletes data".
+7. "Applying migration 20261219165712_championship_schema.sql..." e "Finished supabase db push."
+
+A conferência da produção, de fora, com a chave publicável, às 21:25 UTC:
+
+| O quê | Resultado |
+|---|---|
+| `GET` em `championships`, `drivers`, `stages` e `race_results` | 200 e `[]` |
+| O `Date` na resposta 200, com o `Origin` do Pages | Vem, e o `access-control-expose-headers` inclui `Date` |
+| `POST` anônimo em `championships` | 401, com o `42501` "permission denied for table championships" |
+| `GET` sem `apikey` | 401 |
+| Objeto inexistente no `driver-photos`, pela URL pública | "Object not found" (`NoSuchKey`). Um bucket inexistente dá `NoSuchBucket` |
+| Upload anônimo no `driver-photos` | Recusado: "new row violates row-level security policy" |
+
+A tabela `supabase_migrations.schema_migrations` não está na API pública. As duas versões no histórico vêm do log do
+job: o `repair` registrou a `20261219120000`, e o push aplicou a `20261219165712`. A tag `v0.2.1` está no 53d1edf.
 
 ### A primeira migration
 
