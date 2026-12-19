@@ -85,7 +85,7 @@ Os oito jobs, com os nomes que o Orquestrador liga nos rulesets:
 | `format` | `npm run format:check` | |
 | `test` | `npm test` | |
 | `build` | `npm run build` | Confere que o `dist` tem `404.html` e `.nojekyll` |
-| `e2e` | Navegadores do Playwright e `npm run e2e` | O banco entra numa PR própria, antes da T2.1 |
+| `e2e` | Navegadores do Playwright, `npm run db:start`, `npm run db:reset` e `npm run e2e` | O banco entrou antes da T2.1 |
 | `db-test` | `npm run db:start`, `npm run db:reset` e `npm run db:test` | |
 | `db-types` | `npm run db:start`, `npm run db:types` e `git diff --exit-code` | |
 | `audit` | `npm audit --audit-level=high` | Sem `npm ci`: o audit lê só o `package-lock.json` |
@@ -118,21 +118,32 @@ Os oito jobs rodam em paralelo. O tempo da PR é o do job mais lento, perto de 1
 
 ### O e2e com o banco
 
-A partir da T2.1, o app lê o Supabase. O job `e2e` passa a rodar `npm run db:start` e `npm run db:reset` antes do
-`npm run e2e`, com a configuração `e2e` do app apontando para o banco local. Teste nunca aponta para a produção. Isso
-entra numa PR do DevOps, antes da T2.1 ou junto dela. O Orquestrador decide quando.
+A partir da T2.1, o app lê o Supabase. O job `e2e` roda `npm run db:start` e `npm run db:reset` depois dos navegadores
+e antes do `npm run e2e`. Entrou antes da T2.1, para ela já nascer com o banco no CI. A configuração `e2e` do app, que
+aponta para o banco local nas portas da T0.2, é da T2.1. Teste nunca aponta para a produção.
 
 ## O Dependabot (T0.3)
 
-`.github/dependabot.yml`:
+O dono decidiu em 19/12/2026 que a PR do Dependabot é só um aviso. O commit do bot sai com o autor `dependabot[bot]`, e
+a regra de ouro aceita só a conta Douglasproglima. O fluxo:
 
-- `npm` na raiz, que tem o único `package-lock.json`, e `github-actions`. Os dois semanais, com `target-branch: develop`.
-- Um grupo para as atualizações `minor` e `patch` de cada ecossistema, numa PR só por semana.
-- Versão principal fica fora do grupo e vem numa PR própria (`.claude/rules/dependencias.md`). Os pacotes `@angular/*` e o
-  `angular-eslint` ignoram a versão principal, porque ela só entra pelo `ng update`.
-- `commit-message` com o prefixo `chore` e o escopo `deps`. O título continua em inglês, porque é o Dependabot que
-  escreve. O Orquestrador acerta o título da PR antes do squash, se quiser a descrição em português.
-- As PRs do Dependabot não precisam de secret. O CI não usa nenhum.
+1. O Dependabot abre a PR de aviso, e o CI roda nela. O vermelho já diz se a atualização quebra algo.
+2. Uma sessão refaz a mesma atualização numa branch própria (`chore/deps-<data>`), com a conta do dono: `npm install`
+   das versões da PR, ou o SHA novo da action. A PR nova cita a do bot e segue o `.claude/rules/dependencias.md`.
+3. A PR do bot é fechada sem merge, com um comentário que aponta a PR nova.
+4. Os alertas de segurança do Dependabot continuam ligados, e as PRs de segurança seguem o mesmo fluxo.
+
+O `.github/dependabot.yml`:
+
+- `npm` na raiz, que tem o único `package-lock.json`, e `github-actions`. Os dois toda segunda às 06:00 de Brasília, com
+  `target-branch: develop`.
+- Um grupo para as atualizações `minor` e `patch` de cada ecossistema. O aviso da semana é uma PR só.
+- A versão principal fica fora do grupo e vem num aviso próprio (`.claude/rules/dependencias.md`). Os pacotes
+  `@angular/*` e o `angular-eslint` ignoram a versão principal, porque ela só entra pelo `ng update`.
+- `open-pull-requests-limit` de 3 no npm e de 1 nas actions. Aviso parado não precisa se acumular.
+- `rebase-strategy: disabled`. O bot não atualiza o aviso a cada merge na `develop`, e o CI não roda de novo à toa.
+- Sem `commit-message`: o commit do bot nunca entra no histórico.
+- As PRs do Dependabot não recebem secret. O CI não usa nenhum.
 
 ## A publicação no GitHub Pages (T0.5)
 
@@ -293,8 +304,8 @@ depois de desligar. Ela só diz que o aviso vai para quem mexeu por último no `
 
 O que se faz:
 
-1. Na temporada, as PRs semanais do Dependabot e os merges dão commits na `develop` toda semana. Não está escrito que
-   isso conta como atividade. O risco continua, só fica menor.
+1. Na temporada, as PRs que refazem os avisos do Dependabot e os merges dão commits na `develop` toda semana. Não está
+   escrito que isso conta como atividade. O risco continua, só fica menor.
 2. O app aberto pelos pilotos também mantém o Supabase ativo. Fora da temporada, os dois param juntos.
 3. Uma vigia que não depende do workflow agendado: o Orquestrador roda `gh workflow list --all` uma vez por mês e
    confere que o `keep-alive.yml` não está como `disabled_inactivity`. A conferência entra no `docs/ESTADO.md`. Se
