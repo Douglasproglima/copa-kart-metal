@@ -80,8 +80,8 @@
 
   --ckm-touch-min: 48px;
   --ckm-container-max: 480px;
-  --ckm-header-height: 56px;
-  --ckm-nav-height: 64px;
+  --ckm-header-height: 3.5rem;
+  --ckm-nav-height: 4rem;
   --ckm-safe-top: env(safe-area-inset-top, 0px);
   --ckm-safe-bottom: env(safe-area-inset-bottom, 0px);
 
@@ -112,6 +112,7 @@ h3,
   line-height: var(--ckm-line-height-tight);
   text-transform: uppercase;
   letter-spacing: var(--ckm-letter-spacing-heading);
+  overflow-wrap: anywhere;
 }
 
 :focus-visible {

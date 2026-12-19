@@ -9,8 +9,11 @@
 
 .header__content {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  height: var(--ckm-header-height);
+  gap: var(--ckm-space-1) var(--ckm-space-3);
+  min-height: var(--ckm-header-height);
+  padding-block: var(--ckm-space-1);
 }
 
 .wordmark {
