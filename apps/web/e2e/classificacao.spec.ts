@@ -125,21 +125,23 @@ test.describe('tela Classificação', () => {
     await expect(page.locator('.stage-row__missing').first()).toHaveText('Não completou');
   });
 
-  test('has no contrast or critical accessibility violations on either tab, at 390x844', async ({ page }, testInfo) => {
-    for (const [name, tab] of [
-      ['geral', 'Geral'],
-      ['por-etapa', 'Por etapa'],
-    ] as const) {
+  for (const { file, tab, panel } of [
+    { file: 'geral', tab: 'Geral', panel: 'panel-general' },
+    { file: 'por-etapa', tab: 'Por etapa', panel: 'panel-by-stage' },
+  ]) {
+    test(`has no contrast or critical accessibility violations on the ${tab} tab, at 390x844`, async ({
+      page,
+    }, testInfo) => {
       await page.getByRole('tab', { name: tab }).click();
-      await page.waitForTimeout(300);
+      await expect(page.locator(`#${panel}`)).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).analyze();
       const blocking = violations.filter(
         (violation) => violation.id === 'color-contrast' || violation.impact === 'critical',
       );
       expect(blocking.map((violation) => violation.id)).toEqual([]);
-      await page.screenshot({ path: testInfo.outputPath(`classificacao-${name}-${testInfo.project.name}.png`) });
-    }
-  });
+      await page.screenshot({ path: testInfo.outputPath(`classificacao-${file}-${testInfo.project.name}.png`) });
+    });
+  }
 
   test('does not scroll horizontally at 320px, on either tab', async ({ page }) => {
     await page.setViewportSize(narrowestViewport);
