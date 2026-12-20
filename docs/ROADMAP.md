@@ -132,6 +132,12 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 - [ ] O roteiro do ícone maskable no Android, na beta da `v1.1.0`, antes da release: instalar pelo Chrome e ver o
   ícone inteiro, sem corte, na tela inicial e na abertura do sistema, com print (`.claude/rules/testes.md`) ·
   Orquestrador, com o celular do dono
+- [ ] Q1 · O domínio e os dados: o peso formatado num lugar, um `StageStatus` só, as funções de data e de plural, e o
+  que não se usa sai (A-017 a A-027) · Desenvolvedor
+- [ ] Q2 · O erro diz o motivo, com os textos da DD-070, e a UI perde o que não se usa · Desenvolvedor
+- [ ] Q3 · A próxima e a última etapa definidas só na store, a aba Por etapa com o `ckm-ranking-row` e o "Faltou", e
+  os nomes do aviso da cópia · Desenvolvedor
+- [ ] Q4 · As Etapas, o card da etapa, a contagem e as Regras sem número mágico nem plural à mão · Desenvolvedor
 - [ ] Release `v1.1.0`, com o ok do dono · Orquestrador
 
 ## Mudanças no roadmap
@@ -158,3 +164,4 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 | 20/12/2026 | Entraram o S1 e o F1 na `v1.1.0`. | O dono quer que o app mostre os dados com o banco pausado, com a cópia no repositório do site (DD-066, ADR-0012). |
 | 20/12/2026 | Entrou o P1 na `v1.1.0`, antes do F1. | O dono quer o primeiro nome do piloto ao lado do apelido (DD-067). |
 | 20/12/2026 | Entraram na `v1.1.0` o T2, do `npm run icons`, e o roteiro do ícone maskable no Android. | O script desfazia a otimização da #125, e mudança de ícone do PWA se prova no aparelho. |
+| 20/12/2026 | Entraram o Q1 a Q4 na `v1.1.0`, depois do U12. | O dono quer o código sem os defeitos da auditoria antes da release: "Tudo antes da v1.1.0" (DD-070). |
