@@ -201,8 +201,8 @@ Toca: `.github/workflows/keep-alive.yml`.
 
 O plano grátis pausa o projeto depois de dias sem requisição. Um workflow agendado faz uma leitura de tempos em tempos.
 
-- `schedule` uma vez por dia (DD-046), como está no `docs/plano/deploy.md`. Também `workflow_dispatch`, para rodar à
-  mão.
+- `schedule` duas vezes por dia, fora da hora cheia (DD-046), como está no `docs/plano/deploy.md`. Também
+  `workflow_dispatch`, para rodar à mão.
 - Um `curl` em `GET /rest/v1/championships?select=id&limit=1`, com a chave publicável no cabeçalho `apikey`. O job falha
   se a resposta não for 200.
 - A URL e a chave publicável vêm de variáveis do repositório (`vars`), não de secrets, porque são públicas por desenho.

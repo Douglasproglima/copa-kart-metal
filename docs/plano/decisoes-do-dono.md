@@ -55,7 +55,7 @@ diz qual linha ela substitui.
 | DD-043 | 19/12/2026 | As migrations vão à produção pelo `deploy.yml`, no push da `main`, com a aprovação do dono no Environment `supabase-production`. É o caminho (b) do `docs/plano/deploy.md` (ADR-0011). |
 | DD-044 | 19/12/2026 | A integração nativa do Supabase com o GitHub é desconectada, e o app do Supabase sai do repositório. |
 | DD-045 | 19/12/2026 | A Fase 1 fecha com a release `v0.2.0`, que leva o esquema à produção pelo `deploy.yml`. Para o piloto, o app publicado não muda. |
-| DD-046 | 19/12/2026 | O keep-alive roda uma vez por dia. |
+| DD-046 | 19/12/2026 | O keep-alive roda uma vez por dia. Atualizada em 20/12/2026: roda duas vezes por dia, fora da hora cheia, porque uma rodada agendada do GitHub não aconteceu (#119). O dono preferiu o grátis reforçado ao plano pago. |
 | DD-047 | 19/12/2026 | A confirmação do dono para mexer no esquema de produção passa a ser o ok da release na conversa mais a aprovação dele no Environment `supabase-production`. Sessão nenhuma aprova deploy. |
 | DD-048 | 19/12/2026 | A segunda sessão de desenvolvimento se chama `DESENVELVEDOR-AUXILIAR-KART-METAL-1.0`, com "DESENVELVEDOR", o nome com que o dono a abriu. Ela ocupa a vaga do `DESENVOLVEDOR-2-KART-METAL-1.0` da DD-103. Se o dono renomear a sessão, o `CLAUDE.md` e o `.claude/rules/sessoes.md` acompanham. |
 | DD-049 | 19/12/2026 | O Dependabot só avisa. A PR dele é fechada sem merge, porque o commit sairia com o autor `dependabot[bot]`. Uma sessão refaz a atualização numa PR própria, com a conta Douglasproglima, citando a PR do bot. Regras em `.claude/rules/dependencias.md`. |

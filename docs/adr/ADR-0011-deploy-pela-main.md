@@ -33,7 +33,7 @@ DD-047). O plano tem o detalhe de cada job; este ADR guarda a decisão.
   com a aprovação do dono e a trava de migration destrutiva ligada. Serve para aplicar o esquema quando o push na
   `main` não traz migration nova, como depois de um hotfix do próprio workflow (#55).
 - O CI tem oito jobs obrigatórios, todos sem secret. As actions são só as do GitHub, fixadas por SHA.
-- O keep-alive roda uma vez por dia, só com a chave publicável (DD-046). O Orquestrador confere todo mês se o GitHub
+- O keep-alive roda duas vezes por dia, só com a chave publicável (DD-046). O Orquestrador confere todo mês se o GitHub
   não o desligou pelos 60 dias sem atividade.
 
 ## Alternativas descartadas
