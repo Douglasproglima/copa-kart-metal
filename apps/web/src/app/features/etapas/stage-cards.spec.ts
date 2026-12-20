@@ -14,9 +14,9 @@ const stage = (id: number, overrides: Partial<Input['stages'][number]> = {}): In
   ...overrides,
 });
 
-const driver = (id: number, nickname: string): Input['drivers'][number] => ({
+const driver = (id: number, name: string): Input['drivers'][number] => ({
   id,
-  nickname,
+  name,
   photoPath: null,
   drawOrder: null,
 });
@@ -54,14 +54,14 @@ describe('toStageCards', () => {
     expect(cards.some((card) => card.isNext)).toBe(false);
   });
 
-  it('names the winner of a finished stage by nickname', () => {
+  it('names the winner of a finished stage by name', () => {
     const card = toStageCards({
       stages: [stage(1, { status: 'finished' })],
       drivers: [driver(7, 'Piloto 07'), driver(8, 'Piloto 08')],
       results: [result(1, 8, 2), result(1, 7, 1)],
       entries: [],
     }).at(0);
-    expect(card?.winnerNickname).toBe('Piloto 07');
+    expect(card?.winnerName).toBe('Piloto 07');
   });
 
   it('gives no winner to a finished stage whose first place did not complete or is missing', () => {
@@ -71,7 +71,7 @@ describe('toStageCards', () => {
       results: [result(1, 7, null)],
       entries: [],
     }).at(0);
-    expect(card?.winnerNickname).toBeNull();
+    expect(card?.winnerName).toBeNull();
   });
 
   it('gives no winner to a cancelled stage, even with results typed in', () => {
@@ -81,7 +81,7 @@ describe('toStageCards', () => {
       results: [result(1, 7, 1)],
       entries: [],
     }).at(0);
-    expect(card?.winnerNickname).toBeNull();
+    expect(card?.winnerName).toBeNull();
   });
 
   it('does not make the final the next stage just because it is the final (DD-052)', () => {
@@ -117,7 +117,7 @@ describe('toStageCards', () => {
     it('shows the list only on the next stage', () => {
       const cards = toStageCards(snapshot, 2);
       expect(cards[0]?.confirmed).toBeNull();
-      expect(cards[1]?.confirmed?.nicknames).toEqual(['Piloto 07']);
+      expect(cards[1]?.confirmed?.names).toEqual(['Piloto 07']);
     });
 
     it('shows no list on the next stage when nobody is confirmed', () => {

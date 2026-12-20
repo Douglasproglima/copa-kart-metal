@@ -27,8 +27,8 @@ const STAGE_ROWS = [
   },
 ];
 const DRIVER_ROWS = [
-  { id: 1, nickname: 'Piloto 01', photo_path: null, draw_order: null },
-  { id: 2, nickname: 'Piloto 02', photo_path: null, draw_order: null },
+  { id: 1, nickname: 'Piloto 01', first_name: null, photo_path: null, draw_order: null },
+  { id: 2, nickname: 'Piloto 02', first_name: null, photo_path: null, draw_order: null },
 ];
 const RESULT_ROWS = [
   {
@@ -104,7 +104,7 @@ describe('ChampionshipStore', () => {
     const state = store.state();
     expect(state.status).toBe('ready');
     const standings = store.standings();
-    expect(standings?.rows.map((row) => [row.nickname, row.position, row.total])).toEqual([
+    expect(standings?.rows.map((row) => [row.name, row.position, row.total])).toEqual([
       ['Piloto 01', 1, 37],
       ['Piloto 02', 2, 34],
     ]);

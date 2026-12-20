@@ -6,7 +6,7 @@ describe('RankingRow', () => {
     await TestBed.configureTestingModule({ imports: [RankingRow] }).compileComponents();
     const fixture = TestBed.createComponent(RankingRow);
     fixture.componentRef.setInput('position', 4);
-    fixture.componentRef.setInput('nickname', 'Piloto 04');
+    fixture.componentRef.setInput('name', 'Piloto 04');
     fixture.componentRef.setInput('points', 130);
     for (const [name, value] of Object.entries(inputs)) {
       fixture.componentRef.setInput(name, value);
@@ -37,10 +37,10 @@ describe('RankingRow', () => {
     expect(element?.getAttribute('aria-label')).toBeNull();
   });
 
-  it('writes the position, the nickname and the whole points', async () => {
+  it('writes the position, the name and the whole points', async () => {
     const root = await render({});
     expect(root.querySelector('.position')?.textContent.trim()).toBe('4º');
-    expect(root.querySelector('.nickname')?.textContent).toBe('Piloto 04');
+    expect(root.querySelector('.name')?.textContent).toBe('Piloto 04');
     expect(root.querySelector('.points')?.textContent).toContain('130');
   });
 

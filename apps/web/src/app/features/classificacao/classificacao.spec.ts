@@ -30,9 +30,9 @@ const FINISHED_STAGES: readonly StoreStage[] = [
 ];
 
 const DRIVERS = [
-  { id: '1', nickname: 'Ana', drawOrder: null },
-  { id: '2', nickname: 'Beto', drawOrder: null },
-  { id: '3', nickname: 'Caio', drawOrder: null },
+  { id: '1', name: 'Ana', drawOrder: null },
+  { id: '2', name: 'Beto', drawOrder: null },
+  { id: '3', name: 'Caio', drawOrder: null },
 ];
 
 function completed(driverId: string, stageId: string, position: number) {
@@ -142,7 +142,7 @@ describe('Classificacao', () => {
   it('lists the standings in order, with the change and the bonus of the last stage', async () => {
     const root = await openReady();
     const rows = Array.from(root.querySelectorAll('ckm-ranking-row'));
-    expect(rows.map((row) => row.querySelector('.nickname')?.textContent)).toEqual(['Beto', 'Ana', 'Caio']);
+    expect(rows.map((row) => row.querySelector('.name')?.textContent)).toEqual(['Beto', 'Ana', 'Caio']);
     expect(rows[0].querySelector('.bonus')?.textContent).toBe('Volta + rápida +2');
     expect(rows[0].querySelector('.change')?.getAttribute('aria-label')).toBe('Subiu 1 posição');
     expect(rows[1].querySelector('.change')?.getAttribute('aria-label')).toBe('Caiu 1 posição');
@@ -228,7 +228,7 @@ describe('Classificacao', () => {
     }
     await fixture.whenStable();
     const rows = Array.from(root.querySelectorAll('.stage-row'));
-    expect(rows.map((row) => row.querySelector('.stage-row__nickname')?.textContent)).toEqual(['Ana', 'Beto', 'Caio']);
+    expect(rows.map((row) => row.querySelector('.stage-row__name')?.textContent)).toEqual(['Ana', 'Beto', 'Caio']);
     expect(rows[1].textContent).toContain('Pole +2');
     expect(rows[2].textContent).toContain('Não completou');
   });

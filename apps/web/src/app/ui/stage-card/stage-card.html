@@ -36,8 +36,8 @@
       </button>
       <div [id]="confirmedListId()" [hidden]="!listOpen()">
         <ul class="confirmed__list">
-          @for (nickname of confirmed.nicknames; track nickname) {
-            <li>{{ nickname }}</li>
+          @for (name of confirmed.names; track name) {
+            <li>{{ name }}</li>
           }
         </ul>
         <p class="confirmed__note">Lista sujeita a alteração. Atualizada em {{ confirmedUpdatedAt() }}.</p>

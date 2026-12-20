@@ -9,16 +9,16 @@ const WINNING_POSITION = 1;
 export function toStageCards(snapshot: Snapshot, nextStageId?: number): StageCardView[] {
   const { stages, drivers, results } = snapshot;
   const ordered = [...stages].sort((first, second) => first.stageNumber - second.stageNumber);
-  const nicknameByDriverId = new Map(drivers.map((driver) => [driver.id, driver.nickname]));
+  const nameByDriverId = new Map(drivers.map((driver) => [driver.id, driver.name]));
   const winnerByStageId = new Map(
     results
       .filter((result) => result.completed && result.finishPosition === WINNING_POSITION)
-      .map((result) => [result.stageId, nicknameByDriverId.get(result.driverId) ?? null]),
+      .map((result) => [result.stageId, nameByDriverId.get(result.driverId) ?? null]),
   );
   return ordered.map((stage) =>
     toStageCardView(stage, {
       isNext: stage.id === nextStageId,
-      winnerNickname: stage.status === 'finished' ? (winnerByStageId.get(stage.id) ?? null) : null,
+      winnerName: stage.status === 'finished' ? (winnerByStageId.get(stage.id) ?? null) : null,
       confirmed: stage.id === nextStageId ? confirmedDriversOf(stage.id, snapshot) : null,
     }),
   );
