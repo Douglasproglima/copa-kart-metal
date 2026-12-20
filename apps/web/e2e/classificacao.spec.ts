@@ -113,10 +113,21 @@ test.describe('tela Classificação', () => {
     }
   });
 
-  test('shows the discard badge once, and the next race with its weight', async ({ page }) => {
+  test('shows the discard badge once', async ({ page }) => {
     await expect(page.locator('ckm-discard-badge')).toHaveCount(1);
-    await expect(page.locator('.next')).toContainText('Próxima corrida');
-    await expect(page.locator('.next ckm-weight-badge')).toContainText('Peso');
+  });
+
+  test('shows the next race as a one-line strip with its weight', async ({ page }) => {
+    const strip = page.getByLabel('Próxima corrida');
+    await expect(strip).toContainText(/^Próxima: .+ · .+/);
+    await expect(strip.locator('ckm-weight-badge')).toContainText('Peso');
+    const height = await strip.evaluate((element) => element.getBoundingClientRect().height);
+    expect(height).toBeGreaterThanOrEqual(48);
+    expect(height).toBeLessThan(80);
+  });
+
+  test('says which race the bonuses of the Geral come from', async ({ page }) => {
+    await expect(page.locator('.bonus-source')).toContainText(/^Os bônus são da última corrida, a .+\.$/);
   });
 
   test('opens the points of each stage in the same list when a row is touched', async ({ page }) => {
@@ -146,6 +157,15 @@ test.describe('tela Classificação', () => {
     await expect(page.getByRole('tab', { name: 'Por etapa' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('.stage-row').first()).toBeVisible();
     await expect(page.locator('.stage-row__missing').first()).toHaveText('Não completou');
+  });
+
+  test('gives the winner of the stage the gold badge on the Por etapa tab', async ({ page }) => {
+    await page.getByRole('tab', { name: 'Por etapa' }).click();
+    const first = page.locator('.stage-row__position').first();
+    await expect(first).toHaveText('1º');
+    await expect(first).toHaveClass(/stage-row__position--gold/);
+    await expect(page.locator('.stage-row__position--silver')).toHaveCount(1);
+    await expect(page.locator('.stage-row__position--bronze')).toHaveCount(1);
   });
 
   for (const { file, tab, panel } of [

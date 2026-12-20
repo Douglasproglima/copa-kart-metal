@@ -15,10 +15,7 @@
 
   @if (nextStage(); as next) {
     <section class="next ckm-steel-card" aria-label="Próxima corrida">
-      <div>
-        <p class="next__label">Próxima corrida</p>
-        <p class="next__title">{{ next.title }} · {{ next.when }}</p>
-      </div>
+      <p class="next__text">Próxima: {{ next.title }} · {{ next.when }}</p>
       <ckm-weight-badge [weightTenths]="next.weightTenths" [isFinal]="next.isFinal" />
     </section>
   }
@@ -27,6 +24,9 @@
     <div role="tabpanel" id="panel-general" aria-labelledby="tab-general">
       @if (general.discardActive) {
         <p class="discard"><ckm-discard-badge /></p>
+      }
+      @if (lastFinishedStage(); as latest) {
+        <p class="bonus-source">Os bônus são da última corrida, a {{ latest.title }}.</p>
       }
       <ol class="list">
         @for (row of general.rows; track row.driverId) {
@@ -82,7 +82,9 @@
       <ol class="list">
         @for (row of stageRows(); track row.driverId) {
           <li class="stage-row ckm-steel-card">
-            <span class="stage-row__position ckm-num">{{ row.position === null ? '' : row.position + 'º' }}</span>
+            <span class="stage-row__position ckm-num" [class]="podiumClass(row.position)">{{
+              row.position === null ? '' : row.position + 'º'
+            }}</span>
             <span class="stage-row__identity">
               <span class="stage-row__nickname">{{ row.nickname }}</span>
               @if (row.position === null) {
