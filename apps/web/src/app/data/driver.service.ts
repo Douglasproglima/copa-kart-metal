@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { driverName, type DriverNameParts } from '@copa-kart-metal/shared';
 import { Tables } from '@copa-kart-metal/shared/src/database.types';
+import { InvalidDataError } from './invalid-data-error';
 import { Fetched, readTable } from './supabase-rest';
 
 export interface Driver {
@@ -33,7 +34,7 @@ function toNameParts({ nickname, first_name: firstName }: DriverRow): DriverName
   if (firstName !== null) {
     return { nickname, firstName };
   }
-  throw new Error('The driver has neither a nickname nor a first name');
+  throw new InvalidDataError('The driver has neither a nickname nor a first name');
 }
 
 export function toDriver(row: DriverRow): Driver {

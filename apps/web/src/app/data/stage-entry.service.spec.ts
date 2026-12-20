@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../environments/environment';
+import { InvalidDataError } from './invalid-data-error';
 import { StageEntry, StageEntryService } from './stage-entry.service';
 
 describe('StageEntryService', () => {
@@ -47,5 +48,12 @@ describe('StageEntryService', () => {
     service.fetchByChampionship(2).subscribe((fetched) => (entries = fetched.data));
     http.expectOne(() => true).flush([]);
     expect(entries).toEqual([]);
+  });
+
+  it('fails with an invalid-data error when a row has a date that is not a date', () => {
+    let failure: unknown;
+    service.fetchByChampionship(2).subscribe({ error: (error: unknown) => (failure = error) });
+    http.expectOne(() => true).flush([{ stage_id: 100, driver_id: 10, confirmed: true, updated_at: 'ontem' }]);
+    expect(failure).toBeInstanceOf(InvalidDataError);
   });
 });

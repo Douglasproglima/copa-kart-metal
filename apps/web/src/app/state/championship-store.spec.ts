@@ -275,6 +275,85 @@ describe('ChampionshipStore', () => {
     expect(store.nextStage()).toBeNull();
   });
 
+  describe('data that came but is not valid', () => {
+    const invalidStage = { ...STAGE_ROWS[0], status: 'done' };
+    const nobody = { id: 3, nickname: null, first_name: null, photo_path: null, draw_order: null };
+
+    function loadUntilTheBadTable(table: 'stages' | 'drivers' | 'stage_entries', rows: object[]): void {
+      const good: Record<string, object[]> = {
+        stages: STAGE_ROWS,
+        drivers: DRIVER_ROWS,
+        race_results: RESULT_ROWS,
+        stage_entries: ENTRY_ROWS,
+      };
+      store.load();
+      flushTable('championships', [CHAMPIONSHIP_ROW]);
+      for (const name of ['stages', 'drivers', 'race_results', 'stage_entries']) {
+        flushTable(name, name === table ? rows : good[name]);
+        if (name === table) {
+          http.match((candidate) => candidate.url.includes('/rest/v1/'));
+          return;
+        }
+      }
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('is an invalid-data error, not a server that did not answer, when a stage has an unknown status', () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      loadUntilTheBadTable('stages', [invalidStage]);
+      failTheCopy();
+      expect(store.state()).toEqual({ status: 'error', error: 'invalid-data' });
+    });
+
+    it('is an invalid-data error when a driver has neither a nickname nor a first name', () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      loadUntilTheBadTable('drivers', [...DRIVER_ROWS, nobody]);
+      failTheCopy();
+      expect(store.state()).toEqual({ status: 'error', error: 'invalid-data' });
+    });
+
+    it('is an invalid-data error, and not a quiet empty list, when the confirmed list has an invalid row', () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      loadUntilTheBadTable('stage_entries', [{ stage_id: 21, driver_id: 1, confirmed: true, updated_at: 'ontem' }]);
+      failTheCopy();
+      expect(store.state()).toEqual({ status: 'error', error: 'invalid-data' });
+    });
+
+    it('still stays ready, with no entries, when the confirmed list fails the way a network fails', () => {
+      store.load();
+      flushTable('championships', [CHAMPIONSHIP_ROW]);
+      flushTable('stages', STAGE_ROWS);
+      flushTable('drivers', DRIVER_ROWS);
+      flushTable('race_results', RESULT_ROWS);
+      http
+        .expectOne((candidate) => candidate.url.endsWith('/rest/v1/stage_entries'))
+        .flush('error', { status: 500, statusText: 'Error' });
+      expect(store.state().status).toBe('ready');
+    });
+
+    it('writes the cause of the data error on the console, once, for the admin to find it', () => {
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      loadUntilTheBadTable('stages', [invalidStage]);
+      failTheCopy();
+      const causes = logged.mock.calls.flat().map(String).join(' ');
+      expect(causes).toContain('The stage 20 has an unknown status: done');
+    });
+
+    it('keeps the paused error, and logs why the copy was not used, when the copy is not valid either', () => {
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      store.load();
+      http
+        .expectOne((candidate) => candidate.url.includes('/rest/v1/'))
+        .flush('paused', { status: 540, statusText: 'Project Paused' });
+      copyRequest().flush({ oops: true });
+      expect(store.state()).toEqual({ status: 'error', error: 'paused' });
+      expect(logged.mock.calls.flat().map(String).join(' ')).toContain('The copy of the data has no valid generatedAt');
+    });
+  });
+
   describe('the upcoming stage without a date', () => {
     const dated = { ...STAGE_ROWS[1], starts_at: '2027-01-30T21:00:00+00:00' };
     const undated = { ...STAGE_ROWS[1], id: 22, stage_number: 3, starts_at: null };

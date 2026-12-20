@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { Button } from '../button/button';
 
-export type ErrorReason = 'network' | 'server' | 'paused';
+export type ErrorReason = 'network' | 'server' | 'paused' | 'invalid-data';
 
 const messages: Record<ErrorReason, { heading: string; text: string }> = {
   paused: {
@@ -15,6 +15,10 @@ const messages: Record<ErrorReason, { heading: string; text: string }> = {
   server: {
     heading: 'O sistema do campeonato não respondeu.',
     text: 'Tente de novo em alguns minutos.',
+  },
+  'invalid-data': {
+    heading: 'Os dados do campeonato têm um erro.',
+    text: 'Avise o organizador da Copa para corrigir.',
   },
 };
 

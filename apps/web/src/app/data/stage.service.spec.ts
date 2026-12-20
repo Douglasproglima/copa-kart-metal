@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { InvalidDataError } from './invalid-data-error';
 import { Stage, StageService } from './stage.service';
 import { environment } from '../../environments/environment';
 
@@ -53,8 +54,8 @@ describe('StageService', () => {
     let failure: unknown;
     service.fetchByChampionship(2).subscribe({ error: (error: unknown) => (failure = error) });
     http.expectOne(() => true).flush([{ ...stageRow, status: 'done' }]);
-    expect(failure).toBeInstanceOf(Error);
-    expect((failure as Error).message).toContain('unknown status: done');
+    expect(failure).toBeInstanceOf(InvalidDataError);
+    expect((failure as InvalidDataError).message).toContain('unknown status: done');
   });
 
   it('converts the row to a stage with the date as a Date', () => {
