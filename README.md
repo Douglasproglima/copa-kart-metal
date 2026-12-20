@@ -44,6 +44,15 @@ O app tem quatro telas, na barra inferior:
 
 Os pontos, o descarte e o desempate são calculados no próprio aparelho, a partir dos dados brutos do campeonato.
 
+Ao abrir, o app mostra o brasão numa animação em 3D, por pelo menos 2,5 s, e fica nela até os dados chegarem. Quem pede
+menos movimento no aparelho vê o brasão parado e entra direto.
+
+<p align="center">
+  <img src="docs/images/abertura-quadro-1.png" alt="Abertura do app, primeiro quadro: o brasão inclinado, com o brilho laranja" width="140">
+  <img src="docs/images/abertura-quadro-2.png" alt="Abertura do app, segundo quadro: o brasão com o feixe de luz e as faíscas" width="140">
+  <img src="docs/images/abertura-quadro-3.png" alt="Abertura do app, terceiro quadro: o brasão de frente, antes de sumir" width="140">
+</p>
+
 ## Instalar no celular
 
 O app funciona no navegador e pode ficar na tela inicial, como um aplicativo.
