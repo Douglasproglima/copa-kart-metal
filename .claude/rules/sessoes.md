@@ -1,10 +1,10 @@
 # As sessões do Claude Code: papéis e comunicação
 
-O projeto roda com quatro papéis, em cinco sessões do Claude Code abertas ao mesmo tempo, cada uma no seu worktree. A
+O projeto roda com cinco papéis, em seis sessões do Claude Code abertas ao mesmo tempo, cada uma no seu worktree. A
 separação existe por um motivo medido em outro projeto: quem implementa não vê o próprio furo, e quem aprova sem usar o
 produto aprova o diff, não o app. Os defeitos que escaparam lá estavam em partes que nenhuma PR do ciclo tinha tocado.
 
-## Os quatro papéis
+## Os cinco papéis
 
 | Papel | Sessão | Escreve | Nunca escreve | Faz |
 |---|---|---|---|---|
@@ -12,6 +12,7 @@ produto aprova o diff, não o app. Os defeitos que escaparam lá estavam em part
 | **Desenvolvedor** | `DESENVOLVEDOR-KART-METAL-1.0` e `DESENVELVEDOR-AUXILIAR-KART-METAL-1.0` | `apps/`, `packages/`, `supabase/`, `scripts/` (menos os de deploy e de keep-alive), `README.md`, `LICENSE`, `docs/images/`, e a linha da própria tarefa no `docs/ROADMAP.md` | `.github/`, os scripts de deploy e de keep-alive, `docs/plano/`, `docs/adr/`, `docs/ESTADO.md`, `.claude/`, `.githooks/` | Implementa uma tarefa por PR, prova o vermelho e o verde, abre a PR e para |
 | **DevOps** | `DEVOPS-KART-METAL` | `.github/` (workflows, Dependabot e template da PR), os scripts de deploy e de keep-alive em `scripts/` (hoje o `finalize-pages.mjs`), `docs/plano/deploy.md`, e a linha da própria tarefa no `docs/ROADMAP.md` | `apps/`, `packages/`, `supabase/migrations/`, `.claude/`, `.githooks/`, `docs/adr/`, `docs/ESTADO.md` | Planeja e implementa o deploy e a integração: GitHub Actions, GitHub Pages, o Supabase de produção, o keep-alive e o Dependabot. Escreve o rascunho do ADR de deploy, que o Planejador revisa e registra em `docs/adr/`. Abre a PR e para |
 | **Orquestrador** | `ORQUESTRADOR-KART-METAL-1.0` | `.githooks/`, `docs/ESTADO.md`, as marcas do `docs/ROADMAP.md`, a configuração do repositório no GitHub e a proteção da `main` e da `develop` | `apps/`, `packages/`, `supabase/`, `scripts/`, `docs/plano/`, `docs/adr/` | Faz o papel de auditor: usa o produto, aprova ou pede ajuste, faz o merge e a limpeza da PR. Cuida também de qualidade, segurança e controle de versões, e distribui a fila das outras sessões |
+| **Site** | `SITE-COPA-KART-METAL` | Só o repositório do site de divulgação, `Douglasproglima/copa-kart-metal-site` | Nada no repositório do app | Faz e publica no GitHub Pages o site estático de divulgação. O botão "Instalar" leva ao app, e o site complementa o README do app (DD-055) |
 
 - O papel é definido por quem abre a conversa, pelo que foi pedido no início dela. Dentro de uma rodada de trabalho o papel
   não troca.
@@ -50,7 +51,8 @@ das sessões.
   `-1.0`, por decisão do dono (DD-039). A sessão auxiliar se escreve assim mesmo, com "DESENVELVEDOR", porque é o nome
   com que o dono a abriu, e o nome é o endereço da mensagem (DD-048). Outros projetos abrem sessões com nomes parecidos
   (`ORQUESTRADOR`, `PLANEJADOR`, `DESENVOLVEDOR`, `DEVOPS`, `*-FASE-8.0`) na mesma máquina. Sessão sem o sufixo
-  `-KART-METAL-1.0` se ignora, com uma exceção: o `DEVOPS-KART-METAL`, com esse nome exato.
+  `-KART-METAL-1.0` se ignora, com duas exceções, com esses nomes exatos: o `DEVOPS-KART-METAL` e o
+  `SITE-COPA-KART-METAL` (DD-055).
 - O primeiro parágrafo da mensagem diz do que se trata numa frase. Quem recebe vê só a primeira linha antes de abrir.
 
 ## Worktrees
