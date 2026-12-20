@@ -125,7 +125,7 @@ mostra, passa pelo Planejador antes.
 | Componente | O que é | Como se comporta |
 |---|---|---|
 | `.ckm-steel-card` | Classe do `tokens.css` para caixa de informação | `--active` só no card da próxima etapa, que tem a contagem (DD-052) |
-| `ckm-button` | Botão. `variant`: `primary`, `secondary` ou `ghost`. `size`: `md` (48 px) ou `lg` (56 px). `loading`, `disabled`, `fullWidth` | `<button type="button">`, ou `<a>` quando navega. `disabled` com `aria-disabled`, `loading` com `aria-busy` |
+| `ckm-button` | Botão. `variant`: `primary` ou `ghost`. Uma altura só, a de `var(--ckm-touch-min)` (48 px) | `<button type="button">`. O `primary` é laranja com o texto em `--ckm-on-primary`. O `ghost` não tem fundo, com o texto em `--ckm-primary`. O `secondary`, o `size` e o `lg` saíram sem uso (A-027) |
 | `ckm-app-header` | Cabeçalho de `3.5rem` (56 px na fonte padrão) mais a área segura do topo. Em rem, para crescer com a fonte do sistema | À esquerda, o wordmark. À direita, o contexto, como "Após a Etapa 3" |
 | `ckm-bottom-nav` | Barra fixa de `4rem` (64 px na fonte padrão) com Início, Classificação, Etapas e Regras | Ícone de 24 px e rótulo sempre visível. Ativo em `--ckm-primary`, com `aria-current="page"`. Área segura da base |
 | `ckm-segmented-tabs` | Abas Geral e Por etapa (DD-017) | `role="tablist"`, `role="tab"` e `aria-selected`. Não há aba de bônus |
@@ -136,9 +136,9 @@ mostra, passa pelo Planejador antes.
 | `ckm-countdown` | Contagem até a próxima etapa, em dias, horas e minutos | Atualiza a cada 60 s. Sem animação com `prefers-reduced-motion` |
 | `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. O brasão é o destaque da tela: 75% da largura, e no desktop o limite é a altura, até 60% dela, sem o teto de 22rem (DD-060). Fica 4 s a cada vez que o app abre (DD-057), ou até o primeiro dado chegar, se demorar mais, e sai com um fade de 0,4 s. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima |
 | `ckm-skeleton` | Bloco de carregando | Sem brilho com `prefers-reduced-motion` |
-| `ckm-empty-state` | Tela sem dados | O brasão, um título, um texto e uma ação opcional (DD-021) |
+| `ckm-empty-state` | Tela sem dados | O brasão, um título e um texto (DD-021). Sem botão: nenhuma tela tinha uma ação para oferecer, e a entrada saiu (A-027) |
 | `ckm-offline-banner` | Sem internet, ou os dados da cópia | Sem internet: "Sem internet. Mostrando os dados de [quando]". Com o Supabase fora do ar e a cópia lida, no mesmo lugar e pela entrada `copyOf`: "Mostrando os dados de 19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia no fuso de São Paulo (ADR-0012, DD-066) |
-| `ckm-error-state` | Erro, com o botão de tentar de novo | Só quando o Supabase e a cópia falham. Com o projeto pausado: "Os dados do campeonato estão fora do ar agora." e "Tente de novo mais tarde.". Nos outros erros: "Não deu para carregar" e "Confira a conexão e tente de novo em instantes." |
+| `ckm-error-state` | Erro, com o botão "Tentar de novo" | Só quando o Supabase e a cópia falham. A entrada `reason` é obrigatória e tem os três motivos da store (A-018, DD-070). `network`: "Sem internet." e "Confira a conexão e toque em Tentar de novo.". `server`: "O sistema do campeonato não respondeu." e "Tente de novo em alguns minutos.". `paused`: "Os dados do campeonato estão fora do ar agora." e "Tente de novo mais tarde." |
 | `ckm-update-banner` | Versão nova pronta | "Nova versão disponível" e o botão "Atualizar" |
 | `ckm-install-prompt` | Como instalar | No Android, o aviso do navegador. No Safari do iPhone, o passo a passo do Compartilhar |
 
@@ -259,7 +259,7 @@ direita.
 | A base | §0, §1 e §3 | Fontes só pelo `@fontsource`, sem o link do Google Fonts (DD-022). O `championship-rules.json` saiu (ADR-0003) |
 | Os tokens | §3, §4 e §5 | Nada. Os valores são os do `tokens.css` v1.1.0 |
 | As regras que não se quebram | §2 e o "Proibido" do §3 | Largura mínima de 320 px, e não 360 (ADR-0007) |
-| `.ckm-steel-card`, `ckm-button` | §6.1 e §6.2 | Nada |
+| `.ckm-steel-card`, `ckm-button` | §6.1 e §6.2 | O botão ficou só com `primary` e `ghost`, numa altura só (A-027) |
 | `ckm-ranking-row` | §6.3 | Posição sem teto de 30. Selo "empate" (DD-015). Variação contra a etapa concluída anterior (DD-016). Saiu o `highlight` de usuário logado. A entrada `pilotName` virou `nickname`, e depois `name`, com o apelido e o primeiro nome (DD-067) |
 | `ckm-weight-badge` | §6.4 | Vírgula no peso (DD-018). Final por `is_final`, não por peso 2,0 (ADR-0001). A Final sem brilho (DD-052) |
 | `ckm-discard-badge` | §6.5 | A Final, e não a "Etapa 7", nunca é descartada (ADR-0008). Um selo só, no topo da Geral, e não na linha (DD-030) |
@@ -268,7 +268,7 @@ direita.
 | `ckm-segmented-tabs` | §6.8 | Saiu a aba Bônus (DD-017) |
 | `ckm-bottom-nav` | §6.9 | "Ranking dos 30" virou só a classificação |
 | `ckm-app-header` | §6.10 | Nada |
-| `ckm-skeleton`, `ckm-empty-state` | §6.11 | O estado vazio usa o brasão, não o pack de ilustrações (DD-021). O `ckm-toast` não foi feito, e o `--ckm-z-toast` saiu (D2) |
+| `ckm-skeleton`, `ckm-empty-state` | §6.11 | O estado vazio usa o brasão, não o pack de ilustrações (DD-021), e não tem botão (A-027). O `ckm-toast` não foi feito, e o `--ckm-z-toast` saiu (D2) |
 | Os três banners | §6.12 | Textos sem travessão nem gíria |
 | Marca e ícones | §7.1 a §7.4 | Brasão também na tela de abertura e na tela sem dados (DD-021). Manifesto com caminhos relativos e nome sem o ano (T0.4). Pack de ilustrações fora |
 | Checklist de cada tela | §9 | Saiu o Lighthouse, entrou o axe (ADR-0007). 320 px |
