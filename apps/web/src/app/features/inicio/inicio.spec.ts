@@ -134,7 +134,7 @@ describe('Inicio', () => {
   it('shows the next stage with its place, its date in Sao Paulo time, its weight and the countdown', async () => {
     const root = await open(ready([FINISHED, NEXT]), NEXT);
     const card = root.querySelector('.next');
-    expect(card?.querySelector('[role="heading"]')?.textContent).toBe('Etapa 5');
+    expect(card?.querySelector('[role="heading"]')?.getAttribute('aria-label')).toBe('Etapa 5');
     expect(card?.textContent).toContain('Próxima corrida');
     expect(card?.textContent).toContain('Kartódromo Exemplo');
     expect(card?.textContent).toContain('13/03 às 18:00');
@@ -151,7 +151,7 @@ describe('Inicio', () => {
     const final = { ...NEXT, title: 'Final', stageNumber: 7, isFinal: true, weightTenths: 20 };
     const root = await open(ready([final]), final);
     expect(root.querySelector('.next .ckm-steel-card--active')).not.toBeNull();
-    expect(root.querySelector('.next [role="heading"]')?.textContent).toBe('Final');
+    expect(root.querySelector('.next [role="heading"]')?.getAttribute('aria-label')).toBe('Final, etapa 7');
     expect(root.querySelector('.next .card__number')?.textContent).toBe('7');
     expect(root.querySelector('.badge--final')).not.toBeNull();
   });
