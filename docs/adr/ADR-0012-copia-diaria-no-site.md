@@ -3,7 +3,8 @@
 - Estado: aceito
 - Data: 2026-12-20
 
-O dono aceitou a cópia diária e pediu que ela more no repositório do site, e não num repositório novo (DD-066).
+O dono aceitou a cópia, gerada duas vezes por dia, no ritmo do keep-alive, e pediu que ela more no repositório do
+site, e não num repositório novo (DD-066).
 
 ## Contexto
 
@@ -56,6 +57,8 @@ Uma cópia das tabelas públicas é publicada junto com o site, e o app a lê qu
 ## Alternativas descartadas
 
 - **Um repositório novo só de dados**: o dono preferiu usar o do site (DD-066).
+- **Só JSON no repositório, sem Supabase**: cada mudança de dado viraria PR e release na `main`, e a camada de dados
+  seria reescrita antes de 16/01. O dono escolheu o Supabase com a cópia JSON em 20/12/2026.
 - **Publicar a cópia junto com o app, todo dia**: cada build grava um `timestamp` novo no `ngsw.json`
   (`fesm2022/config.mjs`, linha 101), e o service worker identifica a versão pelo hash do manifesto inteiro
   (`hashManifest`, linha 1478 do `ngsw-worker.js`). O aviso de versão nova apareceria todo dia. E a `main` do app só
