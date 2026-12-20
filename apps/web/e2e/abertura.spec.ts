@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const phoneViewport = { width: 390, height: 844 };
-const minimumMilliseconds = 2500;
+const minimumMilliseconds = 4000;
 const frameTimesInMilliseconds = [250, 1000, 1800];
 const slackInMilliseconds = 15_000;
 const framePadding = { sides: 48, top: 160, bottom: 48 };
@@ -14,7 +14,7 @@ test.describe('abertura animada', () => {
     await page.setViewportSize(phoneViewport);
   });
 
-  test('stays at least 2.5 seconds, then fades out and shows the screen', async ({ page }) => {
+  test('stays at least 4 seconds, then fades out and shows the screen', async ({ page }) => {
     const start = Date.now();
     await page.goto('inicio', { waitUntil: 'commit' });
     const splash = page.getByRole('status', { name: 'Carregando' });
@@ -82,7 +82,7 @@ test.describe('abertura animada', () => {
 test.describe('abertura para quem pede menos movimento', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('shows the crest still, with no beam and no sparks, and does not hold the app for 2.5 seconds', async ({
+  test('shows the crest still, with no beam and no sparks, and does not hold the app for 4 seconds', async ({
     page,
   }) => {
     await page.setViewportSize(phoneViewport);

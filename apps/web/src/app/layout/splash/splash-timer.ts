@@ -1,7 +1,7 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { PrefersReducedMotion } from './prefers-reduced-motion';
 
-export const SPLASH_MINIMUM_DURATION_MS = 2500;
+export const SPLASH_MINIMUM_DURATION_MS = 4000;
 
 @Injectable({ providedIn: 'root' })
 export class SplashTimer {
