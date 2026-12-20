@@ -150,10 +150,10 @@ A automação (DD-059):
   mão, sem `--auto`.
 - No merge, o Orquestrador marca o item da tarefa no `docs/ROADMAP.md` (DD-106).
 - O squash leva o título da PR e o corpo vazio.
-- PR só de documentação, de README ou de configuração do `.claude/` (DD-107): quem abriu mergeia sem esperar o CI
-  completo, sem perguntar a cada etapa. Os jobs pesados saem `skipping`, e o merge espera só o `changes` e o
-  `fechamento`, que levam segundos. Um arquivo de `apps/`, `packages/`, `supabase/`, `scripts/`, `.github/` ou
-  `.githooks/` no diff já tira a PR dessa exceção.
+- PR só de documentação (todo arquivo do diff é `.md`, inclusive o README e as regras e skills do `.claude/`): quem
+  abriu mergeia sem esperar o CI completo, sem perguntar a cada etapa (DD-107). Os jobs pesados saem `skipping`, e
+  o merge espera só o `changes` e o `fechamento`, que levam segundos. Um `.json`, `.yml`, `.ts` ou `.mjs` no diff,
+  como o `.claude/settings.json` ou um hook, já tira a PR dessa exceção.
 - Enquanto o repositório não tem CI, a exceção acima não vale: o Orquestrador mergeia todas as PRs, inclusive as só de
   documentação.
 
