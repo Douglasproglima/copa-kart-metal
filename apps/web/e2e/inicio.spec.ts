@@ -390,7 +390,7 @@ test.describe('o pódio do Início com empate', () => {
     race_results: [result(1, 1, 1), result(1, 2, 2), result(2, 1, 1), result(2, 2, 2)],
     stage_entries: [],
   };
-  const elevatedBackground = 'rgb(42, 46, 52)';
+  const elevatedBackground = 'rgb(46, 52, 60)';
 
   test('writes the names of each step as a list, and puts a label behind each name that tied', async ({ page }) => {
     await serveTables(page, withATieForThird);
