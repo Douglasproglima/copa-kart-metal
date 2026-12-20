@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { isChampionshipOver, podiumSteps } from '@copa-kart-metal/shared';
 import { APP_TITLE } from '../../layout/page-title.strategy';
 import { ChampionshipStore } from '../../state/championship-store';
 import { confirmedDriversOf } from '../../state/confirmed-drivers';
@@ -10,7 +11,6 @@ import { ErrorState } from '../../ui/error-state/error-state';
 import { Skeleton } from '../../ui/skeleton/skeleton';
 import { StageCard, toStageCardView } from '../../ui/stage-card/stage-card';
 
-const PODIUM_SIZE = 3;
 const PODIUM_HEADING = 'Pódio até agora';
 const CHAMPIONS_HEADING = 'Campeões do campeonato';
 
@@ -56,11 +56,11 @@ export class Inicio {
     if (lastFinished === null || rows.length === 0) {
       return null;
     }
-    const finalFinished = this.stages().some((stage) => stage.isFinal && stage.status === 'finished');
+    const over = isChampionshipOver(this.stages());
     return {
-      heading: finalFinished ? CHAMPIONS_HEADING : PODIUM_HEADING,
-      afterStageTitle: finalFinished ? null : lastFinished.title,
-      steps: rows.slice(0, PODIUM_SIZE),
+      heading: over ? CHAMPIONS_HEADING : PODIUM_HEADING,
+      afterStageTitle: over ? null : lastFinished.title,
+      steps: podiumSteps(rows),
     };
   });
 
