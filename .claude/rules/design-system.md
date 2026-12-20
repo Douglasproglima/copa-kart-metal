@@ -40,7 +40,8 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 
 | Papel | Fonte e peso | Tamanho | Detalhe |
 |---|---|---|---|
-| Posição e contagem | Oswald 700 | `--ckm-font-size-display` (3rem) | `.ckm-num` |
+| Posição | Oswald 700 | `--ckm-font-size-display` (3rem) | `.ckm-num` |
+| Contagem regressiva | Oswald 700 | `--ckm-font-size-3xl` (2rem) | `.ckm-num`. A auditoria de UX achou o `3xl` bom em 390 px, e é o que o código usa (DD-056) |
 | Título de tela | Oswald 700 | `--ckm-font-size-3xl` (2rem) | caixa alta, `letter-spacing: 0.04em` |
 | Título de seção | Oswald 700 | `xl` a `2xl` | caixa alta |
 | Aba e botão | Oswald 500 ou 700 | `sm` a `base` | caixa alta, `letter-spacing: 0.06em` |
@@ -201,7 +202,7 @@ direita.
 | `ckm-weight-badge` | §6.4 | Vírgula no peso (DD-018). Final por `is_final`, não por peso 2,0 (ADR-0001). A Final sem brilho (DD-052) |
 | `ckm-discard-badge` | §6.5 | A Final, e não a "Etapa 7", nunca é descartada (ADR-0008). Um selo só, no topo da Geral, e não na linha (DD-030) |
 | `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001). Só a próxima etapa com `--active` (DD-052) |
-| `ckm-countdown` | §6.7 | Nada |
+| `ckm-countdown` | §6.7 | Número em `3xl` e não em `display` (DD-056) |
 | `ckm-segmented-tabs` | §6.8 | Saiu a aba Bônus (DD-017) |
 | `ckm-bottom-nav` | §6.9 | "Ranking dos 30" virou só a classificação |
 | `ckm-app-header` | §6.10 | Nada |
