@@ -10,7 +10,6 @@
 }
 
 .row {
-  box-sizing: border-box;
   display: grid;
   grid-template-columns: var(--ckm-position-badge-size) 3rem 1fr auto;
   gap: var(--ckm-space-3);
@@ -28,6 +27,7 @@
 
 .row--static {
   grid-template-columns: 2.5rem 1fr auto;
+  width: auto;
   cursor: default;
 }
 
