@@ -2,17 +2,21 @@ import { TestBed } from '@angular/core/testing';
 import { RankingRow } from './ranking-row';
 
 describe('RankingRow', () => {
-  async function render(inputs: Record<string, unknown>) {
+  async function renderFixture(inputs: Record<string, unknown>) {
     await TestBed.configureTestingModule({ imports: [RankingRow] }).compileComponents();
     const fixture = TestBed.createComponent(RankingRow);
     fixture.componentRef.setInput('position', 4);
-    fixture.componentRef.setInput('nickname', 'Piloto 04');
+    fixture.componentRef.setInput('name', 'Piloto 04');
     fixture.componentRef.setInput('points', 130);
     for (const [name, value] of Object.entries(inputs)) {
       fixture.componentRef.setInput(name, value);
     }
     await fixture.whenStable();
-    return fixture.nativeElement as HTMLElement;
+    return fixture;
+  }
+
+  async function render(inputs: Record<string, unknown>) {
+    return (await renderFixture(inputs)).nativeElement as HTMLElement;
   }
 
   function changeOf(root: HTMLElement): Element | null {
@@ -37,10 +41,10 @@ describe('RankingRow', () => {
     expect(element?.getAttribute('aria-label')).toBeNull();
   });
 
-  it('writes the position, the nickname and the whole points', async () => {
+  it('writes the position, the name and the whole points', async () => {
     const root = await render({});
     expect(root.querySelector('.position')?.textContent.trim()).toBe('4º');
-    expect(root.querySelector('.nickname')?.textContent).toBe('Piloto 04');
+    expect(root.querySelector('.name')?.textContent).toBe('Piloto 04');
     expect(root.querySelector('.points')?.textContent).toContain('130');
   });
 
@@ -67,10 +71,10 @@ describe('RankingRow', () => {
   });
 
   it('lists the bonuses of the last stage', async () => {
-    const root = await render({ bonuses: ['Pole +2', 'Volta + rápida +2'] });
+    const root = await render({ bonuses: ['Pole +2', 'Volta mais rápida +2'] });
     expect(Array.from(root.querySelectorAll('.bonus')).map((bonus) => bonus.textContent)).toEqual([
       'Pole +2',
-      'Volta + rápida +2',
+      'Volta mais rápida +2',
     ]);
   });
 
@@ -84,5 +88,57 @@ describe('RankingRow', () => {
     const root = await render({ expanded: true });
     expect(root.querySelector('.details')).not.toBeNull();
     expect(root.querySelector('button')?.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  describe('the two variants, by name', () => {
+    it('is the standings row by default: a button that opens, with the change column, on the flat card', async () => {
+      const fixture = await renderFixture({});
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector('button.row')).not.toBeNull();
+      expect(root.querySelector('.change')).not.toBeNull();
+      expect(root.classList.contains('ckm-steel-card')).toBe(false);
+    });
+
+    it('is the stage row with variant "stage": a plain line, with no change column, on the steel card', async () => {
+      const fixture = await renderFixture({ variant: 'stage' });
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector('button')).toBeNull();
+      expect(root.querySelector('.row--stage')).not.toBeNull();
+      expect(root.querySelector('.change')).toBeNull();
+      expect(root.classList.contains('ckm-steel-card')).toBe(true);
+    });
+  });
+
+  describe('as a row that does not open, like the one of a single stage', () => {
+    it('is not a button, so nothing says it can be expanded, and it has no column for the change', async () => {
+      const root = await render({ variant: 'stage' });
+      expect(root.querySelector('button')).toBeNull();
+      expect(root.querySelector('[aria-expanded]')).toBeNull();
+      expect(root.querySelector('.change')).toBeNull();
+      expect(root.querySelector('.name')?.textContent).toBe('Piloto 04');
+    });
+
+    it('does not show the details, even if asked to', async () => {
+      expect((await render({ variant: 'stage', expanded: true })).querySelector('.details')).toBeNull();
+    });
+
+    it('leaves the position empty, with no badge colour, for who has none', async () => {
+      const root = await render({ variant: 'stage', position: null });
+      expect(root.querySelector('.position')?.textContent.trim()).toBe('');
+      expect(root.querySelector('.position')?.className).not.toContain('position--');
+    });
+
+    it('writes the note under the name, such as "Faltou"', async () => {
+      const root = await render({ variant: 'stage', position: null, note: 'Faltou' });
+      expect(root.querySelector('.note')?.textContent).toBe('Faltou');
+    });
+  });
+
+  it('shows no note when there is none', async () => {
+    expect((await render({})).querySelector('.note')).toBeNull();
+  });
+
+  it('reads the change of one place with the singular, and of more with the plural', async () => {
+    expect(changeOf(await render({ change: 1 }))?.getAttribute('aria-label')).toBe('Subiu 1 posição');
   });
 });

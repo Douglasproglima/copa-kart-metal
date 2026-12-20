@@ -36,7 +36,7 @@ export function toStandingsInput(data: ChampionshipData): StandingsInput {
     stages: data.stages.map(toStageInput),
     drivers: data.drivers.map((driver) => ({
       id: String(driver.id),
-      nickname: driver.nickname,
+      name: driver.name,
       drawOrder: driver.drawOrder,
     })),
     results: data.results.map(toResultInput),

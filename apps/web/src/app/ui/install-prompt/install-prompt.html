@@ -1,6 +1,6 @@
 <section class="prompt" aria-label="Instalar o app">
   @if (platform() === 'android') {
-    <p class="prompt__text">Instale o Copa Kart Metal na tela inicial para abrir com um toque.</p>
+    <p class="prompt__text">Coloque o app na tela inicial do celular e abra com um toque.</p>
     <ckm-button (click)="install.emit()">Instalar</ckm-button>
   } @else {
     <p class="prompt__text">

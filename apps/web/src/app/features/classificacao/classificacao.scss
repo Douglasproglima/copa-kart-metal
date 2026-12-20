@@ -13,22 +13,25 @@ ckm-segmented-tabs {
   gap: var(--ckm-space-3);
   align-items: center;
   justify-content: space-between;
+  min-height: var(--ckm-touch-min);
   margin-bottom: var(--ckm-space-4);
-  padding: var(--ckm-space-4);
+  padding: var(--ckm-space-2) var(--ckm-space-3);
 }
 
-.next__label {
-  margin: 0;
-  color: var(--ckm-text-secondary);
-  font-size: var(--ckm-font-size-sm);
-}
-
-.next__title {
+.next__text {
+  min-width: 0;
   margin: 0;
   font-family: var(--ckm-font-heading);
   font-weight: var(--ckm-font-weight-bold);
-  font-size: var(--ckm-font-size-lg);
+  font-size: var(--ckm-font-size-base);
   text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.bonus-source {
+  margin: 0 0 var(--ckm-space-3);
+  color: var(--ckm-text-secondary);
+  font-size: var(--ckm-font-size-sm);
 }
 
 .discard {
@@ -70,78 +73,5 @@ ckm-segmented-tabs {
 
 .stage-points__tag {
   color: var(--ckm-text-secondary);
-  font-size: var(--ckm-font-size-sm);
-}
-
-.stage-choice {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ckm-space-1);
-  margin-bottom: var(--ckm-space-3);
-}
-
-.stage-choice__label {
-  color: var(--ckm-text-secondary);
-  font-size: var(--ckm-font-size-sm);
-}
-
-.stage-choice__select {
-  min-height: var(--ckm-touch-min);
-  padding-inline: var(--ckm-space-3);
-  border: 1px solid var(--ckm-border-input);
-  border-radius: var(--ckm-radius-md);
-  background-color: var(--ckm-bg-surface);
-  color: var(--ckm-text-primary);
-  font-family: var(--ckm-font-body);
-  font-size: var(--ckm-font-size-base);
-}
-
-.stage-row {
-  display: grid;
-  grid-template-columns: 2.5rem 1fr auto;
-  gap: var(--ckm-space-3);
-  align-items: center;
-  min-height: var(--ckm-touch-min);
-  padding: var(--ckm-space-3);
-}
-
-.stage-row__position {
-  font-family: var(--ckm-font-heading);
-  font-weight: var(--ckm-font-weight-bold);
-  font-size: var(--ckm-font-size-lg);
-}
-
-.stage-row__identity {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.stage-row__nickname {
-  font-weight: var(--ckm-font-weight-bold);
-  font-size: var(--ckm-font-size-lg);
-  overflow-wrap: anywhere;
-}
-
-.stage-row__missing {
-  color: var(--ckm-text-secondary);
-  font-size: var(--ckm-font-size-sm);
-}
-
-.stage-row__bonus {
-  color: var(--ckm-accent);
-  font-size: var(--ckm-font-size-sm);
-}
-
-.stage-row__points {
-  font-family: var(--ckm-font-heading);
-  font-weight: var(--ckm-font-weight-bold);
-  font-size: var(--ckm-font-size-xl);
-}
-
-.stage-row__unit {
-  color: var(--ckm-text-secondary);
-  font-family: var(--ckm-font-body);
-  font-weight: var(--ckm-font-weight-regular);
   font-size: var(--ckm-font-size-sm);
 }

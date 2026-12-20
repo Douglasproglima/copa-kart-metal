@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { isChampionshipOver, podiumSteps } from '@copa-kart-metal/shared';
 import { APP_TITLE } from '../../layout/page-title.strategy';
 import { ChampionshipStore } from '../../state/championship-store';
 import { confirmedDriversOf } from '../../state/confirmed-drivers';
@@ -9,6 +10,9 @@ import { EmptyState } from '../../ui/empty-state/empty-state';
 import { ErrorState } from '../../ui/error-state/error-state';
 import { Skeleton } from '../../ui/skeleton/skeleton';
 import { StageCard, toStageCardView } from '../../ui/stage-card/stage-card';
+
+const PODIUM_HEADING = 'Pódio até agora';
+const CHAMPIONS_HEADING = 'Campeões do campeonato';
 
 @Component({
   selector: 'ckm-inicio',
@@ -33,15 +37,30 @@ export class Inicio {
   });
 
   protected readonly featured = computed(() => {
-    const stage = this.store.nextStage() ?? this.stages().find((candidate) => candidate.status === 'upcoming');
-    if (stage === undefined) {
+    const nextStage = this.store.nextStage();
+    const stage = nextStage ?? this.store.undatedStage();
+    if (stage === null) {
       return null;
     }
     const state = this.store.state();
     const confirmed = state.status === 'ready' ? confirmedDriversOf(stage.id, state.snapshot) : null;
     return {
-      card: toStageCardView(stage, { isNext: true, winnerNickname: null, confirmed }),
+      card: toStageCardView(stage, { isNext: nextStage !== null, winnerName: null, confirmed }),
       startsAt: stage.startsAt,
+    };
+  });
+
+  protected readonly podium = computed(() => {
+    const lastFinished = this.store.lastFinishedStage();
+    const rows = this.store.standings()?.rows ?? [];
+    if (lastFinished === null || rows.length === 0) {
+      return null;
+    }
+    const over = isChampionshipOver(this.stages());
+    return {
+      heading: over ? CHAMPIONS_HEADING : PODIUM_HEADING,
+      afterStageTitle: over ? null : lastFinished.title,
+      steps: podiumSteps(rows),
     };
   });
 

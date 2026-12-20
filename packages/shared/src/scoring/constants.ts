@@ -1,5 +1,5 @@
 export const TOP_FIVE_BASE_POINTS: readonly number[] = [35, 32, 30, 28, 26];
-export const SIXTH_PLACE_BASE_REFERENCE = 31;
+export const BASE_POINTS_AT_POSITION_ZERO = 31;
 export const MINIMUM_BASE_POINTS = 1;
 
 export const WEIGHT_TENTHS_PER_UNIT = 10;

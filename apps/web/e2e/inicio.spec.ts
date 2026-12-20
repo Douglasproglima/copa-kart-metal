@@ -24,12 +24,17 @@ function finalRow(id: number, startsAt: string) {
   return { ...stageRow(id, 'upcoming', startsAt), title: 'Final', weight: 2.0, is_final: true };
 }
 
-async function serveStages(page: Page, stages: object[]): Promise<void> {
+interface ServedLists {
+  readonly drivers?: object[];
+  readonly race_results?: object[];
+}
+
+async function serveStages(page: Page, stages: object[], lists: ServedLists = {}): Promise<void> {
   const tables: Record<string, object[]> = {
     championships: [{ id: 1, name: 'Copa do teste' }],
     stages,
-    drivers: [{ id: 1, nickname: 'Piloto 01', photo_path: null, draw_order: null }],
-    race_results: [],
+    drivers: lists.drivers ?? [{ id: 1, nickname: 'Piloto 01', first_name: null, photo_path: null, draw_order: null }],
+    race_results: lists.race_results ?? [],
   };
   await page.route(`${localSupabaseRestUrl}/*`, async (route) => {
     const table = new URL(route.request().url()).pathname.split('/').pop() ?? '';
@@ -49,11 +54,59 @@ test.describe('tela Início, com o seed', () => {
 
   test('shows the next stage with its place, date, weight and a countdown', async ({ page }) => {
     const card = page.locator('.next');
-    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Etapa 5');
+    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Etapa');
+    await expect(card.getByRole('heading', { level: 2 })).toHaveAccessibleName('Etapa 5');
+    await expect(card.locator('.card__number')).toHaveText('5');
     await expect(card).toContainText('Kartódromo Exemplo');
     await expect(card).toContainText('13/03 às 18:00');
     await expect(card.locator('ckm-weight-badge')).toContainText('Peso 1,5x');
     await expect(card.locator('ckm-countdown [role="timer"]')).toHaveAttribute('aria-label', /^Faltam \d+ dias?, /);
+  });
+
+  test('shows the podium of the standings after the last finished stage, in the order of the Classificação', async ({
+    page,
+  }) => {
+    const podium = page.locator('.podium');
+    await expect(podium.getByRole('heading', { level: 2 })).toHaveText('Pódio até agora');
+    await expect(podium).toContainText('Depois da Etapa 3');
+    await expect(podium.locator('.podium__base')).toHaveText(['1º', '2º', '3º']);
+    const podiumNames = await podium.locator('.podium__name').allTextContents();
+    await page.goto('classificacao');
+    await expect(page.locator('ckm-ranking-row').first()).toBeVisible();
+    const standingsNames = await page.locator('ckm-ranking-row .name').allTextContents();
+    expect(podiumNames).toEqual(standingsNames.slice(0, 3));
+  });
+
+  test('writes the podium points like the standings does: big number in the heading font, small pts beside it', async ({
+    page,
+  }) => {
+    const style = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((element) => {
+          const computed = getComputedStyle(element);
+          return { family: computed.fontFamily, weight: computed.fontWeight, size: parseFloat(computed.fontSize) };
+        });
+    const podiumPoints = await style('.podium__points');
+    const podiumUnit = await style('.podium__unit');
+    expect(podiumPoints.family).toContain('Oswald');
+    expect(podiumPoints.weight).toBe('700');
+    expect(podiumUnit.size).toBeLessThan(podiumPoints.size);
+    await page.goto('classificacao');
+    await expect(page.locator('ckm-ranking-row').first()).toBeVisible();
+    const rowPoints = await style('ckm-ranking-row .points');
+    expect(podiumPoints.size).toBe(rowPoints.size);
+    expect(podiumPoints.family).toBe(rowPoints.family);
+  });
+
+  test('puts the podium below the next stage and above the discard badge, with a single glow on the screen', async ({
+    page,
+  }) => {
+    const top = async (selector: string) => (await page.locator(selector).first().boundingBox())?.y ?? 0;
+    expect(await top('.next')).toBeLessThan(await top('.podium'));
+    expect(await top('.podium')).toBeLessThan(await top('ckm-discard-badge'));
+    await expect(page.locator('.ckm-steel-card--active')).toHaveCount(1);
   });
 
   test('uses the name of the current championship, from the database, as the title', async ({ page }) => {
@@ -90,10 +143,10 @@ test.describe('tela Início, com o seed', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const items = page.locator('.confirmed__list li');
     await expect(items).toHaveCount(21);
-    await expect(items.first()).toHaveText('Piloto 01');
+    await expect(items.first()).toHaveText('Ana Paula');
     await expect(page.locator('.confirmed__list')).not.toContainText('Piloto 18');
     await expect(page.locator('.confirmed__note')).toHaveText(
-      /^Lista sujeita a alteração\. Atualizada em \d{2}\/\d{2}, \d{1,2}h(\d{2})?\.$/,
+      /^A lista pode mudar\. Atualizada em \d{2}\/\d{2}, às \d{1,2}h(\d{2})?\.$/,
     );
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -130,11 +183,119 @@ test.describe('tela Início, com o seed', () => {
 });
 
 test.describe('tela Início, com dados fabricados', () => {
+  const longNames = ['Maximiliano-Alexandrino', 'Bartolomeu-Desembargador', 'Cristovao-Montenegrino'];
+  const resultOf = (driverId: number, position: number) => ({
+    stage_id: 1,
+    driver_id: driverId,
+    completed: true,
+    finish_position: position,
+    pole: false,
+    fastest_lap: false,
+    kart_number: null,
+  });
+
+  test('keeps the podium inside the screen at 320px, with long nicknames', async ({ page }, testInfo) => {
+    await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'upcoming', '2099-04-24T21:00:00+00:00')], {
+      drivers: longNames.map((nickname, index) => ({
+        id: index + 1,
+        nickname,
+        first_name: null,
+        photo_path: null,
+        draw_order: null,
+      })),
+      race_results: longNames.map((_, index) => resultOf(index + 1, index + 1)),
+    });
+    await page.setViewportSize(narrowestViewport);
+    await page.goto('inicio');
+    await expect(page.locator('.podium__name')).toHaveText(longNames);
+    await expectNoHorizontalScroll(page);
+    await page.screenshot({ path: testInfo.outputPath(`inicio-podio-320-${testInfo.project.name}.png`) });
+  });
+
+  const podiumLists = {
+    drivers: longNames.map((nickname, index) => ({
+      id: index + 1,
+      nickname,
+      first_name: null,
+      photo_path: null,
+      draw_order: null,
+    })),
+    race_results: longNames.map((_, index) => resultOf(index + 1, index + 1)),
+  };
+
+  test('names the podium "Pódio até agora" while the Final is not finished', async ({ page }) => {
+    await serveStages(page, [stageRow(1, 'finished', null), finalRow(2, '2099-04-24T21:00:00+00:00')], podiumLists);
+    await page.goto('inicio');
+    await expect(page.locator('.podium h2')).toHaveText('Pódio até agora');
+    await expect(page.locator('.podium__after')).toHaveText('Depois da Etapa 1');
+  });
+
+  test('names the podium "Campeões do campeonato" once the Final is finished', async ({ page }) => {
+    const finalFinished = { ...finalRow(2, '2099-04-24T21:00:00+00:00'), status: 'finished' };
+    await serveStages(page, [stageRow(1, 'finished', null), finalFinished], podiumLists);
+    await page.goto('inicio');
+    await expect(page.locator('.podium h2')).toHaveText('Campeões do campeonato');
+    await expect(page.locator('.podium__after')).toHaveCount(0);
+  });
+
+  test('names the podium "Campeões do campeonato" when the Final was cancelled, with "O campeonato terminou"', async ({
+    page,
+  }) => {
+    const finalCancelled = { ...finalRow(2, '2099-04-24T21:00:00+00:00'), status: 'cancelled' };
+    await serveStages(page, [stageRow(1, 'finished', null), finalCancelled], podiumLists);
+    await page.goto('inicio');
+    await expect(page.locator('.podium h2')).toHaveText('Campeões do campeonato');
+    await expect(page.locator('.next h2')).toHaveText('O campeonato terminou');
+    await expect(page.locator('.podium__after')).toHaveCount(0);
+  });
+
+  test('names the podium "Campeões do campeonato" at the end of a championship with no Final', async ({ page }) => {
+    await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'finished', null)], podiumLists);
+    await page.goto('inicio');
+    await expect(page.locator('.podium h2')).toHaveText('Campeões do campeonato');
+    await expect(page.locator('.podium__after')).toHaveCount(0);
+  });
+
+  test('draws one step per position, with the names that tie stacked and the "empate" tag, inside 320px', async ({
+    page,
+  }) => {
+    const names = ['Maximiliano-Alexandrino', 'Bartolomeu-Desembargador', 'Cristovao-Montenegrino'];
+    await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'upcoming', '2099-04-24T21:00:00+00:00')], {
+      drivers: names.map((nickname, index) => ({
+        id: index + 1,
+        nickname,
+        first_name: null,
+        photo_path: null,
+        draw_order: null,
+      })),
+      race_results: [resultOf(1, 1), resultOf(2, 1), resultOf(3, 3)],
+    });
+    await page.setViewportSize(narrowestViewport);
+    await page.goto('inicio');
+    await expect(page.locator('.podium__step--1 .podium__name')).toHaveText([
+      'Bartolomeu-Desembargador',
+      'Maximiliano-Alexandrino',
+    ]);
+    await expect(page.locator('.podium__step--1 .podium__tie')).toHaveText('empate');
+    await expect(page.locator('.podium__step--2')).toHaveCount(0);
+    await expect(page.locator('.podium__step--3 .podium__name')).toHaveText('Cristovao-Montenegrino');
+    await expect(page.locator('.podium__tie')).toHaveCount(1);
+    await expectNoHorizontalScroll(page);
+  });
+
+  test('does not show the podium before the first stage is finished', async ({ page }) => {
+    await serveStages(page, [stageRow(1, 'upcoming', '2099-04-24T21:00:00+00:00')]);
+    await page.goto('inicio');
+    await expect(page.locator('.next')).toBeVisible();
+    await expect(page.locator('.podium')).toHaveCount(0);
+  });
+
   test('says "Data a definir", with no countdown, for an upcoming stage without a date', async ({ page }) => {
     await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'upcoming', null)]);
     await page.goto('inicio');
     await expect(page.locator('.next')).toContainText('Data a definir');
     await expect(page.locator('ckm-countdown')).toHaveCount(0);
+    await expect(page.locator('.ckm-steel-card--active')).toHaveCount(0);
   });
 
   test('writes the name the database gives, not a fixed text', async ({ page }) => {
@@ -148,6 +309,17 @@ test.describe('tela Início, com dados fabricados', () => {
     await page.goto('inicio');
     await expect(page.locator('.next .ckm-steel-card--active')).toHaveCount(1);
     await expect(page.locator('.next').getByRole('heading', { level: 2 })).toHaveText('Final');
+  });
+
+  test('takes the number of the Final from the stage number, so the championship may have more or less than seven', async ({
+    page,
+  }) => {
+    await serveStages(page, [{ ...finalRow(1, '2099-04-24T21:00:00+00:00'), stage_number: 9 }]);
+    await page.goto('inicio');
+    const heading = page.locator('.next').getByRole('heading', { level: 2 });
+    await expect(heading).toHaveText('Final');
+    await expect(heading).toHaveAccessibleName('Final, etapa 9');
+    await expect(page.locator('.next .card__number')).toHaveText('9');
   });
 
   test('says the championship is over when there is no stage left', async ({ page }) => {
@@ -166,7 +338,9 @@ test.describe('tela Início, com a leitura dos confirmados falhando', () => {
     await page.setViewportSize(phoneViewport);
     await page.goto('inicio');
     const card = page.locator('.next');
-    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Etapa 5');
+    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Etapa');
+    await expect(card.getByRole('heading', { level: 2 })).toHaveAccessibleName('Etapa 5');
+    await expect(card.locator('.card__number')).toHaveText('5');
     await expect(page.locator('ckm-countdown')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Ver a classificação' })).toBeVisible();
     await expect(page.getByRole('button', { name: /pilotos confirmados/ })).toHaveCount(0);

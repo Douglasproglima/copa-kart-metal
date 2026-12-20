@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/tela-inicio.png" alt="Tela Início, com a próxima corrida, a contagem regressiva e a lista dos pilotos confirmados aberta" width="200">
+  <img src="docs/images/tela-inicio.png" alt="Tela Início, com a próxima corrida, a contagem regressiva, os pilotos confirmados e o pódio até agora" width="200">
   <img src="docs/images/tela-classificacao.png" alt="Tela Classificação, aba Geral, com a variação de posição e os bônus" width="200">
   <img src="docs/images/etapas-390x844.png" alt="Tela Etapas, com o cartão de cada etapa" width="200">
   <img src="docs/images/regras-390x844.png" alt="Tela Regras, com a tabela de pontos por peso" width="200">
@@ -37,11 +37,15 @@ edição.
 
 O app tem quatro telas, na barra inferior:
 
-- **Início:** o nome do campeonato, a próxima corrida, com o peso, a contagem regressiva e os pilotos confirmados. Tocar em "N pilotos confirmados" abre a lista com os apelidos, e embaixo dela a hora da última mudança do admin.
-- **Classificação:** a classificação geral, com o descarte aplicado, e o resultado de cada etapa. Tocar num piloto abre, na
+- **Início:** o nome do campeonato, a próxima corrida, com o peso, a contagem regressiva e os pilotos confirmados, e, depois da primeira etapa concluída, o pódio até agora, com um degrau por posição, que vira "Campeões do campeonato" quando não há mais etapa marcada. Quem empata fica no mesmo degrau, com o selo "empate". Tocar em "N pilotos confirmados" abre a lista com o nome de cada piloto, e embaixo dela a hora da última mudança do admin.
+- **Classificação:** a próxima corrida numa faixa de uma linha, a classificação geral, com o descarte aplicado e explicado em uma frase, com o link para as Regras, e o resultado de cada etapa, com o ouro, a prata e o bronze do pódio. A Geral diz de qual etapa são os bônus. Tocar num piloto abre, na
   própria lista, a posição, os pontos e os bônus dele em cada etapa, com a etapa descartada riscada.
 - **Etapas:** a lista das etapas do campeonato, com data, peso e situação. O card da próxima etapa tem a mesma lista de confirmados.
 - **Regras:** os pontos por posição e o regulamento.
+
+<p align="center">
+  <img src="docs/images/podio-empate-390x844.png" alt="Card do pódio no Início, com dois pilotos empatados no 2º degrau, um nome por linha e o selo empate" width="360">
+</p>
 
 Os pontos, o descarte e o desempate são calculados no próprio aparelho, a partir dos dados brutos do campeonato.
 
@@ -142,14 +146,26 @@ mostrá-lo. Enquanto isso, o app continua no campeonato anterior.
 Na tabela `drivers`, uma linha por piloto do campeonato:
 
 - `championship_id`: o `id` do campeonato. Veja o `id` na coluna `id` da tabela `championships`.
-- `nickname`: o apelido. É o único nome que o app mostra, e não se repete dentro do campeonato.
+- `nickname`: o apelido. Pode ficar vazio, se o piloto tem o primeiro nome. Não se repete dentro do campeonato.
+- `first_name`: só o primeiro nome, de 1 a 20 caracteres e sem espaço no começo nem no fim. Pode ficar vazio. Nome
+  composto, como "Ana Paula", é aceito. Nunca o sobrenome nem o nome completo, porque tudo o que o app mostra é público.
+  Quem não tem apelido precisa do primeiro nome, e dois pilotos sem apelido não podem ter o mesmo primeiro nome no
+  campeonato.
 - `photo_path`: deixe vazio. A foto só entra com o ok da pessoa.
 - `draw_order`: deixe vazio. Veja o sorteio, mais abaixo.
+
+O app escreve o piloto assim, em todas as telas:
+
+| `nickname` | `first_name` | Na tela |
+|---|---|---|
+| Trovão | Carlos | Trovão (Carlos) |
+| Trovão | vazio | Trovão |
+| vazio | Carlos | Carlos |
 
 O mesmo amigo em dois campeonatos são dois cadastros.
 
 <p align="center">
-  <img src="docs/images/admin-drivers.png" alt="Tabela drivers no Table Editor, com pilotos de exemplo" width="900">
+  <img src="docs/images/admin-drivers.png" alt="Tabela drivers no Table Editor, com as colunas nickname e first_name e pilotos de exemplo, um sem apelido" width="900">
 </p>
 
 ### 3. Cadastrar as etapas
@@ -237,6 +253,11 @@ De onde vem cada dado:
 Só depois de lançar todas as linhas, mude o `status` da etapa para `finished`. Etapa `upcoming` ou `cancelled` não
 pontua, mesmo com resultado lançado.
 
+Depois de fechar a etapa, gere a cópia dos dados, que o app mostra quando o Supabase está fora do ar. Pelo celular, no
+app do GitHub ou no navegador, abra o repositório `copa-kart-metal-site`, toque em Actions, depois em Pages, e em Run
+workflow. Leva menos de um minuto. Faça o mesmo depois de qualquer mudança que o piloto vê: os confirmados, uma etapa
+cancelada ou o sorteio.
+
 ### 6. Confirmar os pilotos de uma etapa
 
 A lista que o piloto vê no card da próxima etapa vem da tabela `stage_entries`, uma linha por piloto e etapa:
@@ -250,7 +271,7 @@ A lista que o piloto vê no card da próxima etapa vem da tabela `stage_entries`
 O app só mostra a lista da próxima etapa, a primeira `upcoming` com data.
 
 <p align="center">
-  <img src="docs/images/etapas-confirmados-390x844.png" alt="Card da próxima etapa na tela Etapas, com a lista dos 21 pilotos confirmados aberta e a linha Lista sujeita a alteração" width="360">
+  <img src="docs/images/etapas-confirmados-390x844.png" alt="Card da próxima etapa na tela Etapas, com a lista dos 21 pilotos confirmados aberta e a nota A lista pode mudar" width="360">
 </p>
 
 ### 7. Cancelar uma etapa
@@ -268,14 +289,47 @@ sem número, a apuração os mantém na mesma posição.
 O plano grátis do Supabase pausa o projeto depois de dias sem uso. Para reativar, abra o painel, entre no projeto e use o
 botão de restaurar.
 
+Enquanto o projeto está pausado, o app lê uma cópia dos dados, publicada junto com o site a cada vez que o admin roda o
+Pages do site (passo 5), em `https://douglasproglima.github.io/copa-kart-metal-site/dados/snapshot.json`. Ele mostra o
+aviso "Mostrando os dados de 19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia. O
+que o admin lança depois dessa hora só aparece quando o projeto voltar. Se o admin esqueceu de rodar o Pages depois do
+último lançamento, a cópia mostra o dado de antes dele. Se nem o projeto nem a cópia responderem, o app mostra uma tela
+de erro.
+
+<p align="center">
+  <img src="docs/images/aviso-copia.png" alt="Tela Início com o aviso de que os dados vêm da cópia, e a hora dela" width="360">
+</p>
+
+## DevOps
+
+O que publica o app, aplica as mudanças do banco e mantém tudo de pé. O detalhe de cada peça está no
+[`docs/plano/deploy.md`](docs/plano/deploy.md).
+
+| Ferramenta | Para que serve |
+|---|---|
+| GitHub Actions, `ci.yml` | Roda lint, formato, testes, build, e2e, os testes do banco e o `npm audit` em toda PR |
+| GitHub Actions, `deploy.yml` | A cada release na `main`: aplica as migrations, publica o app e confere o endereço no ar |
+| GitHub Pages | Hospeda o app em `douglasproglima.github.io/copa-kart-metal/` |
+| Environment `supabase-production` | Segura a migration até o dono aprovar na tela do GitHub. É onde fica a senha do banco |
+| Supabase CLI | Confere o banco de produção contra as migrations e aplica as novas |
+| cron-job.org | Lê o banco duas vezes por dia, para o plano grátis do Supabase não pausar o projeto |
+| GitHub Actions, `keep-alive.yml` | A mesma leitura, pelo GitHub. Fica no repositório para quando o agendamento do GitHub voltar a rodar |
+| Pages do `copa-kart-metal-site` | Publica a cópia dos dados que o app mostra quando o Supabase está fora do ar. O admin roda depois de fechar cada etapa |
+| Dependabot | Avisa toda semana das versões novas de pacotes e de actions |
+| Cloudflare Tunnel (`cloudflared`) | Abre um link temporário para o dono testar uma versão no celular antes da release |
+| actionlint | Confere os workflows na máquina, antes de cada PR que mexe neles |
+
+Nenhuma chave secreta fica no repositório. A senha do banco existe só no Environment do GitHub, e a chave que o app
+usa é a publicável, que é pública por desenho: quem protege os dados é a RLS do Supabase.
+
 ## Limitações
 
 - O app só lê. O resultado de cada etapa é digitado à mão pelo admin, no painel do Supabase. Não há importação do site do
   kartódromo.
 - Não há login, tela de edição, tema claro nem notificação.
-- Os dados são públicos. O app mostra só o apelido dos pilotos.
-- O plano grátis do Supabase pausa o projeto depois de dias sem uso. Enquanto ele está pausado, o app mostra a última
-  classificação guardada no aparelho, ou uma tela de erro, se nunca abriu antes.
+- Os dados são públicos. O app mostra o apelido e o primeiro nome dos pilotos, nunca o sobrenome.
+- O plano grátis do Supabase pausa o projeto depois de dias sem uso. Enquanto ele está pausado, o app mostra a cópia dos
+  dados, com a hora dela, ou uma tela de erro, se a cópia também não responder.
 - Cada leitura traz até 1000 linhas por tabela. Um campeonato de 35 pilotos e 7 etapas usa uma fração disso.
 - A tela mostra o campeonato marcado como atual. Os outros campeonatos ficam no banco, mas o app não os lista.
 

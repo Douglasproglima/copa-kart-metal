@@ -1,9 +1,11 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { expectNoHorizontalScroll } from './support/horizontal-scroll';
+import { expectNoOverlap } from './support/overlap';
 import { failTheConfirmedDriversRead } from './support/supabase-rest';
 
 const phoneViewport = { width: 390, height: 844 };
+const zoomed200Viewport = { width: 195, height: 844 };
 
 test.describe('tela Etapas, com o seed', () => {
   test.beforeEach(async ({ page }) => {
@@ -12,12 +14,52 @@ test.describe('tela Etapas, com o seed', () => {
     await expect(page.locator('ckm-stage-card')).toHaveCount(7);
   });
 
-  test('lists the seven stages of the current championship in order', async ({ page }) => {
-    const titles = await page.locator('ckm-stage-card [role="heading"]').allTextContents();
-    expect(titles).toEqual(['Etapa 1', 'Etapa 2', 'Etapa 3', 'Etapa 4', 'Etapa 5', 'Etapa 6', 'Final']);
+  test('lists the seven stages of the current championship in order, with the big number and one word beside it', async ({
+    page,
+  }) => {
+    const cards = page.locator('ckm-stage-card');
+    await expect(cards.locator('.card__number')).toHaveText(['1', '2', '3', '4', '5', '6', '7']);
+    await expect(cards.getByRole('heading')).toHaveText([
+      'Etapa',
+      'Etapa',
+      'Etapa',
+      'Etapa',
+      'Etapa',
+      'Etapa',
+      'Final',
+    ]);
   });
 
-  test('shows the winner of each finished stage by nickname', async ({ page }) => {
+  test('lets the screen reader hear the number with the word, and the Final with its number', async ({ page }) => {
+    const headings = page.locator('ckm-stage-card').getByRole('heading');
+    await expect(headings.first()).toHaveAccessibleName('Etapa 1');
+    await expect(headings.nth(5)).toHaveAccessibleName('Etapa 6');
+    await expect(headings.nth(6)).toHaveAccessibleName('Final, etapa 7');
+  });
+
+  test('puts the weight badge under the word, with nothing on top of anything, at 195px (200% zoom over 390px)', async ({
+    page,
+  }) => {
+    await page.setViewportSize(zoomed200Viewport);
+    await page.reload();
+    await expect(page.locator('ckm-stage-card')).toHaveCount(7);
+    for (const index of [0, 3, 4, 6]) {
+      const card = page.locator('ckm-stage-card').nth(index);
+      await card.scrollIntoViewIfNeeded();
+      await expectNoOverlap([
+        card.locator('.card__number'),
+        card.getByRole('heading'),
+        card.locator('ckm-weight-badge'),
+        card.locator('.card__body'),
+      ]);
+      const word = await card.getByRole('heading').boundingBox();
+      const badge = await card.locator('ckm-weight-badge').boundingBox();
+      expect(badge?.y).toBeGreaterThanOrEqual((word?.y ?? 0) + (word?.height ?? 0));
+    }
+    await expectNoHorizontalScroll(page);
+  });
+
+  test('shows the winner of each finished stage by name', async ({ page }) => {
     for (const index of [0, 1, 2]) {
       await expect(page.locator('ckm-stage-card').nth(index)).toContainText(/Vencedor: Piloto \d{2}/);
     }
@@ -77,10 +119,10 @@ test.describe('tela Etapas, com o seed', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const items = page.locator('.confirmed__list li');
     await expect(items).toHaveCount(21);
-    await expect(items.first()).toHaveText('Piloto 01');
+    await expect(items.first()).toHaveText('Ana Paula');
     await expect(page.locator('.confirmed__list')).not.toContainText('Piloto 18');
     await expect(page.locator('.confirmed__note')).toHaveText(
-      /^Lista sujeita a alteração\. Atualizada em \d{2}\/\d{2}, \d{1,2}h(\d{2})?\.$/,
+      /^A lista pode mudar\. Atualizada em \d{2}\/\d{2}, às \d{1,2}h(\d{2})?\.$/,
     );
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');

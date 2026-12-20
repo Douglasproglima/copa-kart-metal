@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const phoneViewport = { width: 390, height: 844 };
@@ -6,6 +6,22 @@ const minimumMilliseconds = 4000;
 const frameTimesInMilliseconds = [250, 1000, 1800];
 const slackInMilliseconds = 15_000;
 const framePadding = { sides: 48, top: 160, bottom: 48 };
+const crestShareOfWidth = 0.75;
+const crestShareOfHeight = 0.6;
+const formerCrestCapInPixels = 22 * 16;
+const largeSystemFontInPixels = 32;
+
+async function crestLayoutSize(page: Page): Promise<{ width: number; height: number }> {
+  await expect(page.locator('.splash__crest-box')).toBeVisible();
+  return page.locator('.splash__crest-box').evaluate((box) => ({
+    width: (box as HTMLElement).offsetWidth,
+    height: (box as HTMLElement).offsetHeight,
+  }));
+}
+
+async function splashOverflowsTheScreen(page: Page): Promise<boolean> {
+  return page.locator('.splash').evaluate((splash) => splash.scrollWidth > splash.clientWidth);
+}
 
 test.describe('abertura animada', () => {
   test.use({ reducedMotion: 'no-preference' });
@@ -50,6 +66,42 @@ test.describe('abertura animada', () => {
     expect(blocking.map((violation) => violation.id)).toEqual([]);
   });
 
+  test('makes the crest 75% of the width of a phone screen', async ({ page }) => {
+    await page.goto('inicio', { waitUntil: 'commit' });
+    const { width } = await crestLayoutSize(page);
+    expect(Math.abs(width - phoneViewport.width * crestShareOfWidth)).toBeLessThanOrEqual(1);
+  });
+
+  test('on a wide screen, limits the crest by 60% of the height, with no cap of 22rem', async ({ page }) => {
+    const desktop = { width: 1280, height: 800 };
+    await page.setViewportSize(desktop);
+    await page.goto('inicio', { waitUntil: 'commit' });
+    const { width, height } = await crestLayoutSize(page);
+    expect(Math.abs(height - desktop.height * crestShareOfHeight)).toBeLessThanOrEqual(1);
+    expect(width).toBeGreaterThan(formerCrestCapInPixels);
+  });
+
+  test('keeps the crest, the glow and the sparks inside the screen at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('inicio', { waitUntil: 'commit' });
+    const { width } = await crestLayoutSize(page);
+    expect(width).toBeLessThanOrEqual(320 * crestShareOfWidth + 1);
+    expect(await splashOverflowsTheScreen(page)).toBe(false);
+  });
+
+  test('keeps the crest the same size and inside the screen with the system font at 32px', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'android', 'O Page.setFontSizes do CDP só existe no Chromium');
+    const session = await page.context().newCDPSession(page);
+    await session.send('Page.enable');
+    await session.send('Page.setFontSizes', { fontSizes: { standard: largeSystemFontInPixels } });
+    await page.goto('inicio', { waitUntil: 'commit' });
+    const { width } = await crestLayoutSize(page);
+    expect(Math.abs(width - phoneViewport.width * crestShareOfWidth)).toBeLessThanOrEqual(1);
+    expect(await splashOverflowsTheScreen(page)).toBe(false);
+  });
+
   test('takes three frames of the animation, around the crest', async ({ page }, testInfo) => {
     await page.goto('inicio', { waitUntil: 'commit' });
     await expect(page.getByRole('status', { name: 'Carregando' })).toBeVisible();
@@ -91,6 +143,17 @@ test.describe('abertura para quem pede menos movimento', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('status', { name: 'Carregando' })).toBeHidden();
     expect(Date.now() - start).toBeLessThan(minimumMilliseconds + slackInMilliseconds);
+  });
+
+  test('keeps the crest at 75% of the width, still', async ({ page }) => {
+    await page.setViewportSize(phoneViewport);
+    await page.route('**/chunk-*.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    await page.goto('inicio', { waitUntil: 'commit' });
+    const { width } = await crestLayoutSize(page);
+    expect(Math.abs(width - phoneViewport.width * crestShareOfWidth)).toBeLessThanOrEqual(1);
   });
 
   test('has no beam and no sparks to show', async ({ page }) => {

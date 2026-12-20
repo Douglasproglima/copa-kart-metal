@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ChampionshipStore } from './championship-store';
 
@@ -27,8 +27,8 @@ const STAGE_ROWS = [
   },
 ];
 const DRIVER_ROWS = [
-  { id: 1, nickname: 'Piloto 01', photo_path: null, draw_order: null },
-  { id: 2, nickname: 'Piloto 02', photo_path: null, draw_order: null },
+  { id: 1, nickname: 'Piloto 01', first_name: null, photo_path: null, draw_order: null },
+  { id: 2, nickname: 'Piloto 02', first_name: null, photo_path: null, draw_order: null },
 ];
 const RESULT_ROWS = [
   {
@@ -50,6 +50,14 @@ const RESULT_ROWS = [
     kart_number: null,
   },
 ];
+const COPY_FILE = {
+  generatedAt: '2026-12-19T12:00:00Z',
+  championships: [{ ...CHAMPIONSHIP_ROW, is_current: true }],
+  stages: STAGE_ROWS.map((row) => ({ ...row, championship_id: 2 })),
+  drivers: DRIVER_ROWS.map((row) => ({ ...row, championship_id: 2 })),
+  race_results: RESULT_ROWS.map((row) => ({ ...row, championship_id: 2 })),
+  stage_entries: [],
+};
 const ENTRY_ROWS = [
   { stage_id: 21, driver_id: 1, confirmed: true, updated_at: '2026-12-19T18:00:00+00:00' },
   { stage_id: 21, driver_id: 2, confirmed: false, updated_at: '2026-12-19T19:00:00+00:00' },
@@ -72,6 +80,14 @@ describe('ChampionshipStore', () => {
     flushTable('stage_entries', ENTRY_ROWS, date);
   }
 
+  function copyRequest(): TestRequest {
+    return http.expectOne((candidate) => candidate.url.endsWith('/snapshot.json'));
+  }
+
+  function failTheCopy(): void {
+    copyRequest().flush('not found', { status: 404, statusText: 'Not Found' });
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
@@ -80,6 +96,7 @@ describe('ChampionshipStore', () => {
 
   afterEach(() => {
     http.verify();
+    vi.restoreAllMocks();
   });
 
   it('starts in the loading state, with no standings', () => {
@@ -104,7 +121,7 @@ describe('ChampionshipStore', () => {
     const state = store.state();
     expect(state.status).toBe('ready');
     const standings = store.standings();
-    expect(standings?.rows.map((row) => [row.nickname, row.position, row.total])).toEqual([
+    expect(standings?.rows.map((row) => [row.name, row.position, row.total])).toEqual([
       ['Piloto 01', 1, 37],
       ['Piloto 02', 2, 34],
     ]);
@@ -142,13 +159,37 @@ describe('ChampionshipStore', () => {
 
   it('reports a network error when the project cannot be reached', () => {
     store.load();
-    http.expectOne(() => true).error(new ProgressEvent('error'), { status: 0 });
+    http.expectOne((candidate) => candidate.url.includes('/rest/v1/')).error(new ProgressEvent('error'), { status: 0 });
+    failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'network' });
+  });
+
+  it('reports a network error when the service worker answers 504 for a request made without internet', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    store.load();
+    http
+      .expectOne((candidate) => candidate.url.includes('/rest/v1/'))
+      .flush('', { status: 504, statusText: 'Gateway Timeout' });
+    failTheCopy();
+    expect(store.state()).toEqual({ status: 'error', error: 'network' });
+  });
+
+  it('reports a server error when the same 504 arrives with the browser online', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    store.load();
+    http
+      .expectOne((candidate) => candidate.url.includes('/rest/v1/'))
+      .flush('', { status: 504, statusText: 'Gateway Timeout' });
+    failTheCopy();
+    expect(store.state()).toEqual({ status: 'error', error: 'server' });
   });
 
   it('reports a paused project when the platform answers 540', () => {
     store.load();
-    http.expectOne(() => true).flush('project paused', { status: 540, statusText: 'Project Paused' });
+    http
+      .expectOne((candidate) => candidate.url.includes('/rest/v1/'))
+      .flush('project paused', { status: 540, statusText: 'Project Paused' });
+    failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'paused' });
   });
 
@@ -157,12 +198,17 @@ describe('ChampionshipStore', () => {
     flushTable('championships', [CHAMPIONSHIP_ROW]);
     const first = http.match((candidate) => candidate.url.includes('/rest/v1/')).at(0);
     first?.flush('project paused', { status: 540, statusText: 'Project Paused' });
+    http.match((candidate) => candidate.url.includes('/rest/v1/'));
+    failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'paused' });
   });
 
   it('reports a server error when the project answers with another failure', () => {
     store.load();
-    http.expectOne(() => true).flush('paused', { status: 503, statusText: 'Service Unavailable' });
+    http
+      .expectOne((candidate) => candidate.url.includes('/rest/v1/'))
+      .flush('paused', { status: 503, statusText: 'Service Unavailable' });
+    failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'server' });
   });
 
@@ -173,13 +219,17 @@ describe('ChampionshipStore', () => {
     http
       .expectOne((candidate) => candidate.url.endsWith('/rest/v1/drivers'))
       .flush('error', { status: 500, statusText: 'Error' });
+    http.match((candidate) => candidate.url.includes('/rest/v1/'));
+    failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'server' });
-    http.match(() => true);
   });
 
   it('goes back to loading and recovers when it is loaded again after an error', () => {
     store.load();
-    http.expectOne(() => true).flush('paused', { status: 503, statusText: 'Service Unavailable' });
+    http
+      .expectOne((candidate) => candidate.url.includes('/rest/v1/'))
+      .flush('paused', { status: 503, statusText: 'Service Unavailable' });
+    failTheCopy();
     store.load();
     expect(store.state()).toEqual({ status: 'loading' });
     flushAllTables();
@@ -223,6 +273,145 @@ describe('ChampionshipStore', () => {
     store.load();
     flushAllTables();
     expect(store.nextStage()).toBeNull();
+  });
+
+  describe('data that came but is not valid', () => {
+    const invalidStage = { ...STAGE_ROWS[0], status: 'done' };
+    const nobody = { id: 3, nickname: null, first_name: null, photo_path: null, draw_order: null };
+
+    function loadUntilTheBadTable(table: 'stages' | 'drivers' | 'stage_entries', rows: object[]): void {
+      const good: Record<string, object[]> = {
+        stages: STAGE_ROWS,
+        drivers: DRIVER_ROWS,
+        race_results: RESULT_ROWS,
+        stage_entries: ENTRY_ROWS,
+      };
+      store.load();
+      flushTable('championships', [CHAMPIONSHIP_ROW]);
+      for (const name of ['stages', 'drivers', 'race_results', 'stage_entries']) {
+        flushTable(name, name === table ? rows : good[name]);
+        if (name === table) {
+          http.match((candidate) => candidate.url.includes('/rest/v1/'));
+          return;
+        }
+      }
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('is an invalid-data error, not a server that did not answer, when a stage has an unknown status', () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      loadUntilTheBadTable('stages', [invalidStage]);
+      failTheCopy();
+      expect(store.state()).toEqual({ status: 'error', error: 'invalid-data' });
+    });
+
+    it('is an invalid-data error when a driver has neither a nickname nor a first name', () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      loadUntilTheBadTable('drivers', [...DRIVER_ROWS, nobody]);
+      failTheCopy();
+      expect(store.state()).toEqual({ status: 'error', error: 'invalid-data' });
+    });
+
+    it('is an invalid-data error, and not a quiet empty list, when the confirmed list has an invalid row', () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      loadUntilTheBadTable('stage_entries', [{ stage_id: 21, driver_id: 1, confirmed: true, updated_at: 'ontem' }]);
+      failTheCopy();
+      expect(store.state()).toEqual({ status: 'error', error: 'invalid-data' });
+    });
+
+    it('still stays ready, with no entries, when the confirmed list fails the way a network fails', () => {
+      store.load();
+      flushTable('championships', [CHAMPIONSHIP_ROW]);
+      flushTable('stages', STAGE_ROWS);
+      flushTable('drivers', DRIVER_ROWS);
+      flushTable('race_results', RESULT_ROWS);
+      http
+        .expectOne((candidate) => candidate.url.endsWith('/rest/v1/stage_entries'))
+        .flush('error', { status: 500, statusText: 'Error' });
+      expect(store.state().status).toBe('ready');
+    });
+
+    it('writes the cause of the data error on the console, once, for the admin to find it', () => {
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      loadUntilTheBadTable('stages', [invalidStage]);
+      failTheCopy();
+      const causes = logged.mock.calls.flat().map(String).join(' ');
+      expect(causes).toContain('The stage 20 has an unknown status: done');
+    });
+
+    it('keeps the paused error, and logs why the copy was not used, when the copy is not valid either', () => {
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      store.load();
+      http
+        .expectOne((candidate) => candidate.url.includes('/rest/v1/'))
+        .flush('paused', { status: 540, statusText: 'Project Paused' });
+      copyRequest().flush({ oops: true });
+      expect(store.state()).toEqual({ status: 'error', error: 'paused' });
+      expect(logged.mock.calls.flat().map(String).join(' ')).toContain('The copy of the data has no valid generatedAt');
+    });
+  });
+
+  describe('the upcoming stage without a date', () => {
+    const dated = { ...STAGE_ROWS[1], starts_at: '2027-01-30T21:00:00+00:00' };
+    const undated = { ...STAGE_ROWS[1], id: 22, stage_number: 3, starts_at: null };
+
+    function load(stages: object[]): void {
+      store.load();
+      flushTable('championships', [CHAMPIONSHIP_ROW]);
+      flushTable('stages', stages);
+      flushTable('drivers', DRIVER_ROWS);
+      flushTable('race_results', RESULT_ROWS);
+      flushTable('stage_entries', []);
+    }
+
+    it('is the first upcoming stage with no date, when no stage has one', () => {
+      load([STAGE_ROWS[0], undated, { ...undated, id: 23, stage_number: 4 }]);
+      expect(store.nextStage()).toBeNull();
+      expect(store.undatedStage()?.stageNumber).toBe(3);
+    });
+
+    it('does not exist while a stage with a date is the next one, so only one stage is ever "next"', () => {
+      load([STAGE_ROWS[0], dated, undated]);
+      expect(store.nextStage()?.stageNumber).toBe(2);
+      expect(store.undatedStage()).toBeNull();
+    });
+
+    it('does not exist while loading, nor when every stage is done or cancelled', () => {
+      expect(store.undatedStage()).toBeNull();
+      load([STAGE_ROWS[0], { ...undated, status: 'cancelled' }]);
+      expect(store.undatedStage()).toBeNull();
+    });
+  });
+
+  describe('the last finished stage', () => {
+    function load(stages: object[]): void {
+      store.load();
+      flushTable('championships', [CHAMPIONSHIP_ROW]);
+      flushTable('stages', stages);
+      flushTable('drivers', DRIVER_ROWS);
+      flushTable('race_results', RESULT_ROWS);
+      flushTable('stage_entries', []);
+    }
+
+    it('is the finished stage with the highest number, whatever the order and the status of the others', () => {
+      load([
+        { ...STAGE_ROWS[0], id: 30, stage_number: 3 },
+        { ...STAGE_ROWS[0], id: 31, stage_number: 1 },
+        { ...STAGE_ROWS[1], id: 32, stage_number: 5, status: 'cancelled' },
+        { ...STAGE_ROWS[1], id: 33, stage_number: 6 },
+      ]);
+      expect(store.lastFinishedStage()?.stageNumber).toBe(3);
+      expect(store.lastFinishedStage()?.title).toBe('Etapa 1');
+    });
+
+    it('does not exist while loading or while no stage is finished', () => {
+      expect(store.lastFinishedStage()).toBeNull();
+      load([STAGE_ROWS[1]]);
+      expect(store.lastFinishedStage()).toBeNull();
+    });
   });
 
   it('keeps the entries of the stages, with the unchecked driver, in the snapshot', () => {
@@ -282,7 +471,89 @@ describe('ChampionshipStore', () => {
     http
       .expectOne((candidate) => candidate.url.endsWith(`/rest/v1/${table}`))
       .flush('error', { status: 500, statusText: 'Error' });
+    http.match((candidate) => candidate.url.includes('/rest/v1/'));
+    failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'server' });
-    http.match(() => true);
+  });
+
+  describe('when the database fails, the copy of the data', () => {
+    function failTheDatabaseWith(status: number): void {
+      const request = http.expectOne((candidate) => candidate.url.includes('/rest/v1/'));
+      if (status === 0) {
+        request.error(new ProgressEvent('error'), { status });
+      } else {
+        request.flush('down', { status, statusText: 'Down' });
+      }
+    }
+
+    it.each([540, 503, 0])(
+      'is read and the store is ready with it, source copy, when the database answers %i',
+      (status) => {
+        store.load();
+        failTheDatabaseWith(status);
+        copyRequest().flush(COPY_FILE);
+        const state = store.state();
+        expect(state.status).toBe('ready');
+        expect(state.status === 'ready' && state.source).toBe('copy');
+        expect(state.status === 'ready' && state.updatedAt).toEqual(new Date('2026-12-19T12:00:00Z'));
+        expect(store.standings()?.rows.map((row) => [row.name, row.total])).toEqual([
+          ['Piloto 01', 37],
+          ['Piloto 02', 34],
+        ]);
+      },
+    );
+
+    it('is read when a later table of the database fails, with the other tables dropped', () => {
+      store.load();
+      flushTable('championships', [CHAMPIONSHIP_ROW]);
+      http
+        .match((candidate) => candidate.url.includes('/rest/v1/'))
+        .at(0)
+        ?.flush('down', { status: 503, statusText: 'Down' });
+      copyRequest().flush(COPY_FILE);
+      const state = store.state();
+      expect(state.status === 'ready' && state.source).toBe('copy');
+    });
+
+    it('is not read while the database works, and the source is the database', () => {
+      store.load();
+      flushAllTables();
+      http.expectNone((candidate) => candidate.url.endsWith('/snapshot.json'));
+      const state = store.state();
+      expect(state.status === 'ready' && state.source).toBe('supabase');
+    });
+
+    it('does not turn the loading screen into an error before the copy answers', () => {
+      store.load();
+      failTheDatabaseWith(540);
+      expect(store.state()).toEqual({ status: 'loading' });
+      copyRequest().flush(COPY_FILE);
+    });
+
+    it('is the way out only when it is good: a file that is not a copy leaves the error of the database', () => {
+      store.load();
+      failTheDatabaseWith(540);
+      copyRequest().flush({ oops: true });
+      expect(store.state()).toEqual({ status: 'error', error: 'paused' });
+    });
+
+    it('goes back to the database, and to the source supabase, when it is loaded again with the database back', () => {
+      store.load();
+      failTheDatabaseWith(540);
+      copyRequest().flush(COPY_FILE);
+      store.load();
+      flushAllTables();
+      const state = store.state();
+      expect(state.status === 'ready' && state.source).toBe('supabase');
+    });
+
+    it('is ready without a championship when the copy has none that is current', () => {
+      store.load();
+      failTheDatabaseWith(540);
+      copyRequest().flush({ ...COPY_FILE, championships: [] });
+      const state = store.state();
+      expect(state.status === 'ready' && state.snapshot.championship).toBeNull();
+      expect(store.standings()).toBeNull();
+    });
   });
 });

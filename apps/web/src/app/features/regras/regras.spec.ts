@@ -24,8 +24,7 @@ function snapshotOf(stages: readonly StageSeed[], driverCount: number): Champion
     })),
     drivers: Array.from({ length: driverCount }, (_, index) => ({
       id: index + 1,
-      nickname: `Piloto ${String(index + 1)}`,
-      photoPath: null,
+      name: `Piloto ${String(index + 1)}`,
       drawOrder: null,
     })),
     results: [],
@@ -52,7 +51,12 @@ describe('Regras', () => {
   });
 
   async function showChampionship(stages: readonly StageSeed[], driverCount: number): Promise<void> {
-    state.set({ status: 'ready', snapshot: snapshotOf(stages, driverCount), updatedAt: new Date() });
+    state.set({
+      status: 'ready',
+      source: 'supabase',
+      snapshot: snapshotOf(stages, driverCount),
+      updatedAt: new Date(),
+    });
     await fixture.whenStable();
   }
 
@@ -72,32 +76,33 @@ describe('Regras', () => {
   it('says the server is sleeping when the project is paused, and loads again on retry', async () => {
     state.set({ status: 'error', error: 'paused' });
     await fixture.whenStable();
-    expect(text()).toContain('O servidor está dormindo');
+    expect(text()).toContain('Os dados do campeonato estão fora do ar agora');
     element().querySelector('button')?.click();
     expect(load).toHaveBeenCalledOnce();
   });
 
-  it('does not blame a sleeping server for any other server failure', async () => {
+  it('says the system did not answer, without blaming a sleeping server, when the server fails', async () => {
     state.set({ status: 'error', error: 'server' });
     await fixture.whenStable();
-    expect(text()).toContain('Não deu para carregar');
+    expect(text()).toContain('O sistema do campeonato não respondeu.');
     expect(text()).not.toContain('dormindo');
   });
 
-  it('asks the pilot to check the connection when there is no internet', async () => {
+  it('says there is no internet when the network fails', async () => {
     state.set({ status: 'error', error: 'network' });
     await fixture.whenStable();
-    expect(text()).toContain('Confira a conexão');
+    expect(text()).toContain('Sem internet.');
   });
 
   it('shows the empty state when there is no current championship', async () => {
     state.set({
       status: 'ready',
+      source: 'supabase',
       snapshot: { championship: null, stages: [], drivers: [], results: [], entries: [] },
       updatedAt: new Date(),
     });
     await fixture.whenStable();
-    expect(text()).toContain('Sem campeonato por aqui');
+    expect(text()).toContain('Ainda sem campeonato');
   });
 
   it('builds a table with one column per weight, the final marked, and a row per driver', async () => {
@@ -142,10 +147,23 @@ describe('Regras', () => {
   });
 
   it('writes the bonus, the discard and the tie-break from the rule', () => {
-    expect(text()).toContain('Pole position: +2 pontos');
-    expect(text()).toContain('Volta mais rápida: +2 pontos');
-    expect(text()).toContain('descarta a pior etapa');
-    expect(text()).toContain('pelo menos 2 etapas concluídas');
+    expect(text()).toContain(
+      'Pole position, a melhor volta na tomada de tempo: +2 pontos, mesmo sem terminar a corrida.',
+    );
+    expect(text()).toContain('Volta mais rápida da corrida: +2 pontos, só para quem termina a corrida.');
+    expect(text()).toContain('Dá para ganhar os dois bônus na mesma corrida.');
+    expect(text()).toContain('A pior etapa de cada piloto não entra na soma.');
+    expect(text()).toContain('A Final sempre conta.');
+    expect(text()).toContain('O descarte só começa depois de 2 etapas feitas, sem contar a Final.');
     expect(text()).toContain('Sorteio feito pela organização');
+  });
+
+  it('writes the scoring and the tie-break in simple words', () => {
+    expect(text()).toContain('Se der número quebrado, arredonda: de meio ponto para cima sobe');
+    expect(text()).toContain('Quem falta ou não termina a corrida não ganha pontos de posição.');
+    expect(text()).toContain('Se dois ou mais pilotos terminam com os mesmos pontos, a lista abaixo decide, na ordem.');
+    expect(text()).toContain('Se o campeonato não tem Final, pula para o item seguinte.');
+    expect(text()).toContain('Quem chegou na frente na última etapa em que pelo menos um deles terminou a corrida.');
+    expect(text()).toContain('No desempate contam todas as etapas, até a descartada');
   });
 });

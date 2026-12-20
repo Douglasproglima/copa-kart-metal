@@ -23,8 +23,8 @@
 }
 
 .wordmark__mark {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--ckm-icon-size);
+  height: var(--ckm-icon-size);
   box-sizing: border-box;
   border: 2px solid var(--ckm-primary);
   background: repeating-conic-gradient(var(--ckm-text-primary) 0% 25%, var(--ckm-bg-canvas) 0% 50%) 50% / 50% 50%;

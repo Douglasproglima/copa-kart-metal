@@ -49,7 +49,7 @@ Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 - [x] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor · #45 · 19/12/2026
 - [x] Release `v0.2.0`, com o ok do dono, e o esquema na produção com a tag `v0.2.1` (#55, #57 e #63) · Orquestrador · #51 · 19/12/2026
 
-## Fase 2: as quatro telas e a v1.0.0 (meta 08/01/2027)
+## Fase 2: as quatro telas, a v1.0.0 e a v1.0.1 (meta 08/01/2027)
 
 Plano: `docs/plano/fase-2-telas.md`.
 
@@ -69,17 +69,19 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] U4 · O detalhe do piloto mostra a posição e o bônus de cada etapa (DD-056) · Desenvolvedor · #91 · 19/12/2026
 - [x] U7 · O selo do peso fica cinza na etapa cancelada (DD-056) · Desenvolvedor · #100 · 19/12/2026
 - [x] A3 · A versão `1.0.0` nos `package.json` (DD-056) · Desenvolvedor · #86 · 19/12/2026
-- [ ] U11 · O brasão da abertura bem maior, com a imagem refeita para o tamanho novo (DD-060). Protótipo:
-  https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR · Desenvolvedor
 - [x] T2.9 · Os pilotos confirmados da próxima etapa, sujeitos a alteração (DD-061) · Desenvolvedor · #104 · 19/12/2026
-- [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
+- [x] Release `v1.0.0`, com o ok do dono · Orquestrador · #109 · 20/12/2026
+- [x] U11 · O brasão da abertura com 75% da largura da tela, e no desktop limitado pela altura, com a imagem refeita
+  para o tamanho novo (DD-060). Protótipo: https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR · Desenvolvedor · #128 · 20/12/2026
+- [x] O teste instável do axe da Classificação, aba Por etapa, no iPhone · Desenvolvedor · #113 · 20/12/2026
+- [x] Release `v1.0.1`, com o ok do dono · Orquestrador · não sai: o dono escolheu uma release só, e tudo vai na `v1.1.0`
 
 ## Fase 3: a primeira etapa de verdade (16/01/2027)
 
 Plano: `docs/plano/fase-3-primeira-etapa.md`.
 
 - [x] Plano da Fase 3 · Planejador · #20 · 19/12/2026
-- [ ] T3.1 · O cadastro de 2027 na produção · dono
+- [x] T3.1 · O cadastro de 2027 na produção, com os 28 confirmados da Etapa 1 · dono · v1.0.0 · 20/12/2026
 - [ ] T3.2 · O ensaio no banco local, com a folha de exemplo · dono e Orquestrador
 - [ ] T3.3 · A divulgação no grupo · dono
 - [ ] T3.4 · O dia da corrida: lançar o resultado da Etapa 1 · dono
@@ -100,26 +102,47 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
 - [ ] Site de divulgação, no repositório `Douglasproglima/copa-kart-metal-site`, com o botão "Instalar" que leva ao
   app (DD-055) · Site
 
-## Ajustes depois da v1.0
+## v1.1.0: os ajustes da auditoria de UX
 
-- [ ] Abaixo de 320 px de largura (200% de zoom sobre 390 px dá 195 px), o selo do peso cobre o título do card da
-  etapa. Fica abaixo do piso de 320 px do ADR-0007. A medida da sessão auxiliar não achou defeito em 320 px nem em
-  1280 px a 200% · Desenvolvedor
+Plano: `docs/plano/v1.1.0-ajustes.md`, com a ordem e a divisão entre as duas sessões de Desenvolvedor.
 
-Da auditoria de UX e UI da `develop`, antes da `v1.0.0` (DD-056):
+Os itens vêm da auditoria de UX e UI da `develop` (DD-056) e formam a `v1.1.0` (DD-063). O dono aprovou os
+protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os textos em português simples (DD-065).
 
-- [ ] U2 · Um mini-pódio no Início, útil depois da Etapa 1 · Desenvolvedor
-- [ ] U3 · Explicar o "Descarte ativo" na própria tela, ou ligar o selo à seção da tela Regras · Desenvolvedor
-- [ ] U5 · O card "Próxima corrida" da Classificação ocupa espaço demais · Desenvolvedor
-- [ ] U6 · As cores do pódio na aba Por etapa, e "na última etapa" junto dos bônus da Geral · Desenvolvedor
-- [ ] U8 · O número grande e o título "Etapa N" repetem a mesma informação · Desenvolvedor
-- [ ] D2 · Tokens sem uso saem ou viram reserva anotada no `tokens.css`. Candidatos: `danger-strong`,
-  `duration-base`, `font-size-display`, `radius-lg`, `radius-full`, `shadow-amber-glow`, `text-muted` e `z-toast` ·
-  Desenvolvedor, com o Planejador no `design-system.md`
-- [ ] D3 e D4 · Tokens para o `letter-spacing: 0.06em`, que se repete, e para os tamanhos `1.5rem`, `12rem` e
-  `2.125rem` · Desenvolvedor, com o Planejador no `design-system.md`
-- [ ] D5 · O Stylelint também barra `rgb`, `rgba`, `hsl`, cor por nome e `font-size` em px · Desenvolvedor
-- [ ] T1 · Otimizar o `icon-maskable-512.png`, de 427 KB, com a margem de segurança do maskable · Desenvolvedor
+- [x] U8 e o selo abaixo de 320 px · O card da etapa mostra o número grande e, ao lado, "Etapa" ou "Final", sem o
+  número repetido (DD-064). Abaixo de 320 px, o selo do peso deixa de cobrir o texto · Desenvolvedor · #117 · 20/12/2026
+- [x] U5 e U6 · Na Classificação, a próxima corrida vira uma faixa de uma linha, a aba Por etapa ganha as cores do
+  pódio, e a Geral diz de qual etapa são os bônus (DD-064) · Desenvolvedor · #129 · 20/12/2026
+- [x] U2 · O pódio no Início, depois da primeira etapa concluída (DD-064) · Desenvolvedor · #122 · 20/12/2026
+- [x] U3 · O selo "Descarte ativo" com uma frase simples e o link para a seção Descarte da tela Regras (DD-064 e
+  DD-065) · Desenvolvedor · #131 · 20/12/2026
+- [x] T1 · Otimizar o `icon-maskable-512.png`, de 427 KB, com a margem de segurança do maskable · Desenvolvedor · #125 · 20/12/2026
+- [x] D2 a D5 · Os tokens sem uso saem, entram tokens para os valores que se repetem, e o Stylelint barra `rgb`,
+  `rgba`, `hsl`, cor por nome e `font-size` em px · Desenvolvedor, com o Planejador no `design-system.md` · #135 · 20/12/2026
+- [x] A tabela dos textos das telas em português simples, com o antes e o depois, para o dono aprovar (DD-065) ·
+  Planejador · #118 · 20/12/2026
+- [x] U12 · Os textos das telas em português simples, como a tabela aprovada (DD-065) · Desenvolvedor · #141 · 20/12/2026
+- [x] S1 · O site publica, duas vezes por dia, uma cópia das tabelas públicas junto com as páginas dele (ADR-0012) ·
+  Site · #5 do site · 20/12/2026. O schedule do GitHub não roda, e o admin gera a cópia à mão (DD-071)
+- [x] P1 · O piloto com apelido e primeiro nome, na tela como "Apelido (Nome)" (DD-067) · Desenvolvedor · #130 · 20/12/2026
+- [x] F1 · Com o Supabase fora do ar, o app mostra a cópia e diz de quando ela é (ADR-0012, DD-066) · Desenvolvedor · #136 · 20/12/2026
+- [x] T2 · O `npm run icons` (`scripts/generate-icons.mjs`) não desfaz a #125. Hoje ele regrava o
+  `icon-maskable-512.png` em RGB, com 427 KB. Ou o script grava o PNG indexado, ou ele deixa de regravar o maskable.
+  Pronto quando, numa árvore limpa, o `npm run icons` não deixa o arquivo acima de 100 KB · Desenvolvedor · #132 · 20/12/2026
+- [x] O roteiro do ícone maskable no Android, na beta da `v1.1.0`, antes da release: instalar pelo Chrome e ver o
+  ícone inteiro, sem corte, na tela inicial e na abertura do sistema, com print (`.claude/rules/testes.md`) ·
+  Orquestrador, com o celular do dono · 20/12/2026, o dono: "apareceu inteiro, sem corte"
+- [x] Q1 · O domínio e os dados: o peso formatado num lugar, um `StageStatus` só, as funções de data e de plural, e o
+  que não se usa sai (A-017 a A-027) · Desenvolvedor · #143 · 20/12/2026
+- [x] Q2 · O erro diz o motivo, com os textos da DD-070, e a UI perde o que não se usa · Desenvolvedor · #142 · 20/12/2026
+- [x] Q3 · A próxima e a última etapa definidas só na store, a aba Por etapa com o `ckm-ranking-row` e o "Faltou", e
+  os nomes do aviso da cópia · Desenvolvedor · #148 · 20/12/2026
+- [x] Q5a · O dado inválido do banco vira o erro "Os dados do campeonato têm um erro", com a causa no console, e a
+  constante da base de pontos com um nome que diz a conta (DD-073) · Desenvolvedor · #153 · 20/12/2026
+- [x] Q5b · "Campeões do campeonato" sempre no fim, com ou sem Final, e o pódio com um degrau por posição e o
+  selo "empate" (DD-073) · Desenvolvedor · #154 · 20/12/2026
+- [x] Q4 · As Etapas, o card da etapa, a contagem e as Regras sem número mágico nem plural à mão · Desenvolvedor · #146 · 20/12/2026
+- [ ] Release `v1.1.0`, com o ok do dono · Orquestrador
 
 ## Mudanças no roadmap
 
@@ -138,4 +161,11 @@ Da auditoria de UX e UI da `develop`, antes da `v1.0.0` (DD-056):
 | 19/12/2026 | Entrou a seção "Ajustes depois da v1.0", com o selo do peso abaixo de 320 px. | A auditoria de acessibilidade antes da v1.0 achou o caso abaixo do piso do ADR-0007. |
 | 19/12/2026 | A Fase 2 ganhou a abertura animada antes da `v1.0.0`. | O dono decidiu que ela entra na `v1.0.0` (DD-054). |
 | 19/12/2026 | Entrou a seção "Fora das fases do app", com o site de divulgação. | O dono abriu a sessão do site, num repositório próprio (DD-055). |
+| 20/12/2026 | O U11 e o teste instável do axe saíram da `v1.0.0` e entraram na `v1.0.1`. | A `v1.0.0` saiu antes, com os confirmados da Etapa 1. O dono escolheu a medida do brasão depois do protótipo (DD-060). |
 | 19/12/2026 | Entraram U1, U4, U7 e A3 antes da `v1.0.0`, e nove itens da auditoria de UX e UI em "Ajustes depois da v1.0". | O dono decidiu, com a auditoria na mão, o que entra na `v1.0.0` (DD-056). |
+| 20/12/2026 | A seção "Ajustes depois da v1.0" virou a `v1.1.0`, com a linha da release. | Decisão do dono: os ajustes da auditoria formam uma release própria (DD-063). |
+| 20/12/2026 | A `v1.1.0` ganhou plano, o U8 juntou-se ao selo abaixo de 320 px, e entraram a tabela de textos e o U12. | O dono aprovou os protótipos (DD-064) e pediu os textos em português simples (DD-065). |
+| 20/12/2026 | Entraram o S1 e o F1 na `v1.1.0`. | O dono quer que o app mostre os dados com o banco pausado, com a cópia no repositório do site (DD-066, ADR-0012). |
+| 20/12/2026 | Entrou o P1 na `v1.1.0`, antes do F1. | O dono quer o primeiro nome do piloto ao lado do apelido (DD-067). |
+| 20/12/2026 | Entraram na `v1.1.0` o T2, do `npm run icons`, e o roteiro do ícone maskable no Android. | O script desfazia a otimização da #125, e mudança de ícone do PWA se prova no aparelho. |
+| 20/12/2026 | Entraram o Q1 a Q4 na `v1.1.0`, depois do U12. | O dono quer o código sem os defeitos da auditoria antes da release: "Tudo antes da v1.1.0" (DD-070). |

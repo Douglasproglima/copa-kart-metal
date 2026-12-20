@@ -8,11 +8,12 @@ const readySnapshot = (
   entries: ChampionshipSnapshot['entries'] = [],
 ): ChampionshipState => ({
   status: 'ready',
+  source: 'supabase',
   updatedAt: new Date(),
   snapshot: {
     championship: { id: 2, name: 'Copa Exemplo' },
     stages,
-    drivers: [{ id: 1, nickname: 'Piloto 01', photoPath: null, drawOrder: null }],
+    drivers: [{ id: 1, name: 'Piloto 01', drawOrder: null }],
     results: [
       {
         stageId: 100,
@@ -21,7 +22,6 @@ const readySnapshot = (
         finishPosition: 1,
         pole: false,
         fastestLap: false,
-        kartNumber: null,
       },
     ],
     entries,
@@ -74,34 +74,35 @@ describe('Etapas', () => {
 
   it('says the server is sleeping when the project is paused, and loads again on retry', async () => {
     await show({ status: 'error', error: 'paused' });
-    expect(text()).toContain('O servidor está dormindo');
+    expect(text()).toContain('Os dados do campeonato estão fora do ar agora');
     element().querySelector('button')?.click();
     expect(load).toHaveBeenCalledOnce();
   });
 
-  it('does not blame a sleeping server for any other server failure', async () => {
+  it('says the system did not answer, without blaming a sleeping server, when the server fails', async () => {
     await show({ status: 'error', error: 'server' });
-    expect(text()).toContain('Não deu para carregar');
+    expect(text()).toContain('O sistema do campeonato não respondeu.');
     expect(text()).not.toContain('dormindo');
   });
 
-  it('asks to check the connection when there is no internet', async () => {
+  it('says there is no internet when the network fails', async () => {
     await show({ status: 'error', error: 'network' });
-    expect(text()).toContain('Confira a conexão');
+    expect(text()).toContain('Sem internet.');
   });
 
   it('shows the empty state when there is no current championship', async () => {
     await show({
       status: 'ready',
+      source: 'supabase',
       updatedAt: new Date(),
       snapshot: { championship: null, stages: [], drivers: [], results: [], entries: [] },
     });
-    expect(text()).toContain('Sem campeonato por aqui');
+    expect(text()).toContain('Ainda sem campeonato');
   });
 
   it('shows a message when the championship has no stages yet', async () => {
     await show(readySnapshot([]));
-    expect(text()).toContain('Sem etapas ainda');
+    expect(text()).toContain('Sem etapas por enquanto');
   });
 
   it('lists all stages in order: the finished with the winner, the cancelled, the next one and the one without date', async () => {

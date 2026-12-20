@@ -57,6 +57,17 @@ O app no ar e o banco novo convivem por alguns minutos, e o celular com cache co
 - Migration que só acrescenta (tabela, coluna com valor padrão, índice) vai numa release só.
 - Migration que remove ou renomeia vai em duas. Na primeira release, o app para de usar a coluna. Na seguinte, a
   migration a remove. Com o dump antes (seção "A trava da produção").
+- O app que pede uma coluna que a produção ainda não tem não abre com os dados ao vivo. Medido em 20/12/2026, com a
+  `develop` em 06887f0 e a produção sem a `first_name`:
+  - o `GET drivers?select=id,nickname,first_name,draw_order` deu HTTP 400, com `column drivers.first_name does not
+    exist` (código 42703);
+  - o app desistiu das outras leituras e mostrou a cópia do site (ADR-0012), com o aviso "Mostrando os dados de
+    20/12, às 12h12";
+  - nada quebrou, mas todo mundo viu os dados da cópia.
+- Na release, a ordem do `deploy.yml` evita isso: o `pages` tem `needs: [build, migrations]`. O risco é publicar na
+  `main` um app que lê a coluna nova sem a migration dela. Por isso, hotfix que muda o `select` de uma leitura espera
+  a migration que cria a coluna, e as duas vão juntas.
+- O `smoke` confere só que o endereço publicado responde. Ele não lê o banco, e não pega esse caso.
 
 ## O CI (T0.3)
 
@@ -493,41 +504,207 @@ Por isso:
 `.github/workflows/keep-alive.yml`:
 
 - O Free pausa o projeto depois de 1 semana sem atividade (página de preços do Supabase). O ADR-0005 pede no máximo
-  metade disso. O plano roda **uma vez por dia**, com `cron: '17 9 * * *'` (9h17 UTC, 6h17 em Brasília). A folga cobre
-  rodadas que o GitHub atrasa ou pula sob carga, que se concentram na virada da hora.
+  metade disso. O workflow roda **duas vezes por dia**, com `cron: '43 */12 * * *'` (0h43 e 12h43 UTC, 21h43 e 9h43
+  em Brasília). O minuto 43 fica longe da virada da hora, onde o GitHub concentra os atrasos. A seção "Por que duas
+  leituras" explica.
 - `workflow_dispatch` para rodar à mão.
-- `permissions: {}`, sem checkout e sem action. O job roda com `shell: bash`, que dá `pipefail`, como o `migrations`
-  depois do hotfix 2. O job `read-production` tem dois passos:
+- `permissions: {}`, sem checkout e sem action, em `ubuntu-24.04` fixo. O job roda com `shell: bash`, que dá
+  `pipefail`, e com `timeout-minutes: 2`. O job `read-production` tem dois passos:
   - confere que as duas variáveis existem, com uma mensagem clara se faltar uma;
-  - faz o `GET ${{ vars.SUPABASE_URL }}/rest/v1/championships?select=id&limit=1`, com a chave publicável no cabeçalho
-    `apikey`, e falha se a resposta não for 200 com uma lista JSON. A documentação manda a chave publicável no
-    `apikey`, e não no `Authorization: Bearer`.
-- O `curl` tenta 3 vezes, com 20 s entre elas, para uma falha de rede passageira não acender o vermelho. Com o projeto
-  pausado, as 3 falham, e a rodada fica vermelha.
-- Rodada agendada vermelha manda aviso a quem mexeu por último no `cron`, que é a conta do dono. O keep-alive vira
-  também o alarme do projeto pausado.
+  - faz o `GET ${SUPABASE_URL%/}/rest/v1/stages?select=id&limit=1`, com a chave publicável no cabeçalho `apikey`. O
+    `%/` tira a barra do fim da URL, se houver.
+- O log mostra só o status HTTP e a hora UTC: `stages read at 2026-12-20T11:22:32Z: HTTP 200`. O corpo da resposta
+  vai para o `/dev/null`, e o `curl` não roda com `-v`. Status diferente de 200 vira `::error::` e a rodada fica
+  vermelha.
 - O agendamento roda na branch padrão, a `develop`. O arquivo vale assim que entra nela, sem esperar release.
-- A tabela `championships` chegou à produção na run 50540925563, a da `v0.2.1`. Antes, cada rodada daria vermelho, e
-  por isso a PR da T1.4 esperou em rascunho.
+- O keep-alive é best-effort. Ele diminui a chance de pausa e avisa quando a leitura falha, mas não substitui um
+  monitoramento: o GitHub pode atrasar ou perder uma rodada agendada, e nenhuma página do Supabase define o que conta
+  como atividade.
+- Desde 20/12/2026, quem lê a produção de verdade é o cron-job.org (DD-072). O schedule do GitHub não criou nenhuma
+  run neste repositório, e o `keep-alive.yml` fica esperando ele voltar. As seções "Por que duas leituras" e "O
+  cron-job.org" contam.
 
-Medido na produção em 19/12/2026, com o mesmo `curl --fail` do job: a chave publicável dá 200 e `[]`, e uma chave
-errada dá 401, com o `curl` saindo em 22.
+### As escolhas do passo da leitura
 
-A prova no runner (run 50543246934) rodou numa sonda temporária, que saiu da branch antes do merge. Ela roda os passos
-do `keep-alive.yml` tirados do próprio arquivo, com o shell que ele define e as variáveis do repositório:
+- **O cabeçalho `apikey`, sem `Authorization: Bearer`.** A página "Understanding API keys" do Supabase diz: "Publishable
+  and secret keys are short strings, not JWTs." e "Send publishable and secret keys on the `apikey` header, not on
+  `Authorization: Bearer`."
+- **Variável, e não secret.** A mesma página diz da chave publicável: "Safe to expose online: web page, mobile or
+  desktop app, GitHub actions, CLIs, source code." Ela já está no código do app publicado. Como secret, ela sairia
+  mascarada no log, mas o passo nunca a imprime. A variável deixa o valor conferível com `gh variable list`, sem
+  ninguém mexer em segredo.
+- **`--max-time 15`, `--retry 3`, `--retry-delay 5` e `--retry-all-errors`.** Medido em 20/12/2026 no `ubuntu:24.04`
+  (curl 8.5.0): o `--max-time` vale para cada tentativa, e não para a soma. Numa rede que não responde, são 4
+  tentativas de 15 s e 3 esperas. Com 5 s de espera, o pior caso dá 75 s e cabe no `timeout-minutes: 2`. Com os 20 s
+  de antes, daria 120 s, e o GitHub cortaria o job pelo tempo antes do `::error::`.
+- **O status num arquivo, e não o corpo no `--output /dev/null`.** O `curl` com `--output /dev/null` não consegue
+  tentar de novo depois de um 503: ele sai com "Failed to truncate file" (exit 23) e não escreve o status. Medido em
+  20/12/2026. Por isso o corpo vai pela saída padrão para o `/dev/null`, e o status vai para
+  `$RUNNER_TEMP/keep-alive-status` pelo `%output{}` do `--write-out`. A documentação do GitHub diz do `RUNNER_TEMP`:
+  "This directory is emptied at the beginning and end of each job."
+- **O 401 não se repete.** Sem `--fail`, o `curl` só tenta de novo em erro de rede e nas respostas que ele trata como
+  passageiras, como o 503. Chave errada falha de primeira.
 
-- com a chave publicável: os dois passos passam, e a rodada fica verde;
-- com uma chave errada: as 4 tentativas do `curl` dão 401, e o passo da leitura cai com exit 22. A rodada fica
-  vermelha, que é o alarme.
+A prova, em 20/12/2026, roda o passo tirado do próprio arquivo, num contêiner `ubuntu:24.04` com
+`bash --noprofile --norc -eo pipefail`, `env -i` e `RUNNER_TEMP` limpo:
 
-O `workflow_dispatch` e o `schedule` só valem para o arquivo que está na branch padrão. Por isso, a rodada manual do
-próprio workflow e a primeira agendada se conferem depois do merge.
+| Caso | Log | Exit | Tempo |
+|---|---|---|---|
+| A chave publicável, na produção | `HTTP 200` | 0 | 0 s |
+| A URL com barra no fim | `HTTP 200` | 0 | 0 s |
+| Uma chave errada, na produção | `HTTP 401` e o `::error::` | 1 | 1 s |
+| Um servidor local que dá 503 | 4 tentativas, `HTTP 503` e o `::error::` | 1 | 15 s |
+| Um servidor local que dá 401 | 1 tentativa, `HTTP 401` e o `::error::` | 1 | 0 s |
+| Um endereço que não responde | 4 vezes o `curl: (28)`, `HTTP 000` e o `::error::` | 1 | 75 s |
+| Um host que não existe | 4 vezes o `curl: (6)`, `HTTP 000` e o `::error::` | 1 | 15 s |
+
+O corpo do servidor local de teste nunca apareceu no log, e a chave também não.
+
+O `workflow_dispatch` e o `schedule` só valem para o arquivo que está na branch padrão. A primeira rodada agendada
+depois do merge prova o passo novo no runner.
+
+### Por que duas leituras
+
+Em 20/12/2026, a primeira rodada agendada, a das 9h17 UTC, não existiu. O GitHub não criou a run, nem como falha: o
+`gh api "repos/Douglasproglima/copa-kart-metal/actions/runs?event=schedule"` deu `total_count` 0 às 10h39 UTC. O
+workflow estava `active` e na branch padrão. A política 36505 só vale para o `fechamento.yml`, e uma run barrada por
+política aparece como falha: "When enforced, disallowed workflow runs will fail with an error." (About Actions
+policies, na documentação do GitHub).
+
+A documentação do GitHub prevê a rodada perdida: "The `schedule` event can be delayed during periods of high loads of
+GitHub Actions workflow runs. High load times include the start of every hour. If the load is sufficiently high
+enough, some queued jobs may be dropped." (Events that trigger workflows, seção `schedule`). Uma leitura agendada
+pode sumir sem erro nenhum.
+
+O dono decidiu em 20/12/2026: plano grátis, com duas leituras por dia. Garantia de 100% só o plano pago dá:
+"Projects on paid plans aren't paused for inactivity." (página de preços do Supabase). Primeiro ficou só no GitHub, e
+um agendador de fora ficou de fora. A sonda abaixo mudou a decisão.
+
+### A sonda do schedule
+
+A rodada das 12h43 UTC também não existiu. Para saber se o defeito era do `keep-alive.yml` ou do agendamento, a #139
+pôs na `develop` o `sonda-schedule.yml`: um job só com `echo`, sem segredo e sem leitura, com `cron: '*/5 * * * *'`.
+Ela entrou às 13h54min52s UTC (4d392fa).
+
+| Hora UTC | `actions/runs?event=schedule` | O esperado |
+|---|---|---|
+| 14h11 | `total_count` 0 | umas 3 runs |
+| 14h25 | `total_count` 0 | umas 6 runs |
+| 14h56 | `total_count` 0 | umas 12 runs |
+
+O que se conferiu às 14h25 UTC:
+- o `actions/permissions` dá `enabled: true`;
+- os dois workflows estão `active`;
+- o repositório não é fork, não está arquivado e tem a `develop` como branch padrão;
+- o Policy insights, num print do dono, só mostra os dois `pull_request_target` barrados de 19/12;
+- o githubstatus não tinha incidente.
+
+O repositório do site deu o mesmo: `total_count` 0, medido pelo Orquestrador às 14h31 UTC. Nos fóruns do GitHub há
+relatos iguais desde agosto de 2026, com o `workflow_dispatch` funcionando e nenhuma run agendada, inclusive em
+workflow novo (community #209473, #213232 e #213360). Nenhum teve resposta do GitHub nem causa confirmada.
+
+O dono decidiu, então, "cron-job.org + esperar o GitHub" (DD-072). A cópia dos dados passou a ser gerada à mão por
+ele, depois de cada resultado (DD-071).
+
+A conta: com 2 leituras por dia, o projeto só pausa se as 14 leituras de 7 dias seguidos falharem ou sumirem. Uma
+leitura perdida deixa de importar.
+
+O que nenhuma página oficial do Supabase diz é o que conta como atividade. Nenhuma diz se uma leitura pelo PostgREST
+com a chave publicável conta. O ADR-0005 parte dessa premissa desde a T1.4. Se um dia o projeto pausar com as leituras
+verdes, a premissa caiu, e o caminho é o plano pago.
+
+Para o dia em que o banco estiver fora, o dono escolheu uma cópia dos dados, publicada pelo Pages do repositório do
+site, e o app passa a lê-la quando o Supabase falha (ADR-0012). Como o schedule do site também não roda, o dono gera a
+cópia depois de lançar cada resultado: no repositório do site, Actions, Pages, Run workflow (DD-071). A primeira
+rodada assim, a run 50642160296 às 15h12 UTC, publicou o `dados/snapshot.json` com `generatedAt`
+`2026-12-20T15:12:25Z`.
+
+### O cron-job.org
+
+A conta é do dono, no plano grátis, sem cartão. Sessão nenhuma vê a senha. A configuração da tarefa:
+
+| Campo | Valor |
+|---|---|
+| Title | `Copa Kart Metal keep-alive` |
+| URL | `https://xndueknsmytkbqqvrlqr.supabase.co/rest/v1/stages?select=id&limit=1` |
+| Horário | Personalizado: horas 1 e 13, minuto 0, todo dia, com o fuso `America/Sao_Paulo` da conta (4h e 16h UTC) |
+| Method | `GET` |
+| Header | `apikey` com a chave publicável, a mesma do app e da variável `SUPABASE_PUBLISHABLE_KEY` |
+| Notificações | Quando falha, já na primeira falha. Quando volta depois de uma falha. Quando a tarefa é desligada |
+
+- A leitura é a mesma do `keep-alive.yml`. A chave publicável já está no código do app publicado, então ela no
+  cron-job.org não abre nada novo (seção "As escolhas do passo da leitura").
+- Não tem token do GitHub. O cron-job.org chama a produção direto, e não o `workflow_dispatch`.
+- O horário fica pelo menos 3 h longe das rodadas do `keep-alive.yml`, às 0h43 e 12h43 UTC. Se o GitHub voltar, as
+  quatro leituras se espalham pelo dia. O minuto 0 não atrapalha: o atraso na virada da hora é do GitHub.
+- O teste da tarefa ("Test run") deu `200 OK` em 1,27 s, com o cabeçalho `Date: Sun, 20 Dec 2026 15:52:27 GMT`, num
+  print do dono.
+- O cron-job.org desliga sozinho a tarefa que falha mais de 25 vezes seguidas (FAQ do cron-job.org). Com duas leituras
+  por dia, são uns 12 dias, e o e-mail de falha chega muito antes.
+- A prova da T1.4 é uma leitura agendada que aconteceu de verdade: o histórico do cron-job.org com a hora UTC e o
+  HTTP 200, num print do dono.
+
+### O alerta por e-mail
+
+O GitHub manda o aviso da rodada agendada a uma conta só: "Notifications for scheduled workflows are sent to the user
+who initially created the workflow." Se outra pessoa muda o `cron`, "subsequent notifications will be sent to that
+user instead." (Notifications for workflow runs, na documentação do GitHub). O `keep-alive.yml` nasceu no 6b77bbb
+(#35), e o `cron` mudou no 0a23f86 (#119), os dois com a conta do dono.
+
+O e-mail só sai se a conta tiver as notificações de Actions por e-mail ligadas: "If you enable email or web
+notifications for GitHub Actions, you'll receive a notification when any workflow runs that you've triggered have
+completed." A API do GitHub não mostra essa configuração. Quem confere é o dono, em `github.com/settings/notifications`:
+
+- na seção Actions, "Email" marcado e "Only notify for failed workflows";
+- em "Default notifications email", o endereço que ele lê.
+
+É configuração da conta, e não do repositório: nenhum arquivo daqui a liga, e ela vale para todo repositório do dono.
+Em 20/12/2026, o print do dono mostrou a linha System, Actions em "Don't notify". Até ele trocar, nenhuma rodada
+vermelha mandava e-mail.
+
+A prova, sem rodar o keep-alive à mão, em 20/12/2026:
+
+1. O dono trocou a linha Actions para "Email. (Failed workflows only)", com o print da tela salva.
+2. Uma sonda temporária, com `on: push` numa branch de prova, falhou de propósito na run 50623090150, disparada pela
+   conta Douglasproglima, às 12h08 UTC.
+3. O e-mail "Sonda do alerta: All jobs have failed" chegou ao Gmail do dono às 12h12 UTC, com o print dele.
+4. A branch, a run e a sonda saíram depois.
+
+A sonda prova o canal: a configuração da conta e o e-mail que ela usa. A rodada agendada manda para a mesma conta pela
+regra da documentação citada acima.
+
+### Quando chega o e-mail de falha
+
+O roteiro do dono, que dá para seguir pelo celular, longe do computador.
+
+1. Uma falha sozinha não é urgente. O projeto só pausa depois de 1 semana sem atividade, e a próxima leitura roda em
+   até 12 h. Se ela passar, não há mais nada a fazer.
+2. No e-mail, "View workflow run", o job `read-production` e a linha `stages read at ...: HTTP ...`:
+
+   | No log | O que é | O que o dono faz |
+   |---|---|---|
+   | `HTTP 000` | Rede ou GitHub | Nada. Espera a próxima leitura |
+   | `HTTP 401` | A chave publicável mudou ou saiu | Chama a sessão DevOps quando puder |
+   | `HTTP 5xx` ou outro número | Algo no Supabase, talvez o projeto pausado | Abre o painel do Supabase (passo 3) |
+   | "Repository variable ... is empty" | Uma variável do repositório sumiu | Chama a sessão DevOps quando puder |
+
+3. Pelo navegador do celular, `supabase.com/dashboard`, o projeto. Se estiver pausado, o dono restaura pelo botão do
+   painel. Enquanto isso, o app provavelmente não mostra o cache (seção "O cache com o projeto pausado").
+4. Dois e-mails seguidos, ou seja, 24 h de falha, ou uma corrida chegando: o dono olha o painel do Supabase como no
+   passo 3, sem esperar.
+
+Duas coisas não estão medidas:
+
+- o status HTTP que a produção dá com o projeto pausado. Nunca se viu;
+- se a rodada perdida avisa alguém. Hoje não avisou: uma rodada que o GitHub não cria não manda e-mail. Por isso
+  ficar sem e-mail não prova que a leitura aconteceu.
 
 ### Os 60 dias (achado A-007)
 
-A documentação do GitHub: "In a public repository, scheduled workflows are automatically disabled when no repository
-activity has occurred in 60 days." Ela não diz o que conta como atividade. Também não diz se o aviso chega antes ou
-depois de desligar. Ela só diz que o aviso vai para quem mexeu por último no `cron`.
+O repositório é público, porque o GitHub Pages grátis exige isso. A documentação do GitHub, na seção `schedule` de
+"Events that trigger workflows": "In a public repository, scheduled workflows are automatically disabled when no
+repository activity has occurred in 60 days." Ela não diz o que conta como atividade. Também não diz se o aviso chega
+antes ou depois de desligar.
 
 O que se faz:
 
@@ -537,7 +714,23 @@ O que se faz:
 3. Uma vigia que não depende do workflow agendado: o Orquestrador roda `gh workflow list --all` uma vez por mês e
    confere que o `keep-alive.yml` não está como `disabled_inactivity`. A conferência entra no `docs/ESTADO.md`. Se
    estiver desligado, o comando que liga de novo é o `gh workflow enable keep-alive.yml`.
-4. Se pausar mesmo assim, o dono reativa no painel, e o app mostra o cache enquanto isso (ADR-0005).
+4. Se pausar mesmo assim, o dono reativa no painel. Enquanto isso, o cache do service worker provavelmente não
+   aparece (seção abaixo), e quem cobre é a cópia diária no Pages do site (ADR-0012).
+
+### O cache com o projeto pausado
+
+Lido em 20/12/2026 no `ngsw-worker.js` do `@angular/service-worker` instalado e no `apps/web/ngsw-config.json`. O
+`dataGroup` do Supabase é `freshness`, com `timeout: 5s` e `maxAge: 7d`. No `handleFetchWithFreshness`, o service
+worker só devolve a cópia guardada quando a rede falha ou passa do `timeout`. Uma resposta de erro que chega antes
+dos 5 s volta para o app como está, e o `cacheResponse` não guarda resposta que não seja `ok`.
+
+Se o projeto pausado responder rápido com um erro, o app mostra "O servidor está dormindo", e não a última
+classificação. O `championship-store.ts` supõe que esse erro é o status 540. Nenhum dos dois foi medido: nunca se viu
+a produção pausada. Também não se provou num celular. A cópia guardada some depois de 7 dias pelo `maxAge`.
+
+O ADR-0005 diz que o app mostra o cache com o projeto pausado. O achado foi passado ao Orquestrador. A saída de
+emergência é a cópia diária em JSON no Pages do site, que o app lê quando o Supabase falha com 540, 5xx ou erro de
+rede (ADR-0012).
 
 ## O roteiro nos celulares do dono (T2.7)
 
@@ -787,7 +980,8 @@ Na conversa com a sessão DevOps, em 19/12/2026. O Planejador registra cada pont
 1. O caminho das migrations é o (b), o workflow com o Environment `supabase-production`.
 2. A integração nativa sai. O próprio dono a desliga ("Disable integration") e remove o app do Supabase do repositório.
 3. Uma release `v0.2.0` no fim da Fase 1 leva o esquema à produção pelo `deploy.yml`.
-4. O keep-alive roda uma vez por dia.
+4. O keep-alive roda uma vez por dia. Em 20/12/2026, depois da rodada perdida, o dono trocou para o grátis reforçado:
+   duas leituras por dia, só no GitHub (seção "Por que duas leituras").
 5. A trava é a conversa mais o clique. O dono dá o ok da release na conversa. Quando a release traz migration nova, ele
    também aprova no Environment, no GitHub. A release só com mudança no app publica sem o clique. A regra do
    `.claude/rules/supabase.md` muda com o ADR-0011 aceito.

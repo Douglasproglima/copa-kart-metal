@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { Tables } from '@copa-kart-metal/shared/src/database.types';
+import { InvalidDataError } from './invalid-data-error';
 import { Fetched, readTable } from './supabase-rest';
 
 export interface StageEntry {
@@ -26,11 +27,21 @@ export class StageEntryService {
   }
 }
 
-function toStageEntry(row: StageEntryRow): StageEntry {
+function toUpdatedAt(row: StageEntryRow): Date {
+  const updatedAt = new Date(row.updated_at);
+  if (Number.isNaN(updatedAt.getTime())) {
+    throw new InvalidDataError(
+      `The entry of the driver ${String(row.driver_id)} in the stage ${String(row.stage_id)} has an invalid date: ${row.updated_at}`,
+    );
+  }
+  return updatedAt;
+}
+
+export function toStageEntry(row: StageEntryRow): StageEntry {
   return {
     stageId: row.stage_id,
     driverId: row.driver_id,
     confirmed: row.confirmed,
-    updatedAt: new Date(row.updated_at),
+    updatedAt: toUpdatedAt(row),
   };
 }

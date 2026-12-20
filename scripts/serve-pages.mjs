@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 const basePath = '/copa-kart-metal/';
 const port = Number(process.env['PORT'] ?? 4300);
+const loopbackHost = '127.0.0.1';
+const readMethods = ['GET', 'HEAD'];
 const distDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 
 const contentTypes = {
@@ -15,6 +17,7 @@ const contentTypes = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.ico': 'image/x-icon',
@@ -44,6 +47,12 @@ async function send(response, status, filePath) {
 }
 
 const server = createServer((request, response) => {
+  if (!readMethods.includes(request.method ?? '')) {
+    response.writeHead(405, { Allow: readMethods.join(', '), 'Content-Type': 'text/plain; charset=utf-8' });
+    response.end('Method not allowed');
+    return;
+  }
+
   const { pathname } = new URL(request.url ?? '/', 'http://localhost');
 
   if (pathname === basePath.slice(0, -1)) {
@@ -72,6 +81,6 @@ const server = createServer((request, response) => {
   });
 });
 
-server.listen(port, () => {
-  console.log(`Serving ${distDirectory} at http://localhost:${port}${basePath}`);
+server.listen(port, loopbackHost, () => {
+  console.log(`Serving ${distDirectory} at http://${loopbackHost}:${port}${basePath}`);
 });

@@ -2,12 +2,15 @@ import { test, expect, type APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {
   computeStandings,
+  driverName,
   describeStageScore,
+  type DriverNameParts,
   type RaceResultInput,
   type StandingsInput,
 } from '@copa-kart-metal/shared';
-import { anyApikey, localSupabaseRestUrl } from './support/supabase-rest';
+import { anyApikey, localSupabaseRestUrl, serveTables } from './support/supabase-rest';
 import { expectNoHorizontalScroll } from './support/horizontal-scroll';
+import { waitForTransitionsToSettle } from './support/transitions';
 
 const phoneViewport = { width: 390, height: 844 };
 const narrowestViewport = { width: 320, height: 640 };
@@ -23,7 +26,8 @@ interface StageRow {
 
 interface DriverRow {
   readonly id: number;
-  readonly nickname: string;
+  readonly nickname: string | null;
+  readonly first_name: string | null;
   readonly draw_order: number | null;
 }
 
@@ -58,7 +62,7 @@ async function seedStandingsInput(request: APIRequestContext): Promise<Standings
   const filter = `championship_id=eq.${String(championship.id)}`;
   const [stages, drivers, results] = await Promise.all([
     read<StageRow>(request, `stages?${filter}&select=id,stage_number,status,weight,is_final`),
-    read<DriverRow>(request, `drivers?${filter}&select=id,nickname,draw_order&order=id`),
+    read<DriverRow>(request, `drivers?${filter}&select=id,nickname,first_name,draw_order&order=id`),
     read<ResultRow>(
       request,
       `race_results?${filter}&select=stage_id,driver_id,completed,finish_position,pole,fastest_lap`,
@@ -74,7 +78,7 @@ async function seedStandingsInput(request: APIRequestContext): Promise<Standings
     })),
     drivers: drivers.map((driver) => ({
       id: String(driver.id),
-      nickname: driver.nickname,
+      name: driverName({ nickname: driver.nickname, firstName: driver.first_name } as DriverNameParts),
       drawOrder: driver.draw_order,
     })),
     results: results.map(toResultInput),
@@ -95,7 +99,7 @@ test.describe('tela Classificação', () => {
     const expected = computeStandings(await seedStandingsInput(request)).rows.slice(0, rowsChecked);
     const rows = page.locator('ckm-ranking-row');
     for (const [index, row] of expected.entries()) {
-      await expect(rows.nth(index).locator('.nickname')).toHaveText(row.nickname);
+      await expect(rows.nth(index).locator('.name')).toHaveText(row.name);
       await expect(rows.nth(index).locator('.points')).toContainText(String(row.total));
       await expect(rows.nth(index).locator('.position')).toContainText(`${String(row.position)}º`);
     }
@@ -112,10 +116,37 @@ test.describe('tela Classificação', () => {
     }
   });
 
-  test('shows the discard badge once, and the next race with its weight', async ({ page }) => {
+  test('shows the discard badge once', async ({ page }) => {
     await expect(page.locator('ckm-discard-badge')).toHaveCount(1);
-    await expect(page.locator('.next')).toContainText('Próxima corrida');
-    await expect(page.locator('.next ckm-weight-badge')).toContainText('Peso');
+  });
+
+  test('explains the discard and leads to its section on the Regras screen, with the title below the header', async ({
+    page,
+  }) => {
+    await expect(page.locator('ckm-discard-badge .explanation')).toContainText('A Final sempre conta.');
+    await page.getByRole('link', { name: 'Como o descarte funciona' }).click();
+    await expect(page).toHaveURL(/\/regras#discard-title$/);
+    const title = page.locator('#discard-title');
+    await expect(title).toBeVisible();
+    const headerBottom = await page
+      .locator('ckm-app-header')
+      .evaluate((header) => header.getBoundingClientRect().bottom);
+    await expect
+      .poll(() => title.evaluate((element) => element.getBoundingClientRect().top))
+      .toBeGreaterThanOrEqual(headerBottom);
+  });
+
+  test('shows the next race as a one-line strip with its weight', async ({ page }) => {
+    const strip = page.getByLabel('Próxima corrida');
+    await expect(strip).toContainText(/^Próxima: .+ · .+/);
+    await expect(strip.locator('ckm-weight-badge')).toContainText('Peso');
+    const height = await strip.evaluate((element) => element.getBoundingClientRect().height);
+    expect(height).toBeGreaterThanOrEqual(48);
+    expect(height).toBeLessThan(80);
+  });
+
+  test('says which race the bonuses of the Geral come from', async ({ page }) => {
+    await expect(page.locator('.bonus-source')).toContainText(/^Os bônus são da última corrida, a .+\.$/);
   });
 
   test('opens the points of each stage in the same list when a row is touched', async ({ page }) => {
@@ -143,8 +174,17 @@ test.describe('tela Classificação', () => {
   test('shows the result of a stage on the Por etapa tab, with who did not complete', async ({ page }) => {
     await page.getByRole('tab', { name: 'Por etapa' }).click();
     await expect(page.getByRole('tab', { name: 'Por etapa' })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('.stage-row').first()).toBeVisible();
-    await expect(page.locator('.stage-row__missing').first()).toHaveText('Não completou');
+    await expect(page.locator('#panel-by-stage ckm-ranking-row').first()).toBeVisible();
+    await expect(page.locator('#panel-by-stage .note').first()).toHaveText('Não terminou');
+  });
+
+  test('gives the winner of the stage the gold badge on the Por etapa tab', async ({ page }) => {
+    await page.getByRole('tab', { name: 'Por etapa' }).click();
+    const first = page.locator('#panel-by-stage .position').first();
+    await expect(first).toHaveText('1º');
+    await expect(first).toHaveClass(/position--gold/);
+    await expect(page.locator('#panel-by-stage .position--silver')).toHaveCount(1);
+    await expect(page.locator('#panel-by-stage .position--bronze')).toHaveCount(1);
   });
 
   for (const { file, tab, panel } of [
@@ -156,6 +196,7 @@ test.describe('tela Classificação', () => {
     }, testInfo) => {
       await page.getByRole('tab', { name: tab }).click();
       await expect(page.locator(`#${panel}`)).toBeVisible();
+      await waitForTransitionsToSettle(page);
       const { violations } = await new AxeBuilder({ page }).analyze();
       const blocking = violations.filter(
         (violation) => violation.id === 'color-contrast' || violation.impact === 'critical',
@@ -174,6 +215,52 @@ test.describe('tela Classificação', () => {
   });
 });
 
+test.describe('Por etapa, quem correu e quem faltou', () => {
+  const stage = {
+    id: 1,
+    stage_number: 1,
+    title: 'Etapa 1',
+    location: null,
+    starts_at: null,
+    status: 'finished',
+    weight: 1.0,
+    is_final: false,
+  };
+  const driver = (id: number, nickname: string) => ({
+    id,
+    nickname,
+    first_name: null,
+    photo_path: null,
+    draw_order: null,
+  });
+  const result = (driverId: number, position: number | null) => ({
+    stage_id: 1,
+    driver_id: driverId,
+    completed: position !== null,
+    finish_position: position,
+    pole: false,
+    fastest_lap: false,
+    kart_number: null,
+  });
+
+  test('says "Não terminou" for who ran and did not complete, and "Faltou" for who has no result', async ({ page }) => {
+    await serveTables(page, {
+      championships: [{ id: 1, name: 'Copa do teste' }],
+      stages: [stage],
+      drivers: [driver(1, 'Veloz'), driver(2, 'Quebrou'), driver(3, 'Ausente')],
+      race_results: [result(1, 1), result(2, null)],
+    });
+    await page.setViewportSize(phoneViewport);
+    await page.goto('classificacao');
+    await page.getByRole('tab', { name: 'Por etapa' }).click();
+    const rows = page.locator('#panel-by-stage ckm-ranking-row');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.filter({ hasText: 'Quebrou' }).locator('.note')).toHaveText('Não terminou');
+    await expect(rows.filter({ hasText: 'Ausente' }).locator('.note')).toHaveText('Faltou');
+    await expect(rows.filter({ hasText: 'Veloz' }).locator('.note')).toHaveCount(0);
+  });
+});
+
 test.describe('empate sem sorteio', () => {
   const stageRow = (id: number, number: number) => ({
     id,
@@ -185,7 +272,13 @@ test.describe('empate sem sorteio', () => {
     weight: 1.0,
     is_final: false,
   });
-  const driverRow = (id: number, nickname: string) => ({ id, nickname, photo_path: null, draw_order: null });
+  const driverRow = (id: number, nickname: string) => ({
+    id,
+    nickname,
+    first_name: null,
+    photo_path: null,
+    draw_order: null,
+  });
   const resultRow = (stageId: number, driverId: number, position: number | null) => ({
     stage_id: stageId,
     driver_id: driverId,

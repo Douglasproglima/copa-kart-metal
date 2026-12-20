@@ -9,7 +9,7 @@ describe('UpdateBanner', () => {
     const element = fixture.nativeElement as HTMLElement;
     let refreshes = 0;
     fixture.componentInstance.refresh.subscribe(() => refreshes++);
-    expect(element.querySelector('[role="status"]')?.textContent).toContain('Nova versão disponível');
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('Tem uma versão nova do app.');
     expect(element.querySelector('button')?.textContent).toContain('Atualizar');
     element.querySelector('button')?.click();
     expect(refreshes).toBe(1);

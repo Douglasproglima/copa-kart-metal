@@ -1,11 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
-import { timeUntil } from '@copa-kart-metal/shared';
+import { choosePlural, timeUntil } from '@copa-kart-metal/shared';
 
 const REFRESH_INTERVAL_MS = 60_000;
-
-function plural(value: number, singular: string, pluralForm: string): string {
-  return value === 1 ? singular : pluralForm;
-}
 
 @Component({
   selector: 'ckm-countdown',
@@ -17,10 +13,10 @@ export class Countdown {
   readonly target = input.required<Date>();
   private readonly now = signal(new Date());
   protected readonly remaining = computed(() => timeUntil(this.target(), this.now()));
-  protected readonly dayLabel = computed(() => plural(this.remaining().days, 'dia', 'dias'));
+  protected readonly dayLabel = computed(() => choosePlural(this.remaining().days, 'dia', 'dias'));
   protected readonly spokenText = computed(() => {
     const { days, hours, minutes } = this.remaining();
-    return `Faltam ${String(days)} ${this.dayLabel()}, ${String(hours)} ${plural(hours, 'hora', 'horas')} e ${String(minutes)} ${plural(minutes, 'minuto', 'minutos')}`;
+    return `Faltam ${String(days)} ${this.dayLabel()}, ${String(hours)} ${choosePlural(hours, 'hora', 'horas')} e ${String(minutes)} ${choosePlural(minutes, 'minuto', 'minutos')}`;
   });
 
   constructor() {

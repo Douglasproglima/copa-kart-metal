@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
-  DISCARDED_STAGES_PER_DRIVER,
+  choosePlural,
+  describeDiscardedStages,
   FASTEST_LAP_BONUS,
+  MINIMUM_BASE_POINTS,
   MINIMUM_FINISHED_STAGES_FOR_DISCARD,
   POLE_BONUS,
 } from '@copa-kart-metal/shared';
@@ -14,16 +16,16 @@ import { buildPointsTable, PointsTable } from './points-table';
 
 const MAX_COLUMNS_IN_TABLE = 5;
 
+function countOf(count: number, singular: string, plural: string): string {
+  return `${String(count)} ${choosePlural(count, singular, plural)}`;
+}
+
 type RulesView =
   | { readonly kind: 'loading' }
   | { readonly kind: 'error'; readonly reason: ErrorReason }
   | { readonly kind: 'empty' }
   | { readonly kind: 'table'; readonly table: PointsTable }
   | { readonly kind: 'lists'; readonly table: PointsTable };
-
-function discardedStagesText(count: number): string {
-  return count === 1 ? 'a pior etapa' : `as ${String(count)} piores etapas`;
-}
 
 @Component({
   selector: 'ckm-regras',
@@ -35,10 +37,15 @@ function discardedStagesText(count: number): string {
 export class Regras {
   private readonly store = inject(ChampionshipStore);
 
-  protected readonly poleBonus = POLE_BONUS;
-  protected readonly fastestLapBonus = FASTEST_LAP_BONUS;
-  protected readonly minimumFinishedStages = MINIMUM_FINISHED_STAGES_FOR_DISCARD;
-  protected readonly discardedStages = discardedStagesText(DISCARDED_STAGES_PER_DRIVER);
+  protected readonly poleBonus = countOf(POLE_BONUS, 'ponto', 'pontos');
+  protected readonly fastestLapBonus = countOf(FASTEST_LAP_BONUS, 'ponto', 'pontos');
+  protected readonly minimumBasePoints = countOf(MINIMUM_BASE_POINTS, 'ponto', 'pontos');
+  protected readonly minimumFinishedStages = countOf(
+    MINIMUM_FINISHED_STAGES_FOR_DISCARD,
+    'etapa feita',
+    'etapas feitas',
+  );
+  protected readonly discardedStages = describeDiscardedStages();
 
   protected readonly view = computed<RulesView>(() => {
     const state = this.store.state();
@@ -46,7 +53,7 @@ export class Regras {
       return { kind: 'loading' };
     }
     if (state.status === 'error') {
-      return { kind: 'error', reason: state.error === 'paused' ? 'paused' : 'unknown' };
+      return { kind: 'error', reason: state.error };
     }
     const { championship, stages, drivers } = state.snapshot;
     if (championship === null) {

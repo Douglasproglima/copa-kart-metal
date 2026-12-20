@@ -21,11 +21,25 @@
   "dataGroups": [
     {
       "name": "supabase-rest",
-      "version": 1,
+      "version": 2,
       "urls": ["https://xndueknsmytkbqqvrlqr.supabase.co/rest/v1/**", "http://127.0.0.1:15321/rest/v1/**"],
       "cacheConfig": {
         "strategy": "freshness",
         "maxSize": 20,
+        "maxAge": "7d",
+        "timeout": "5s"
+      }
+    },
+    {
+      "name": "championship-copy",
+      "version": 1,
+      "urls": [
+        "https://douglasproglima.github.io/copa-kart-metal-site/dados/snapshot.json",
+        "http://127.0.0.1:15321/snapshot.json"
+      ],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxSize": 1,
         "maxAge": "7d",
         "timeout": "5s"
       }

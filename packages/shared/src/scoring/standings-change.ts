@@ -1,3 +1,4 @@
+import { lastFinishedStage } from '../stages/last-finished-stage';
 import { computeStandings, standingsUpTo } from './standings';
 import type { StandingRow, Standings, StandingsInput } from './types';
 
@@ -11,11 +12,11 @@ export interface StandingsWithChange {
 }
 
 function previousFinishedStageNumber(input: StandingsInput): number | undefined {
-  return input.stages
-    .filter((stage) => stage.status === 'finished')
-    .map((stage) => stage.number)
-    .sort((first, second) => first - second)
-    .at(-2);
+  const last = lastFinishedStage(input.stages);
+  if (last === null) {
+    return undefined;
+  }
+  return lastFinishedStage(input.stages.filter((stage) => stage.number < last.number))?.number;
 }
 
 function positionsByDriver(standings: Standings): Readonly<Record<string, number>> {

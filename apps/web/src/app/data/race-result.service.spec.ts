@@ -21,7 +21,7 @@ describe('RaceResultService', () => {
   it('asks for the results of the championship, with the apikey', () => {
     service.fetchByChampionship(2).subscribe();
     const request = http.expectOne(
-      `${environment.supabaseUrl}/rest/v1/race_results?championship_id=eq.2&select=stage_id,driver_id,completed,finish_position,pole,fastest_lap,kart_number&order=stage_id,driver_id`,
+      `${environment.supabaseUrl}/rest/v1/race_results?championship_id=eq.2&select=stage_id,driver_id,completed,finish_position,pole,fastest_lap&order=stage_id,driver_id`,
     );
     expect(request.request.headers.get('apikey')).toBe(environment.supabasePublishableKey);
     request.flush([]);
@@ -40,7 +40,6 @@ describe('RaceResultService', () => {
           finish_position: 1,
           pole: false,
           fastest_lap: true,
-          kart_number: 7,
         },
         {
           stage_id: 100,
@@ -49,11 +48,10 @@ describe('RaceResultService', () => {
           finish_position: null,
           pole: true,
           fastest_lap: false,
-          kart_number: null,
         },
       ]);
     expect(results).toEqual([
-      { stageId: 100, driverId: 10, completed: true, finishPosition: 1, pole: false, fastestLap: true, kartNumber: 7 },
+      { stageId: 100, driverId: 10, completed: true, finishPosition: 1, pole: false, fastestLap: true },
       {
         stageId: 100,
         driverId: 11,
@@ -61,7 +59,6 @@ describe('RaceResultService', () => {
         finishPosition: null,
         pole: true,
         fastestLap: false,
-        kartNumber: null,
       },
     ]);
   });

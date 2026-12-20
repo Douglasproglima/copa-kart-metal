@@ -41,13 +41,15 @@ A esquecida se fecha com o motivo, ou volta para a fila.
 
 O "Fechamento obrigatório" do `.claude/rules/git-workflow.md` (DD-058). Para cada item, diga se a mudança o afeta:
 
-- o item do `docs/ROADMAP.md`;
 - o doc que a mudança afeta: a regra do `.claude/`, a DD, o ADR ou o plano;
 - o `README.md` e os prints dele, se a tela mudou;
 - o site de divulgação, se mudou a tela ou a regra que ele mostra. Quem pede à `SITE-COPA-KART-METAL` é o
   Orquestrador.
 
 O que é de outra sessão se pede pelo Orquestrador.
+
+O `docs/ROADMAP.md` fica de fora: o Orquestrador marca o item no merge (DD-106). Os testes que rodam antes da PR
+são só os do que mudou, como diz a seção "O que rodar antes de abrir a PR" do `.claude/rules/testes.md`.
 
 ## 5. A seção da PR
 
@@ -57,7 +59,7 @@ O corpo da PR leva a seção `## Fechamento`, com um item por linha:
 ## Fechamento
 
 - [x] Limpeza: o worktree de prova e o servidor da porta 4300 saíram
-- [x] ROADMAP: o item da T2.5 marcado
+- [ ] ROADMAP: não se aplica: o Orquestrador marca no merge
 - [ ] README e prints. Não se aplica: nenhuma tela mudou
 - [ ] Site. Não se aplica: nada que o site mostra mudou
 ```

@@ -18,9 +18,36 @@ describe('OfflineBanner', () => {
   it('tells the day and the hour of the data, in São Paulo time', async () => {
     fixture.componentRef.setInput('fetchedAt', new Date('2026-12-20T00:30:00Z'));
     await fixture.whenStable();
-    expect(text()).toContain('Sem internet. Mostrando os dados de');
+    expect(text()).toContain('Sem internet. Você está vendo os dados de');
     expect(text()).toContain('19/12');
-    expect(text()).toContain('21:30');
+    expect(text()).toContain('19/12, às 21:30');
+  });
+
+  describe('showing the copy of the data', () => {
+    it('says when the copy is from and that the newer data come back with the system', async () => {
+      fixture.componentRef.setInput('copyMadeAt', new Date('2026-12-19T12:00:00Z'));
+      await fixture.whenStable();
+      expect(text()).toBe('Mostrando os dados de 19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.');
+    });
+
+    it('keeps the minutes when the copy was not made on the hour', async () => {
+      fixture.componentRef.setInput('copyMadeAt', new Date('2026-12-19T12:05:00Z'));
+      await fixture.whenStable();
+      expect(text()).toContain('19/12, às 9h05.');
+    });
+
+    it('does not say there is no internet, because the copy is not about the connection', async () => {
+      fixture.componentRef.setInput('copyMadeAt', new Date('2026-12-19T12:00:00Z'));
+      fixture.componentRef.setInput('fetchedAt', new Date('2026-12-19T12:00:00Z'));
+      await fixture.whenStable();
+      expect(text()).not.toContain('Sem internet');
+    });
+
+    it('is announced politely too', async () => {
+      fixture.componentRef.setInput('copyMadeAt', new Date('2026-12-19T12:00:00Z'));
+      await fixture.whenStable();
+      expect((fixture.nativeElement as HTMLElement).querySelector('[role="status"]')).not.toBeNull();
+    });
   });
 
   it('is announced politely', () => {

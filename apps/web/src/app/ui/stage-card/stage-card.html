@@ -1,11 +1,13 @@
 <article
   class="card ckm-steel-card"
-  [class.ckm-steel-card--active]="highlighted()"
+  [class.ckm-steel-card--active]="stage().isNext"
   [class.card--cancelled]="stage().status === 'cancelled'"
 >
   <span class="card__number ckm-num" aria-hidden="true">{{ stage().number }}</span>
+  <div class="card__title" role="heading" [attr.aria-level]="headingLevel()" [attr.aria-label]="accessibleTitle()">
+    {{ titleWord() }}
+  </div>
   <div class="card__body">
-    <div class="card__title" role="heading" [attr.aria-level]="headingLevel()">{{ stage().title }}</div>
     <p class="card__line card__start ckm-num">{{ startText() }}</p>
     @if (stage().location; as location) {
       <p class="card__line">{{ location }}</p>
@@ -34,11 +36,11 @@
       </button>
       <div [id]="confirmedListId()" [hidden]="!listOpen()">
         <ul class="confirmed__list">
-          @for (nickname of confirmed.nicknames; track nickname) {
-            <li>{{ nickname }}</li>
+          @for (name of confirmed.names; track name) {
+            <li>{{ name }}</li>
           }
         </ul>
-        <p class="confirmed__note">Lista sujeita a alteração. Atualizada em {{ confirmedUpdatedAt() }}.</p>
+        <p class="confirmed__note">A lista pode mudar. Atualizada em {{ confirmedUpdatedAt() }}.</p>
       </div>
     </section>
   }

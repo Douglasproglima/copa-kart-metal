@@ -1,15 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
   describeStageScore,
-  FASTEST_LAP_BONUS,
   formatStageDate,
-  POLE_BONUS,
   stageRanking,
   standingsWithChange,
-  type StageRankingRow,
   type StageScore,
   type StandingRowWithChange,
-  type StandingsInput,
 } from '@copa-kart-metal/shared';
 import { ChampionshipStore } from '../../state/championship-store';
 import { DiscardBadge } from '../../ui/discard-badge/discard-badge';
@@ -19,29 +15,23 @@ import { RankingRow } from '../../ui/ranking-row/ranking-row';
 import { SegmentedTabs, type TabOption } from '../../ui/segmented-tabs/segmented-tabs';
 import { Skeleton } from '../../ui/skeleton/skeleton';
 import { WeightBadge } from '../../ui/weight-badge/weight-badge';
+import { bonusLabels, FASTEST_LAP_LABEL, POLE_LABEL } from './bonus-labels';
+import { StageRankingTab } from './stage-ranking-tab';
 
 type ClassificationTab = 'general' | 'by-stage';
 
-const TABS: readonly TabOption[] = [
+const TABS: readonly (TabOption & { readonly id: ClassificationTab })[] = [
   { id: 'general', label: 'Geral' },
   { id: 'by-stage', label: 'Por etapa' },
 ];
 
-const POLE_LABEL = `Pole +${String(POLE_BONUS)}`;
-const FASTEST_LAP_LABEL = `Volta + rápida +${String(FASTEST_LAP_BONUS)}`;
-
-function lastFinishedStageNumber(input: StandingsInput): number | null {
-  const numbers = input.stages.filter((stage) => stage.status === 'finished').map((stage) => stage.number);
-  return numbers.length === 0 ? null : Math.max(...numbers);
-}
-
-function bonusLabels(row: StageRankingRow): readonly string[] {
-  return [...(row.pole ? [POLE_LABEL] : []), ...(row.fastestLap ? [FASTEST_LAP_LABEL] : [])];
+function isClassificationTab(value: string): value is ClassificationTab {
+  return TABS.some((tab) => tab.id === value);
 }
 
 @Component({
   selector: 'ckm-classificacao',
-  imports: [DiscardBadge, EmptyState, ErrorState, RankingRow, SegmentedTabs, Skeleton, WeightBadge],
+  imports: [DiscardBadge, EmptyState, ErrorState, RankingRow, SegmentedTabs, Skeleton, StageRankingTab, WeightBadge],
   templateUrl: './classificacao.html',
   styleUrl: './classificacao.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,49 +41,44 @@ export class Classificacao {
   protected readonly tabs = TABS;
   protected readonly poleLabel = POLE_LABEL;
   protected readonly fastestLapLabel = FASTEST_LAP_LABEL;
-  protected readonly selectedTab = signal<string>('general');
+  protected readonly selectedTab = signal<ClassificationTab>('general');
   protected readonly expandedDriverId = signal<string | null>(null);
   protected readonly chosenStageNumber = signal<number | null>(null);
 
-  protected readonly input = this.store.standingsInput;
-  protected readonly lastFinished = computed(() => {
-    const input = this.input();
-    return input === null ? null : lastFinishedStageNumber(input);
-  });
+  protected readonly lastFinishedStage = this.store.lastFinishedStage;
 
   protected readonly standings = computed(() => {
-    const input = this.input();
-    return this.lastFinished() === null || input === null ? null : standingsWithChange(input);
+    const input = this.store.standingsInput();
+    return this.lastFinishedStage() === null || input === null ? null : standingsWithChange(input);
   });
 
   protected readonly latestBonuses = computed(() => {
-    const input = this.input();
-    const stageNumber = this.lastFinished();
-    if (input === null || stageNumber === null) {
+    const input = this.store.standingsInput();
+    const lastFinished = this.lastFinishedStage();
+    if (input === null || lastFinished === null) {
       return new Map<string, readonly string[]>();
     }
-    return new Map(stageRanking(input, stageNumber).map((row) => [row.driverId, bonusLabels(row)]));
+    return new Map(stageRanking(input, lastFinished.stageNumber).map((row) => [row.driverId, bonusLabels(row)]));
   });
 
   protected readonly finishedStages = computed(() => {
     const state = this.store.state();
-    if (state.status !== 'ready') {
-      return [];
-    }
-    return state.snapshot.stages.filter((stage) => stage.status === 'finished');
+    return state.status === 'ready' ? state.snapshot.stages.filter((stage) => stage.status === 'finished') : [];
   });
 
-  protected readonly stageNumber = computed(() => this.chosenStageNumber() ?? this.lastFinished());
+  protected readonly shownStageNumber = computed(
+    () => this.chosenStageNumber() ?? this.lastFinishedStage()?.stageNumber ?? null,
+  );
 
   protected readonly stageRows = computed(() => {
-    const input = this.input();
-    const stageNumber = this.stageNumber();
+    const input = this.store.standingsInput();
+    const stageNumber = this.shownStageNumber();
     return input === null || stageNumber === null ? [] : stageRanking(input, stageNumber);
   });
 
-  protected readonly nextStage = computed(() => {
-    const stage = this.store.nextStage();
-    return stage?.startsAt ? { ...stage, when: formatStageDate(stage.startsAt) } : null;
+  protected readonly nextRace = computed(() => {
+    const stage = this.store.nextStage() ?? this.store.undatedStage();
+    return stage === null ? null : { ...stage, when: formatStageDate(stage.startsAt) };
   });
 
   constructor() {
@@ -112,8 +97,14 @@ export class Classificacao {
     this.expandedDriverId.update((current) => (current === driverId ? null : driverId));
   }
 
-  protected chooseStage(value: string): void {
-    this.chosenStageNumber.set(Number(value));
+  protected chooseTab(value: string): void {
+    if (isClassificationTab(value)) {
+      this.selectedTab.set(value);
+    }
+  }
+
+  protected chooseStage(stageNumber: number): void {
+    this.chosenStageNumber.set(stageNumber);
   }
 
   protected isTab(tab: ClassificationTab): boolean {

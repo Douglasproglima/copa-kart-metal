@@ -1,4 +1,4 @@
-export type StageStatus = 'upcoming' | 'finished' | 'cancelled';
+import type { StageStatus } from './stage-status';
 
 export interface StageInput {
   readonly id: string;
@@ -10,7 +10,7 @@ export interface StageInput {
 
 export interface DriverInput {
   readonly id: string;
-  readonly nickname: string;
+  readonly name: string;
   readonly drawOrder: number | null;
 }
 
@@ -59,13 +59,11 @@ export interface StageScore extends ScoredStage {
 
 export interface StandingRow {
   readonly driverId: string;
-  readonly nickname: string;
+  readonly name: string;
   readonly position: number;
   readonly tied: boolean;
   readonly total: number;
-  readonly grossTotal: number;
   readonly stageScores: readonly StageScore[];
-  readonly discardedStageNumbers: readonly number[];
 }
 
 export interface Standings {

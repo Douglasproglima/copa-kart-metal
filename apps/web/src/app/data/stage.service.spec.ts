@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { InvalidDataError } from './invalid-data-error';
 import { Stage, StageService } from './stage.service';
 import { environment } from '../../environments/environment';
 
@@ -43,6 +44,18 @@ describe('StageService', () => {
     );
     expect(request.request.headers.get('apikey')).toBe(environment.supabasePublishableKey);
     request.flush([]);
+  });
+
+  it.each(['upcoming', 'finished', 'cancelled'])('accepts the status %s', (status) => {
+    expect(fetchStages([{ ...stageRow, status }])[0].status).toBe(status);
+  });
+
+  it('fails the whole read when a row has a status that is not one of the three of the database', () => {
+    let failure: unknown;
+    service.fetchByChampionship(2).subscribe({ error: (error: unknown) => (failure = error) });
+    http.expectOne(() => true).flush([{ ...stageRow, status: 'done' }]);
+    expect(failure).toBeInstanceOf(InvalidDataError);
+    expect((failure as InvalidDataError).message).toContain('unknown status: done');
   });
 
   it('converts the row to a stage with the date as a Date', () => {

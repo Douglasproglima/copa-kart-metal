@@ -32,37 +32,47 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 | `--ckm-accent` | `#FFB020` | Âmbar: peso, contagem, 1º lugar, bônus | 8,73:1 |
 | `--ckm-text-primary` | `#E6E8EB` | Títulos e dados críticos | 13,01:1 |
 | `--ckm-text-secondary` | `#A0A6AE` | Legenda e metadado | 6,51:1 |
-| `--ckm-text-muted` | `#8B929B` | Desabilitado | 5,08:1 |
+| `--ckm-text-muted` | `#8B929B` | Reserva, sem uso hoje (D2): desabilitado | 5,08:1 |
 | `--ckm-success` | `#22C55E` | Subiu | 7,01:1 |
 | `--ckm-danger` | `#F87171` | Caiu, erro | 5,77:1 |
-| `--ckm-danger-strong` | `#EF4444` | Só fundo ou ícone grande | 4,24:1 |
+| `--ckm-danger-strong` | `#EF4444` | Reserva, sem uso hoje (D2): só fundo ou ícone grande | 4,24:1 |
 | `--ckm-warning` | igual ao `accent` | Descarte ativo | |
 | `--ckm-podium-gold`, `-silver`, `-bronze` | `accent`, `#CBD5E1`, `#CD7F32` | 1º, 2º e 3º | 8,73:1, 10,76:1, 5,08:1 |
 
 | Papel | Fonte e peso | Tamanho | Detalhe |
 |---|---|---|---|
-| Posição | Oswald 700 | `--ckm-font-size-display` (3rem) | `.ckm-num` |
+| Posição | Oswald 700 | `base` (1rem) | `.ckm-num`, no selo de `--ckm-position-badge-size` (2,125rem) |
 | Contagem regressiva | Oswald 700 | `--ckm-font-size-3xl` (2rem) | `.ckm-num`. A auditoria de UX achou o `3xl` bom em 390 px, e é o que o código usa (DD-056) |
-| Título de tela | Oswald 700 | `--ckm-font-size-3xl` (2rem) | caixa alta, `letter-spacing: 0.04em` |
+| Título de tela | Oswald 700 | `--ckm-font-size-3xl` (2rem) | caixa alta, `--ckm-letter-spacing-heading` (0,04em) |
 | Título de seção | Oswald 700 | `xl` a `2xl` | caixa alta |
-| Aba e botão | Oswald 500 ou 700 | `sm` a `base` | caixa alta, `letter-spacing: 0.06em` |
+| Aba e botão | Oswald 500 ou 700 | `sm` a `base` | caixa alta, `--ckm-letter-spacing-label` (0,06em) |
 | Corpo | Roboto Condensed 400 | `base` (1rem) | `line-height: 1.5`. Na tela de Regras, no máximo uns 65 caracteres por linha |
-| Apelido | Roboto Condensed 700 | `lg` | |
+| Nome do piloto | Roboto Condensed 700 | `lg` | Quebra a linha, nunca corta |
 | Pontos | Oswald 700 | `xl` | `.ckm-num` |
 | Legenda | Roboto Condensed 400 | `sm` | nunca para dado crítico |
 
 - Espaço: a escala `--ckm-space-1` a `--ckm-space-8`, de 4 a 32 px. Card com `--ckm-space-4` por dentro, linhas da
   classificação separadas por `--ckm-space-2`.
-- Raio: `sm` (4 px) em selos, `md` (8 px) em cards e botões, `lg` (12 px) em modais, `full` em pílulas.
+- Raio: `sm` (4 px) em selos, `md` (8 px) em cards e botões, `full` em pílulas. O `lg` saiu, sem uso (D2).
 - Sombra: `--ckm-shadow-steel-card` nos cards. O `--ckm-shadow-fire-glow` vem do `.ckm-steel-card--active`, que é só o
-  card da próxima etapa: a Final não brilha (DD-052). O `--ckm-shadow-amber-glow` vai no 1º lugar e na contagem.
-- Movimento: `--ckm-duration-fast` (120 ms) em toque e abas, `--ckm-duration-base` (200 ms) em telas, sempre com
-  `--ckm-ease-out`. A abertura (`ckm-splash`) é a única tela com animação longa (DD-054).
-- Camadas: `--ckm-z-nav` 100, `--ckm-z-modal` 200, `--ckm-z-toast` 300.
+  card da próxima etapa: a Final não brilha (DD-052). O 1º lugar e a contagem não brilham: o `--ckm-shadow-amber-glow`
+  saiu, sem uso (D2).
+- Movimento: `--ckm-duration-fast` (120 ms) em toque e abas, sempre com `--ckm-ease-out`. A troca de tela não anima, e
+  o `--ckm-duration-base` saiu, sem uso (D2). A abertura (`ckm-splash`) é a única tela com animação longa (DD-054).
+- Camadas: `--ckm-z-nav` 100 e `--ckm-z-modal` 200. O `--ckm-z-toast` saiu, sem uso (D2).
+- Tamanhos fixos, cada um num token (D3 e D4):
+  - `--ckm-icon-size` (1,5rem): os ícones do cabeçalho e da barra inferior;
+  - `--ckm-illustration-size` (12rem): o brasão da tela sem dados;
+  - `--ckm-position-badge-size` (2,125rem): o selo da posição, na classificação e no pódio por etapa;
+  - `--ckm-nav-label-min` e `--ckm-nav-label-max` (12 e 16 px): os limites do `clamp` do rótulo da barra inferior. São
+    em px de propósito: com a fonte do sistema em 32 px, o teto impede o rótulo de estourar a barra (#78).
+- Os valores dos tokens não aparecem soltos no `.scss`. A reserva (`--ckm-text-muted` e `--ckm-danger-strong`) fica no
+  `tokens.css` sem comentário, e o uso dela está anotado só aqui.
 
 ## As regras que não se quebram
 
-1. Nada de hex, `px` de espaçamento ou `font-family` soltos no `.scss` de componente. O Stylelint barra.
+1. Nada de hex, `px` de espaçamento ou `font-family` soltos no `.scss` de componente. O Stylelint barra, e barra também
+   `rgb`, `rgba`, `hsl`, `hsla`, cor por nome e `font-size` em px (D5). O `transparent` e o `currentcolor` valem.
 2. Texto sobre laranja (`--ckm-primary`) ou âmbar (`--ckm-accent`) é escuro: `var(--ckm-on-primary)` e
    `var(--ckm-on-accent)`. Texto claro sobre laranja dá 2,54:1 e reprova.
 3. Posição, pontos, horário e contagem regressiva usam `--ckm-text-primary`, nunca `secondary` nem `muted`. O app é
@@ -115,37 +125,80 @@ mostra, passa pelo Planejador antes.
 | Componente | O que é | Como se comporta |
 |---|---|---|
 | `.ckm-steel-card` | Classe do `tokens.css` para caixa de informação | `--active` só no card da próxima etapa, que tem a contagem (DD-052) |
-| `ckm-button` | Botão. `variant`: `primary`, `secondary` ou `ghost`. `size`: `md` (48 px) ou `lg` (56 px). `loading`, `disabled`, `fullWidth` | `<button type="button">`, ou `<a>` quando navega. `disabled` com `aria-disabled`, `loading` com `aria-busy` |
+| `ckm-button` | Botão. `variant`: `primary` ou `ghost`. Uma altura só, a de `var(--ckm-touch-min)` (48 px) | `<button type="button">`. O `primary` é laranja com o texto em `--ckm-on-primary`. O `ghost` não tem fundo, com o texto em `--ckm-primary`. O `secondary`, o `size` e o `lg` saíram sem uso (A-027) |
 | `ckm-app-header` | Cabeçalho de `3.5rem` (56 px na fonte padrão) mais a área segura do topo. Em rem, para crescer com a fonte do sistema | À esquerda, o wordmark. À direita, o contexto, como "Após a Etapa 3" |
 | `ckm-bottom-nav` | Barra fixa de `4rem` (64 px na fonte padrão) com Início, Classificação, Etapas e Regras | Ícone de 24 px e rótulo sempre visível. Ativo em `--ckm-primary`, com `aria-current="page"`. Área segura da base |
 | `ckm-segmented-tabs` | Abas Geral e Por etapa (DD-017) | `role="tablist"`, `role="tab"` e `aria-selected`. Não há aba de bônus |
-| `ckm-ranking-row` | Uma linha da classificação: posição, variação, apelido, pontos, bônus e selos | Ver abaixo |
+| `ckm-ranking-row` | Uma linha da classificação: posição, variação, nome do piloto, pontos, bônus e selos | Ver abaixo |
 | `ckm-weight-badge` | O peso da etapa | Ver abaixo |
 | `ckm-discard-badge` | Selo "Descarte ativo" | Um selo só, no topo da lista Geral, quando o descarte já vale (DD-030). Não se repete na linha. No detalhe do piloto, a etapa descartada aparece riscada |
-| `ckm-stage-card` | Uma etapa: número, título, data, local, peso e situação | Ver abaixo |
+| `ckm-stage-card` | Uma etapa: o número, a palavra "Etapa" ou "Final", data, local, peso e situação | Ver abaixo |
 | `ckm-countdown` | Contagem até a próxima etapa, em dias, horas e minutos | Atualiza a cada 60 s. Sem animação com `prefers-reduced-motion` |
-| `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. O brasão é o destaque da tela: uns 80% da largura no celular, até 22rem e até metade da altura (DD-060). Fica 4 s a cada vez que o app abre (DD-057), ou até o primeiro dado chegar, se demorar mais, e sai com um fade de 0,4 s. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima |
+| `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. O brasão é o destaque da tela: 75% da largura, e no desktop o limite é a altura, até 60% dela, sem o teto de 22rem (DD-060). Fica 4 s a cada vez que o app abre (DD-057), ou até o primeiro dado chegar, se demorar mais, e sai com um fade de 0,4 s. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima |
 | `ckm-skeleton` | Bloco de carregando | Sem brilho com `prefers-reduced-motion` |
-| `ckm-empty-state` | Tela sem dados | O brasão, um título, um texto e uma ação opcional (DD-021) |
-| `ckm-toast` | Aviso curto | `role="status"` |
-| `ckm-offline-banner` | Sem internet | "Sem internet. Mostrando os dados de [quando]" |
+| `ckm-empty-state` | Tela sem dados | O brasão, um título e um texto (DD-021). Sem botão: nenhuma tela tinha uma ação para oferecer, e a entrada saiu (A-027) |
+| `ckm-offline-banner` | Sem internet, ou os dados da cópia | Sem internet: "Sem internet. Mostrando os dados de [quando]". Com o Supabase fora do ar e a cópia lida, no mesmo lugar e pela entrada `copyOf`: "Mostrando os dados de 19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia no fuso de São Paulo (ADR-0012, DD-066) |
+| `ckm-error-state` | Erro, com o botão "Tentar de novo" | Só quando o Supabase e a cópia falham. A entrada `reason` é obrigatória e tem os três motivos da store (A-018, DD-070). `network`: "Sem internet." e "Confira a conexão e toque em Tentar de novo.". `server`: "O sistema do campeonato não respondeu." e "Tente de novo em alguns minutos.". `paused`: "Os dados do campeonato estão fora do ar agora." e "Tente de novo mais tarde." |
 | `ckm-update-banner` | Versão nova pronta | "Nova versão disponível" e o botão "Atualizar" |
 | `ckm-install-prompt` | Como instalar | No Android, o aviso do navegador. No Safari do iPhone, o passo a passo do Compartilhar |
 
 ### `ckm-ranking-row`
 
-- `position`: número a partir de 1. Pilotos empatados sem sorteio têm a mesma posição e o selo "empate" (DD-015).
-- `delta`: a variação contra a classificação depois da etapa concluída anterior (DD-016). Sem etapa anterior, não há
-  seta. O `aria-label` diz "Subiu 2 posições", "Caiu 1 posição" ou "Manteve a posição".
-- `nickname`: o apelido. Nunca o nome completo.
+- `variant`: `standings`, o padrão, ou `stage`.
+  - `standings`, na Geral: a linha é um `<button>` com `aria-expanded`, mostra a variação e tem o fundo plano,
+    `--ckm-bg-surface`;
+  - `stage`, na aba Por etapa: a linha simples, sem botão e sem variação, com o `.ckm-steel-card`. Quem a usa é o
+    `ckm-stage-ranking-tab`, o componente da aba em `features/classificacao/` (A-017, A-023).
+- `position`: número a partir de 1, ou `null`. Com `null`, o selo fica vazio: é o piloto que faltou ou não terminou a
+  etapa. Pilotos empatados sem sorteio têm a mesma posição e o selo "empate" (`tied`, DD-015).
+- `change`: a variação contra a classificação depois da etapa concluída anterior (DD-016). Só na `standings`. Com
+  `null`, sem etapa anterior, não há seta. O `aria-label` diz "Subiu 2 posições", "Caiu 1 posição" ou "Manteve a
+  posição".
+- `note`: "Faltou" ou "Não terminou", o texto do `describeStageResult` de `packages/shared/src/format/`, ao lado do
+  nome. É o mesmo texto da Geral e da aba Por etapa (A-017).
+- `name`: o nome do piloto, como sai do `driverName` de `packages/shared/src/format/` (DD-067). "Apelido (Nome)",
+  ou só o apelido, ou só o primeiro nome. Nunca o sobrenome. Nome longo quebra a linha, sem cortar.
 - `points`: inteiro, com o sufixo "pts".
 - `bonuses`: "Pole +2" e "Volta + rápida +2", em `--ckm-accent` (DD-029). Na Geral, são os da última etapa concluída
   (DD-031).
 - Selo: "empate". O "Descarte ativo" não vai na linha (DD-030).
-- Tocar na linha abre, na própria lista, os pontos do piloto em cada etapa, com a descartada riscada (DD-032).
-- Selo da posição de 34 x 34 px: ouro, prata e bronze no pódio, com o texto em `--ckm-on-podium`. Os demais,
-  transparentes com borda `steel`.
+- Na `standings`, tocar na linha abre, na própria lista, os pontos do piloto em cada etapa, com a descartada riscada
+  (DD-032). A tela diz se está aberta pela entrada `expanded` e ouve o toque pela saída `toggled`.
+- Selo da posição de 34 x 34 px (`--ckm-position-badge-size`): ouro, prata e bronze no pódio, com o texto em
+  `--ckm-on-podium`. Os demais, transparentes com borda `steel`.
 - Sem destaque de "usuário logado": o app não tem login.
+
+### O nome do piloto
+
+Toda tela mostra o piloto do mesmo jeito, pela função `driverName` de `packages/shared/src/format/` (DD-067). A camada
+`data/` a chama uma vez, ao converter a linha, e as telas recebem o texto pronto.
+
+| Apelido | Primeiro nome | Na tela |
+|---|---|---|
+| Trovão | Carlos | Trovão (Carlos) |
+| Trovão | | Trovão |
+| | Carlos | Carlos |
+
+Vale para a classificação, os dois pódios, o detalhe do piloto, o vencedor da etapa e a lista dos confirmados. A
+ordem alfabética é a do texto da tela.
+
+### O card do pódio, no Início
+
+É do Início (`features/inicio/`), e não um `ckm-*`. Entrou com o U2 (#122).
+
+- Um `.ckm-steel-card` sem `--active` e sem brilho: o brilho da tela é o card da próxima etapa (regra 11).
+- Só aparece depois da primeira etapa concluída.
+- O título "Pódio até agora", em Oswald 700 `xl`. Abaixo, "Depois da <título da última etapa concluída>", em
+  `--ckm-text-secondary` e `sm`.
+- Depois da Final concluída (`is_final` e `finished`), o título vira "Campeões do campeonato", sem o subtítulo
+  (DD-068). Sem Final, ou com a Final cancelada, o card não muda.
+- Os três primeiros da classificação geral, em degraus: o 1º no meio, o 2º à esquerda e o 3º à direita.
+- Em cada degrau, de cima para baixo:
+  - o nome do piloto em Oswald 700 `base`, que quebra a linha e nunca corta;
+  - os pontos em Oswald 700 `xl`, `--ckm-text-primary` e `.ckm-num`, com o "pts" em Roboto Condensed 400 `sm` e
+    `--ckm-text-secondary`;
+  - a base com "1º", "2º" ou "3º", em ouro, prata ou bronze, com o texto em `--ckm-on-podium`. A altura diz a posição
+    (5rem, 3,75rem e 2,75rem), e o número diz também, além da cor (regra 4).
 
 ### `ckm-weight-badge`
 
@@ -165,12 +218,18 @@ mostra, passa pelo Planejador antes.
   `ckm-weight-badge` laranja, sem `--active` e sem brilho (DD-052).
 - A etapa concluída mostra o vencedor. A cancelada mostra o selo "Cancelada" e não mostra vencedor (DD-014).
 - Etapa sem data mostra "Data a definir".
+- O número grande vem do `stage_number`. Ao lado dele, só a palavra "Etapa", ou "Final" quando a etapa tem
+  `is_final` (DD-064). O `title` do banco não aparece no card. O título tem o nome acessível "Etapa 3" e, na Final,
+  "Final, etapa 7".
+- Quando o card tem até 17rem de largura (`@container`), o selo do peso desce para baixo da palavra, alinhado à
+  esquerda, e a data, o local e a situação ocupam a largura toda. Assim nada se sobrepõe com 195 px de tela, que é o
+  zoom de 200% sobre 390 px (#117).
 - A lista dos pilotos confirmados aparece só no card da próxima etapa (DD-061). Sem confirmado, o card não tem a
   lista.
   - Um `<button>` de 48 px (`var(--ckm-touch-min)`) com `aria-expanded` e `aria-controls` abre e fecha a lista. Ela
     começa fechada, por decisão do dono depois do protótipo.
   - No botão, o número de confirmados fica em `--ckm-accent`.
-  - Os apelidos ficam em duas colunas.
+  - Os nomes dos pilotos ficam em duas colunas.
   - Abaixo da lista, "Lista sujeita a alteração. Atualizada em <data>, <hora>h.", em `--ckm-text-secondary` e no
     tamanho `sm`.
 
@@ -194,7 +253,8 @@ O pack de ilustrações não entra no app (DD-021).
 - [ ] Alvos de toque de 48 px. Foco visível com Tab.
 - [ ] Barra inferior com a aba ativa em `aria-current` e a área segura do iPhone.
 - [ ] Sem rolagem horizontal em 320 px. Centralizada em 480 px no desktop.
-- [ ] Os três estados: carregando, sem internet com cache, e erro, inclusive o projeto pausado.
+- [ ] Os três estados: carregando, com os dados (do Supabase, da cópia ou do cache sem internet), e erro, quando o
+  Supabase e a cópia falham.
 - [ ] No máximo um brilho na tela.
 - [ ] O axe em 390x844 sem violação `critical` nem de contraste (ADR-0007).
 - [ ] Pontos inteiros, iguais aos de `packages/shared`.
@@ -209,16 +269,16 @@ direita.
 | A base | §0, §1 e §3 | Fontes só pelo `@fontsource`, sem o link do Google Fonts (DD-022). O `championship-rules.json` saiu (ADR-0003) |
 | Os tokens | §3, §4 e §5 | Nada. Os valores são os do `tokens.css` v1.1.0 |
 | As regras que não se quebram | §2 e o "Proibido" do §3 | Largura mínima de 320 px, e não 360 (ADR-0007) |
-| `.ckm-steel-card`, `ckm-button` | §6.1 e §6.2 | Nada |
-| `ckm-ranking-row` | §6.3 | Posição sem teto de 30. Selo "empate" (DD-015). Variação contra a etapa concluída anterior (DD-016). Saiu o `highlight` de usuário logado. A entrada `pilotName` virou `nickname` |
+| `.ckm-steel-card`, `ckm-button` | §6.1 e §6.2 | O botão ficou só com `primary` e `ghost`, numa altura só (A-027) |
+| `ckm-ranking-row` | §6.3 | Posição sem teto de 30. Selo "empate" (DD-015). Variação contra a etapa concluída anterior (DD-016). Saiu o `highlight` de usuário logado. A entrada `pilotName` virou `nickname`, e depois `name`, com o apelido e o primeiro nome (DD-067). O `delta` virou `change`. Entraram o `variant`, para a aba Por etapa usar a mesma linha, e o `note`, com "Faltou" e "Não terminou" (A-017) |
 | `ckm-weight-badge` | §6.4 | Vírgula no peso (DD-018). Final por `is_final`, não por peso 2,0 (ADR-0001). A Final sem brilho (DD-052) |
 | `ckm-discard-badge` | §6.5 | A Final, e não a "Etapa 7", nunca é descartada (ADR-0008). Um selo só, no topo da Geral, e não na linha (DD-030) |
-| `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001). Só a próxima etapa com `--active` (DD-052) |
+| `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001). Só a próxima etapa com `--active` (DD-052). O número e, ao lado, "Etapa" ou "Final", sem o título repetido (DD-064) |
 | `ckm-countdown` | §6.7 | Número em `3xl` e não em `display` (DD-056) |
 | `ckm-segmented-tabs` | §6.8 | Saiu a aba Bônus (DD-017) |
 | `ckm-bottom-nav` | §6.9 | "Ranking dos 30" virou só a classificação |
 | `ckm-app-header` | §6.10 | Nada |
-| `ckm-skeleton`, `ckm-empty-state`, `ckm-toast` | §6.11 | O estado vazio usa o brasão, não o pack de ilustrações (DD-021) |
+| `ckm-skeleton`, `ckm-empty-state` | §6.11 | O estado vazio usa o brasão, não o pack de ilustrações (DD-021), e não tem botão (A-027). O `ckm-toast` não foi feito, e o `--ckm-z-toast` saiu (D2) |
 | Os três banners | §6.12 | Textos sem travessão nem gíria |
 | Marca e ícones | §7.1 a §7.4 | Brasão também na tela de abertura e na tela sem dados (DD-021). Manifesto com caminhos relativos e nome sem o ano (T0.4). Pack de ilustrações fora |
 | Checklist de cada tela | §9 | Saiu o Lighthouse, entrou o axe (ADR-0007). 320 px |

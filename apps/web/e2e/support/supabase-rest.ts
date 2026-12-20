@@ -64,3 +64,17 @@ export async function failTheConfirmedDriversRead(page: Page): Promise<void> {
     await route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*' }, json: { message: 'boom' } });
   });
 }
+
+export async function serveTables(page: Page, tables: Readonly<Record<string, readonly object[]>>): Promise<void> {
+  await page.route(`${localSupabaseRestUrl}/*`, async (route) => {
+    if (route.request().method() === 'OPTIONS') {
+      await route.fallback();
+      return;
+    }
+    const table = new URL(route.request().url()).pathname.split('/').pop() ?? '';
+    await route.fulfill({
+      json: tables[table] ?? [],
+      headers: { 'access-control-allow-origin': '*', date: new Date().toUTCString() },
+    });
+  });
+}

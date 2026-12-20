@@ -1,10 +1,11 @@
 import { NOT_COMPLETED_RANK } from './constants';
 import { scoreStage } from './stage-score';
-import type { DriverInput, RaceResultInput, StageInput, StandingsInput } from './types';
+import type { DriverInput, RaceResultInput, StageInput, StageParticipation, StandingsInput } from './types';
 
 export interface StageRankingRow {
   readonly driverId: string;
-  readonly nickname: string;
+  readonly name: string;
+  readonly participation: StageParticipation;
   readonly position: number | null;
   readonly points: number;
   readonly pole: boolean;
@@ -15,7 +16,8 @@ function toRow(driver: DriverInput, stage: StageInput, result: RaceResultInput |
   const scored = scoreStage(stage, result);
   return {
     driverId: driver.id,
-    nickname: driver.nickname,
+    name: driver.name,
+    participation: scored.participation,
     position: scored.position,
     points: scored.total,
     pole: scored.pole,
@@ -27,7 +29,7 @@ function completedFirst(first: StageRankingRow, second: StageRankingRow): number
   return (
     (first.position ?? NOT_COMPLETED_RANK) - (second.position ?? NOT_COMPLETED_RANK) ||
     second.points - first.points ||
-    first.nickname.localeCompare(second.nickname, 'pt-BR')
+    first.name.localeCompare(second.name, 'pt-BR')
   );
 }
 

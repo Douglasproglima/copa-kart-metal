@@ -6,8 +6,13 @@
 .card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'number title badge'
+    'number body badge'
+    'extra extra extra'
+    'confirmed confirmed confirmed';
   align-items: start;
-  gap: var(--ckm-space-3);
+  column-gap: var(--ckm-space-3);
   padding: var(--ckm-space-4);
 }
 
@@ -16,6 +21,7 @@
 }
 
 .card__number {
+  grid-area: number;
   min-width: 2rem;
   font-family: var(--ckm-font-heading);
   font-weight: var(--ckm-font-weight-bold);
@@ -25,6 +31,7 @@
 }
 
 .card__title {
+  grid-area: title;
   margin: 0 0 var(--ckm-space-1);
   font-family: var(--ckm-font-heading);
   font-weight: var(--ckm-font-weight-bold);
@@ -32,6 +39,23 @@
   line-height: var(--ckm-line-height-tight);
   text-transform: uppercase;
   letter-spacing: var(--ckm-letter-spacing-heading);
+}
+
+.card__body {
+  grid-area: body;
+  min-width: 0;
+}
+
+ckm-weight-badge {
+  grid-area: badge;
+}
+
+.card__extra {
+  grid-area: extra;
+}
+
+.confirmed {
+  grid-area: confirmed;
 }
 
 .card__line {
@@ -45,17 +69,18 @@
 }
 
 .card__status {
+  overflow-wrap: anywhere;
   margin: var(--ckm-space-2) 0 0;
   font-family: var(--ckm-font-heading);
   font-weight: var(--ckm-font-weight-bold);
   font-size: var(--ckm-font-size-sm);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ckm-letter-spacing-label);
 }
 
 .card__extra {
-  grid-column: 1 / -1;
   min-width: 0;
+  margin-top: var(--ckm-space-3);
 }
 
 .card__extra:empty {
@@ -63,8 +88,8 @@
 }
 
 .confirmed {
-  grid-column: 1 / -1;
   min-width: 0;
+  margin-top: var(--ckm-space-3);
   border-top: 1px solid var(--ckm-border-steel);
   padding-top: var(--ckm-space-2);
 }
@@ -83,7 +108,7 @@
   font-family: var(--ckm-font-heading);
   font-weight: var(--ckm-font-weight-bold);
   font-size: var(--ckm-font-size-base);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ckm-letter-spacing-label);
   text-transform: uppercase;
   text-align: start;
   cursor: pointer;
@@ -123,30 +148,15 @@
   .card {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
+      'number title'
       'number badge'
       'body body'
       'extra extra'
       'confirmed confirmed';
   }
 
-  .card__number {
-    grid-area: number;
-  }
-
-  .card__body {
-    grid-area: body;
-  }
-
   ckm-weight-badge {
-    grid-area: badge;
-    justify-self: end;
-  }
-
-  .card__extra {
-    grid-area: extra;
-  }
-
-  .confirmed {
-    grid-area: confirmed;
+    justify-self: start;
+    margin-bottom: var(--ckm-space-3);
   }
 }

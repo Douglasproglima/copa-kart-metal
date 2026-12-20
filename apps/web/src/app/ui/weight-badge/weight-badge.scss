@@ -13,7 +13,7 @@
   font-weight: var(--ckm-font-weight-bold);
   font-size: var(--ckm-font-size-sm);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ckm-letter-spacing-label);
 }
 
 .badge--final {

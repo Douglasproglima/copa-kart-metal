@@ -1,15 +1,13 @@
 <section class="intro ckm-steel-card">
   <h1 class="intro__title">{{ title() }}</h1>
-  <p class="intro__text">
-    Aqui você acompanha as etapas do campeonato de kart, o resultado de cada uma e a classificação dos pilotos.
-  </p>
+  <p class="intro__text">Aqui você vê as corridas do campeonato, quem ganhou cada uma e quem está na frente.</p>
 </section>
 
 @let state = store.state();
 @if (state.status === 'loading') {
   <ckm-skeleton [lines]="4" />
 } @else if (state.status === 'error') {
-  <ckm-error-state [reason]="state.error === 'paused' ? 'paused' : 'unknown'" (retry)="store.load()" />
+  <ckm-error-state [reason]="state.error" (retry)="store.load()" />
 } @else if (state.snapshot.championship === null) {
   <ckm-empty-state
     heading="Ainda sem campeonato"
@@ -30,7 +28,32 @@
   } @else {
     <section class="next ckm-steel-card" aria-labelledby="ended-heading">
       <h2 id="ended-heading" class="next__heading">O campeonato terminou</h2>
-      <p class="next__location">Não há mais etapas marcadas. Veja como cada piloto fechou.</p>
+      <p class="next__location">Não tem mais corrida marcada. Veja como cada piloto terminou.</p>
+    </section>
+  }
+
+  @if (podium(); as podium) {
+    <section class="podium ckm-steel-card" aria-labelledby="podium-heading">
+      <div class="podium__title">
+        <h2 id="podium-heading" class="podium__heading">{{ podium.heading }}</h2>
+        @if (podium.afterStageTitle !== null) {
+          <p class="podium__after">Depois da {{ podium.afterStageTitle }}</p>
+        }
+      </div>
+      <ol class="podium__steps">
+        @for (step of podium.steps; track step.position) {
+          <li class="podium__step podium__step--{{ step.position }}">
+            @for (name of step.names; track name) {
+              <span class="podium__name">{{ name }}</span>
+            }
+            <span class="podium__points ckm-num">{{ step.total }} <span class="podium__unit">pts</span></span>
+            @if (step.tied) {
+              <span class="podium__tie">empate</span>
+            }
+            <span class="podium__base ckm-num">{{ step.position }}º</span>
+          </li>
+        }
+      </ol>
     </section>
   }
 

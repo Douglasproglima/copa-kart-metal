@@ -14,9 +14,7 @@ import type {
 
 interface DriverStanding extends TieBreakCandidate {
   readonly total: number;
-  readonly grossTotal: number;
   readonly stageScores: readonly StageScore[];
-  readonly discardedStageNumbers: readonly number[];
 }
 
 interface StandingsContext {
@@ -47,15 +45,12 @@ function buildDriverStanding(driver: DriverInput, context: StandingsContext): Dr
     ...score,
     discarded: discardedStageNumbers.includes(score.stageNumber),
   }));
-  const grossTotal = sum(scores.map((score) => score.total));
-  const discardedTotal = sum(stageScores.filter((score) => score.discarded).map((score) => score.total));
+  const countedTotal = sum(stageScores.filter((score) => !score.discarded).map((score) => score.total));
   return {
     driver,
     placements: results.map((result) => result?.position ?? null),
-    total: grossTotal - discardedTotal,
-    grossTotal,
+    total: countedTotal,
     stageScores,
-    discardedStageNumbers,
   };
 }
 
@@ -86,17 +81,17 @@ function groupByTotal(standings: readonly DriverStanding[]): readonly (readonly 
 }
 
 function toRows(clusters: readonly (readonly DriverStanding[])[]): readonly StandingRow[] {
-  return clusters.flatMap((cluster, index) => {
-    const position = FIRST_PLACE + clusters.slice(0, index).flat().length;
+  let driversBefore = 0;
+  return clusters.flatMap((cluster) => {
+    const position = FIRST_PLACE + driversBefore;
+    driversBefore += cluster.length;
     return cluster.map((standing) => ({
       driverId: standing.driver.id,
-      nickname: standing.driver.nickname,
+      name: standing.driver.name,
       position,
       tied: cluster.length > 1,
       total: standing.total,
-      grossTotal: standing.grossTotal,
       stageScores: standing.stageScores,
-      discardedStageNumbers: standing.discardedStageNumbers,
     }));
   });
 }

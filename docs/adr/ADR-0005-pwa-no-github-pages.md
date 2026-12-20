@@ -20,13 +20,23 @@ Supabase pausa depois de dias sem requisição.
   e `favicon-32.png`. O `favicon.svg` vai sem metadado. O detalhe está na T0.4 (`docs/plano/fase-0-esqueleto.md`).
 - Avisos na tela: sem internet, com o horário da última atualização; versão nova; e como instalar, com o passo a passo
   do Compartilhar no iPhone.
-- Um workflow agendado do GitHub Actions faz uma leitura simples com a chave publicável, para o projeto não pausar entre
-  as etapas. O intervalo é de no máximo metade do prazo de pausa do plano grátis (T1.4).
+- O keep-alive é uma leitura simples com a chave publicável, para o projeto não pausar entre as etapas. Quem faz a
+  leitura é o cron-job.org, um agendador de fora do GitHub (DD-072). O horário e a configuração estão no
+  `docs/plano/deploy.md`.
+- O `keep-alive.yml` agendado do GitHub Actions continua no repositório, duas vezes por dia, fora da hora cheia (T1.4,
+  DD-046). O schedule do GitHub não criou nenhuma run neste repositório nem no do site em 20/12/2026 (#139). O arquivo
+  fica para o caso de o GitHub voltar a rodar, e aí os dois keep-alives somam.
+- Garantia total só no plano pago ("Projects on paid plans aren't paused for inactivity", página de preços do
+  Supabase). Nenhuma página do Supabase define o que conta como atividade: se o projeto pausar com as leituras verdes,
+  a premissa caiu e o caminho é o plano pago.
 
 ## Alternativas descartadas
 
-- **Só reativar no painel quando pausar**: no dia da corrida, o app abriria com dado velho até o dono reativar.
+- **Só reativar no painel quando pausar**: no dia da corrida, o app mostraria a tela de erro até o dono reativar.
 - **Domínio próprio**: dispensável em 2027.
+- **Plano pago**: o dono preferiu o grátis reforçado em 20/12/2026.
+- **Só o GitHub**: foi a escolha do dono até o schedule não criar nenhuma run, nos dois repositórios (#139). Ficar só
+  com ele deixaria o projeto sem nenhuma leitura até alguém abrir o app (DD-072).
 
 ## Consequências
 
@@ -34,3 +44,7 @@ Supabase pausa depois de dias sem requisição.
   no Playwright (`.claude/rules/testes.md`).
 - O GitHub desliga workflow agendado em repositório público depois de 60 dias sem atividade. O keep-alive precisa de
   vigia (achado A-007).
+- O cache do service worker não cobre o projeto pausado. A estratégia `freshness` só usa o cache quando a rede falha ou
+  passa do `timeout`, e o projeto pausado responde com um erro HTTP, que chega ao app como veio. Medido no
+  `ngsw-worker.js` do `@angular/service-worker` 22.3.4, pelo Planejador e pela DevOps em 20/12/2026. Quem cobre esse
+  caso é a cópia dos dados publicada com o site (ADR-0012).

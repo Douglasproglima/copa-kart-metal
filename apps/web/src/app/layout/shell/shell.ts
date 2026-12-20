@@ -59,15 +59,18 @@ export class Shell {
     if (state.status !== 'ready') {
       return null;
     }
-    const finishedNumbers = state.snapshot.stages
-      .filter((stage) => stage.status === 'finished')
-      .map((stage) => stage.stageNumber);
-    return finishedNumbers.length === 0 ? null : `Após a Etapa ${String(Math.max(...finishedNumbers))}`;
+    const lastFinished = this.store.lastFinishedStage();
+    return lastFinished === null ? null : `Depois da Etapa ${String(lastFinished.stageNumber)}`;
   });
 
-  protected readonly dataMoment = computed(() => {
+  protected readonly dataUpdatedAt = computed(() => {
     const state = this.store.state();
     return state.status === 'ready' ? state.updatedAt : null;
+  });
+
+  protected readonly copyMadeAt = computed(() => {
+    const state = this.store.state();
+    return state.status === 'ready' && state.source === 'copy' ? state.updatedAt : null;
   });
 
   constructor() {

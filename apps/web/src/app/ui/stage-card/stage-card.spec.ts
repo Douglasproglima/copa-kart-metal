@@ -1,17 +1,16 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { StageCard, StageCardView } from './stage-card';
+import { StageCard, StageCardView, toStageCardView } from './stage-card';
 
 const baseStage: StageCardView = {
   number: 3,
-  title: 'Etapa 3',
   startsAt: new Date('2027-01-16T21:00:00Z'),
   location: 'Kartódromo Exemplo',
   weightTenths: 12,
   isFinal: false,
   status: 'upcoming',
   isNext: false,
-  winnerNickname: null,
+  winnerName: null,
   confirmed: null,
 };
 
@@ -27,12 +26,58 @@ describe('StageCard', () => {
     await fixture.whenStable();
   }
 
-  it('shows the number, the title, the place and the weight', async () => {
+  const heading = () => element().querySelector('[role="heading"]');
+  const headingWord = () => heading()?.textContent.trim();
+
+  it('shows the big number, the word Etapa beside it, the place and the weight', async () => {
     await render();
-    expect(element().querySelector('[role="heading"]')?.textContent).toBe('Etapa 3');
+    expect(headingWord()).toBe('Etapa');
     expect(element().querySelector('.card__number')?.textContent).toBe('3');
     expect(text()).toContain('Kartódromo Exemplo');
     expect(text()).toContain('Peso 1,2x');
+  });
+
+  it('does not carry the title the database gives, so the number is never repeated in the word', async () => {
+    const stageFromTheDatabase = {
+      stageNumber: 3,
+      title: 'Etapa 3 - Grande Prêmio',
+      startsAt: null,
+      location: null,
+      weightTenths: 12,
+      isFinal: false,
+      status: 'upcoming' as const,
+    };
+    const view = toStageCardView(stageFromTheDatabase, { isNext: false, winnerName: null });
+    expect(view).not.toHaveProperty('title');
+    await render(view);
+    expect(text()).not.toContain('Grande Prêmio');
+    expect(headingWord()).toBe('Etapa');
+  });
+
+  it('lets the screen reader hear "Etapa 3" on a common stage', async () => {
+    await render();
+    expect(heading()?.getAttribute('aria-label')).toBe('Etapa 3');
+  });
+
+  it('writes Final instead of Etapa on the Final, and the screen reader hears the number too', async () => {
+    await render({ number: 7, isFinal: true });
+    expect(headingWord()).toBe('Final');
+    expect(heading()?.getAttribute('aria-label')).toBe('Final, etapa 7');
+  });
+
+  it('takes the word from is_final and the number from the stage number, not from the position or the total', async () => {
+    await render({ number: 9, isFinal: true });
+    expect(heading()?.getAttribute('aria-label')).toBe('Final, etapa 9');
+    fixture.componentRef.setInput('stage', { ...baseStage, number: 7, isFinal: false });
+    await fixture.whenStable();
+    expect(headingWord()).toBe('Etapa');
+    expect(heading()?.getAttribute('aria-label')).toBe('Etapa 7');
+  });
+
+  it('keeps the word and the number on a cancelled stage and on a stage without date', async () => {
+    await render({ status: 'cancelled', startsAt: null });
+    expect(headingWord()).toBe('Etapa');
+    expect(heading()?.getAttribute('aria-label')).toBe('Etapa 3');
   });
 
   it('writes the start at 18:00 of São Paulo for 21:00 UTC, in the same format as the rest of the app', async () => {
@@ -94,8 +139,8 @@ describe('StageCard', () => {
     expect(element().querySelectorAll('.ckm-steel-card--active')).toHaveLength(1);
   });
 
-  it('shows the winner of a finished stage by nickname', async () => {
-    await render({ status: 'finished', winnerNickname: 'Piloto 07' });
+  it('shows the winner of a finished stage by name', async () => {
+    await render({ status: 'finished', winnerName: 'Piloto 07' });
     expect(text()).toContain('Vencedor: Piloto 07');
   });
 
@@ -106,7 +151,7 @@ describe('StageCard', () => {
   });
 
   it('shows "Cancelada" and no winner for a cancelled stage, even if a winner is given', async () => {
-    await render({ status: 'cancelled', winnerNickname: 'Piloto 07' });
+    await render({ status: 'cancelled', winnerName: 'Piloto 07' });
     expect(text()).toContain('Cancelada');
     expect(text()).not.toContain('Vencedor');
   });
@@ -130,7 +175,7 @@ describe('StageCard', () => {
 
   describe('the confirmed drivers', () => {
     const confirmed = {
-      nicknames: ['Ana', 'Beto', 'Zeca'],
+      names: ['Ana', 'Beto', 'Zeca'],
       updatedAt: new Date('2027-01-16T00:00:00Z'),
     };
     const toggle = () => element().querySelector<HTMLButtonElement>('button.confirmed__toggle');
@@ -142,7 +187,7 @@ describe('StageCard', () => {
     });
 
     it('says "piloto confirmado", in the singular, for one driver', async () => {
-      await render({ isNext: true, confirmed: { ...confirmed, nicknames: ['Ana'] } });
+      await render({ isNext: true, confirmed: { ...confirmed, names: ['Ana'] } });
       expect(toggle()?.textContent).toContain('1');
       expect(toggle()?.textContent).toContain('piloto confirmado');
       expect(toggle()?.textContent).not.toContain('pilotos');
@@ -154,7 +199,7 @@ describe('StageCard', () => {
       expect(element().querySelector<HTMLElement>('#confirmed-list-3')?.hidden).toBe(true);
     });
 
-    it('opens the list with the nicknames in order and the update time, and closes it again', async () => {
+    it('opens the list with the names in order and the update time, and closes it again', async () => {
       await render({ isNext: true, confirmed });
       toggle()?.click();
       await fixture.whenStable();
@@ -166,7 +211,7 @@ describe('StageCard', () => {
         'Beto',
         'Zeca',
       ]);
-      expect(text()).toContain('Lista sujeita a alteração. Atualizada em 15/01, 21h.');
+      expect(text()).toContain('A lista pode mudar. Atualizada em 15/01, às 21h.');
       toggle()?.click();
       await fixture.whenStable();
       expect(toggle()?.getAttribute('aria-expanded')).toBe('false');

@@ -29,7 +29,9 @@ Quem faz: o dono, pelo Table Editor do projeto de produção, seguindo o guia do
 segunda-feira, 11/01/2027.
 
 - O campeonato de 2027, marcado como o atual.
-- Os pilotos, só com o apelido. Foto só com o ok da pessoa. Nunca telefone, e-mail ou documento.
+- Os pilotos, com o apelido, o primeiro nome ou os dois, como diz o guia do admin do README (DD-067). Nunca o
+  sobrenome. O primeiro nome só depois da release `v1.1.0`, que leva a coluna `first_name` para a produção. Foto só com
+  o ok da pessoa. Nunca telefone, e-mail ou documento.
 - As 7 etapas, com o número, o título, o local e o peso:
 
   | Etapa | Peso | Data |
@@ -101,6 +103,7 @@ alguém de confiança anota a pole e guarda o PDF para ele.
 | logo depois | O kartódromo manda o PDF oficial por WhatsApp. Guardar o PDF | dono |
 | até 1 hora depois do PDF | Lançar o resultado no Table Editor da produção: uma linha por piloto, a pole e a volta mais rápida. Só no fim, marcar a etapa como `finished` | dono |
 | depois do lançamento | Fazer a conta à mão (Anexo B) e conferir no app (T3.5) | dono e Orquestrador |
+| depois da conferência | Gerar a cópia dos dados pelo celular: no repositório do site, Actions, Pages, Run workflow (DD-071) | dono |
 | depois da conferência | Avisar no grupo que a classificação está no app | dono |
 
 O tempo entre marcar a etapa como `finished` e ver a classificação no celular é o que a T2.7 mediu, e está no guia do
@@ -115,7 +118,8 @@ Como ler o PDF (guia da T1.5, DD-033 e DD-035):
   (DD-040) e quem é NC ou EX (DD-042). O banco não sabe os tempos: quem escolhe é o admin;
 - a pole não está no PDF da corrida: vem da tomada de tempo, e é do melhor piloto da Copa nela (DD-040).
 
-Pronto quando: a etapa está `finished` na produção, e o aviso foi dado no grupo.
+Pronto quando: a etapa está `finished` na produção, a cópia dos dados foi gerada depois do lançamento, e o aviso foi
+dado no grupo.
 
 ## T3.5 · A conferência
 
@@ -141,7 +145,7 @@ Do domingo, 17/01, ao sábado, 23/01/2027.
 
 | O que | O que fazer |
 |---|---|
-| O app mostra o aviso de que o servidor está dormindo | O projeto do Supabase pausou, mesmo com o keep-alive. O dono reativa no painel do Supabase e espera ele voltar. O app mostra o último dado em cache enquanto isso |
+| O app mostra o aviso de que o servidor está dormindo | O projeto do Supabase pausou, mesmo com o keep-alive. O dono reativa no painel do Supabase e espera ele voltar. O app mostra a cópia dos dados enquanto isso, com a hora dela (ADR-0012) |
 | O Table Editor recusa uma linha | É uma constraint do banco (ADR-0001): posição repetida, duas poles, volta mais rápida para quem não completou. Ler a mensagem, corrigir a linha e lançar de novo |
 | O app mostra pontos diferentes da conta à mão | Não divulgar no grupo. Conferir o lançamento. Se o dado estiver certo, é defeito: vale o plano B até o hotfix |
 | O PDF não chegou | Usar o resultado do site do kartódromo, onde a corrida sai como "COPA KART METAL - 2027" (DD-028) |

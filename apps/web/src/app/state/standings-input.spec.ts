@@ -14,9 +14,9 @@ describe('toStandingsInput', () => {
         isFinal: false,
       },
     ],
-    drivers: [{ id: 7, nickname: 'Piloto 07', photoPath: null, drawOrder: 2 }],
+    drivers: [{ id: 7, name: 'Piloto 07', drawOrder: 2 }],
     results: [
-      { stageId: 11, driverId: 7, completed: true, finishPosition: 4, pole: true, fastestLap: false, kartNumber: 9 },
+      { stageId: 11, driverId: 7, completed: true, finishPosition: 4, pole: true, fastestLap: false },
       {
         stageId: 11,
         driverId: 8,
@@ -24,7 +24,6 @@ describe('toStandingsInput', () => {
         finishPosition: null,
         pole: false,
         fastestLap: false,
-        kartNumber: null,
       },
     ],
   };
@@ -32,7 +31,7 @@ describe('toStandingsInput', () => {
   it('turns the ids into text and keeps the weight in tenths', () => {
     const input = toStandingsInput(data);
     expect(input.stages).toEqual([{ id: '11', number: 3, status: 'finished', weightTenths: 12, isFinal: false }]);
-    expect(input.drivers).toEqual([{ id: '7', nickname: 'Piloto 07', drawOrder: 2 }]);
+    expect(input.drivers).toEqual([{ id: '7', name: 'Piloto 07', drawOrder: 2 }]);
   });
 
   it('turns a row with a position into a completed result', () => {
