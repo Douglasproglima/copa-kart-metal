@@ -73,7 +73,7 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] Release `v1.0.0`, com o ok do dono · Orquestrador · #109 · 20/12/2026
 - [ ] U11 · O brasão da abertura com 75% da largura da tela, e no desktop limitado pela altura, com a imagem refeita
   para o tamanho novo (DD-060). Protótipo: https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR · Desenvolvedor
-- [ ] O teste instável do axe da Classificação, aba Por etapa, no iPhone · Desenvolvedor
+- [x] O teste instável do axe da Classificação, aba Por etapa, no iPhone · Desenvolvedor · #113 · 20/12/2026
 - [ ] Release `v1.0.1`, com o ok do dono · Orquestrador
 
 ## Fase 3: a primeira etapa de verdade (16/01/2027)
