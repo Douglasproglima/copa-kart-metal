@@ -172,7 +172,7 @@ Toda tela mostra o piloto do mesmo jeito, pela função `driverName` de `package
 Vale para a classificação, os dois pódios, o detalhe do piloto, o vencedor da etapa e a lista dos confirmados. A
 ordem alfabética é a do texto da tela.
 
-### O card "Pódio até agora", no Início
+### O card do pódio, no Início
 
 É do Início (`features/inicio/`), e não um `ckm-*`. Entrou com o U2 (#122).
 
@@ -180,6 +180,8 @@ ordem alfabética é a do texto da tela.
 - Só aparece depois da primeira etapa concluída.
 - O título "Pódio até agora", em Oswald 700 `xl`. Abaixo, "Depois da <título da última etapa concluída>", em
   `--ckm-text-secondary` e `sm`.
+- Depois da Final concluída (`is_final` e `finished`), o título vira "Campeões do campeonato", sem o subtítulo
+  (DD-068). Sem Final, ou com a Final cancelada, o card não muda.
 - Os três primeiros da classificação geral, em degraus: o 1º no meio, o 2º à esquerda e o 3º à direita.
 - Em cada degrau, de cima para baixo:
   - o nome do piloto em Oswald 700 `base`, que quebra a linha e nunca corta;
