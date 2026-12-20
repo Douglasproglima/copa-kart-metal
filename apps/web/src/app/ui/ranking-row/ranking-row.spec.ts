@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { RankingRow } from './ranking-row';
 
 describe('RankingRow', () => {
-  async function render(inputs: Record<string, unknown>) {
+  async function renderFixture(inputs: Record<string, unknown>) {
     await TestBed.configureTestingModule({ imports: [RankingRow] }).compileComponents();
     const fixture = TestBed.createComponent(RankingRow);
     fixture.componentRef.setInput('position', 4);
@@ -12,7 +12,11 @@ describe('RankingRow', () => {
       fixture.componentRef.setInput(name, value);
     }
     await fixture.whenStable();
-    return fixture.nativeElement as HTMLElement;
+    return fixture;
+  }
+
+  async function render(inputs: Record<string, unknown>) {
+    return (await renderFixture(inputs)).nativeElement as HTMLElement;
   }
 
   function changeOf(root: HTMLElement): Element | null {
@@ -86,9 +90,28 @@ describe('RankingRow', () => {
     expect(root.querySelector('button')?.getAttribute('aria-expanded')).toBe('true');
   });
 
+  describe('the two variants, by name', () => {
+    it('is the standings row by default: a button that opens, with the change column, on the flat card', async () => {
+      const fixture = await renderFixture({});
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector('button.row')).not.toBeNull();
+      expect(root.querySelector('.change')).not.toBeNull();
+      expect(root.classList.contains('ckm-steel-card')).toBe(false);
+    });
+
+    it('is the stage row with variant "stage": a plain line, with no change column, on the steel card', async () => {
+      const fixture = await renderFixture({ variant: 'stage' });
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector('button')).toBeNull();
+      expect(root.querySelector('.row--stage')).not.toBeNull();
+      expect(root.querySelector('.change')).toBeNull();
+      expect(root.classList.contains('ckm-steel-card')).toBe(true);
+    });
+  });
+
   describe('as a row that does not open, like the one of a single stage', () => {
     it('is not a button, so nothing says it can be expanded, and it has no column for the change', async () => {
-      const root = await render({ expandable: false });
+      const root = await render({ variant: 'stage' });
       expect(root.querySelector('button')).toBeNull();
       expect(root.querySelector('[aria-expanded]')).toBeNull();
       expect(root.querySelector('.change')).toBeNull();
@@ -96,17 +119,17 @@ describe('RankingRow', () => {
     });
 
     it('does not show the details, even if asked to', async () => {
-      expect((await render({ expandable: false, expanded: true })).querySelector('.details')).toBeNull();
+      expect((await render({ variant: 'stage', expanded: true })).querySelector('.details')).toBeNull();
     });
 
     it('leaves the position empty, with no badge colour, for who has none', async () => {
-      const root = await render({ expandable: false, position: null });
+      const root = await render({ variant: 'stage', position: null });
       expect(root.querySelector('.position')?.textContent.trim()).toBe('');
       expect(root.querySelector('.position')?.className).not.toContain('position--');
     });
 
     it('writes the note under the name, such as "Faltou"', async () => {
-      const root = await render({ expandable: false, position: null, note: 'Faltou' });
+      const root = await render({ variant: 'stage', position: null, note: 'Faltou' });
       expect(root.querySelector('.note')?.textContent).toBe('Faltou');
     });
   });

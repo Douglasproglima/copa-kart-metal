@@ -2,6 +2,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { choosePlural } from '@copa-kart-metal/shared';
 
+export type RankingRowVariant = 'standings' | 'stage';
+
 type PositionChange = 'up' | 'down' | 'same';
 
 const PODIUM_PLACES = ['gold', 'silver', 'bronze'] as const;
@@ -34,7 +36,7 @@ function describeChange(kind: PositionChange | null, places: number): string {
   templateUrl: './ranking-row.html',
   styleUrl: './ranking-row.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.ckm-steel-card]': '!expandable()' },
+  host: { '[class.ckm-steel-card]': "variant() === 'stage'" },
 })
 export class RankingRow {
   readonly position = input.required<number | null>();
@@ -44,7 +46,7 @@ export class RankingRow {
   readonly points = input.required<number>();
   readonly bonuses = input<readonly string[]>([]);
   readonly note = input<string | null>(null);
-  readonly expandable = input(true);
+  readonly variant = input<RankingRowVariant>('standings');
   readonly expanded = input(false);
   readonly toggled = output();
 

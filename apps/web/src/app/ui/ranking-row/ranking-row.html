@@ -4,7 +4,7 @@
       {{ place }}º
     }
   </span>
-  @if (expandable()) {
+  @if (variant() === 'standings') {
     <span
       class="change"
       [attr.aria-label]="changeKind() ? changeLabel() : null"
@@ -38,7 +38,7 @@
   <span class="points ckm-num">{{ points() }} <span class="points__unit">pts</span></span>
 </ng-template>
 
-@if (expandable()) {
+@if (variant() === 'standings') {
   <button type="button" class="row" [attr.aria-expanded]="expanded()" (click)="toggled.emit()">
     <ng-container [ngTemplateOutlet]="content" />
   </button>
@@ -48,7 +48,7 @@
     </div>
   }
 } @else {
-  <div class="row row--static">
+  <div class="row row--stage">
     <ng-container [ngTemplateOutlet]="content" />
   </div>
 }
