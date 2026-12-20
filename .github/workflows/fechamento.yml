@@ -48,7 +48,7 @@ jobs:
             !found && /^[ \t]*###?[ \t]+Fechamento([^A-Za-z0-9_]|$)/ { found = 1; inside = 1; next }
             inside && /^(#|##|###)[ \t]/ { inside = 0 }
             inside
-          ' <<< "$body")
+          ' <<< "$visible_body")
           checklist_items=$(grep -E "$checkbox" <<< "$closing_section" || true)
           if [ -z "$checklist_items" ]; then
             echo "Rule 1: the body has no Fechamento section with the template checklist."
