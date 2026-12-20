@@ -159,5 +159,5 @@ section.podium {
   font-size: var(--ckm-font-size-base);
   text-decoration: none;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ckm-letter-spacing-label);
 }
