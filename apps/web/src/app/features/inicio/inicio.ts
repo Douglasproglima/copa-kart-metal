@@ -62,7 +62,7 @@ export class Inicio {
     const finalFinished = finishedStages.some((stage) => stage.isFinal);
     return {
       heading: finalFinished ? CHAMPIONS_HEADING : PODIUM_HEADING,
-      afterStageTitle: lastFinished.title,
+      afterStageTitle: finalFinished ? null : lastFinished.title,
       steps: rows.slice(0, PODIUM_SIZE),
     };
   });

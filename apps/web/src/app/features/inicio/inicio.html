@@ -34,8 +34,12 @@
 
   @if (podium(); as podium) {
     <section class="podium ckm-steel-card" aria-labelledby="podium-heading">
-      <h2 id="podium-heading" class="podium__heading">{{ podium.heading }}</h2>
-      <p class="podium__after">Depois da {{ podium.afterStageTitle }}</p>
+      <div class="podium__title">
+        <h2 id="podium-heading" class="podium__heading">{{ podium.heading }}</h2>
+        @if (podium.afterStageTitle !== null) {
+          <p class="podium__after">Depois da {{ podium.afterStageTitle }}</p>
+        }
+      </div>
       <ol class="podium__steps">
         @for (step of podium.steps; track step.driverId) {
           <li class="podium__step podium__step--{{ step.position }}">

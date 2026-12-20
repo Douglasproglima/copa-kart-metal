@@ -227,6 +227,7 @@ test.describe('tela Início, com dados fabricados', () => {
     await serveStages(page, [stageRow(1, 'finished', null), finalRow(2, '2099-04-24T21:00:00+00:00')], podiumLists);
     await page.goto('inicio');
     await expect(page.locator('.podium h2')).toHaveText('Pódio até agora');
+    await expect(page.locator('.podium__after')).toHaveText('Depois da Etapa 1');
   });
 
   test('names the podium "Campeões do campeonato" once the Final is finished', async ({ page }) => {
@@ -234,6 +235,7 @@ test.describe('tela Início, com dados fabricados', () => {
     await serveStages(page, [stageRow(1, 'finished', null), finalFinished], podiumLists);
     await page.goto('inicio');
     await expect(page.locator('.podium h2')).toHaveText('Campeões do campeonato');
+    await expect(page.locator('.podium__after')).toHaveCount(0);
   });
 
   test('does not show the podium before the first stage is finished', async ({ page }) => {

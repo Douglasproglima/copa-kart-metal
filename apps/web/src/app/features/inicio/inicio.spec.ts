@@ -268,24 +268,42 @@ describe('Inicio', () => {
       expect(steps(root)).toEqual(['Ana 58 pts 1º', 'Beto 51 pts 2º', 'Caio 47 pts 3º']);
     });
 
-    it('turns the title into "Campeões do campeonato" once the Final is finished', async () => {
-      const finalFinished: StoreStage = { ...FINISHED_2, id: 3, stageNumber: 3, title: 'Final', isFinal: true };
-      const root = await open(ready([FINISHED, FINISHED_2, finalFinished]), null, { rows });
-      expect(podium(root)?.querySelector('h2')?.textContent).toBe('Campeões do campeonato');
-    });
+    describe('around the Final', () => {
+      const final = (status: StoreStage['status']): StoreStage => ({
+        ...FINISHED_2,
+        id: 3,
+        stageNumber: 3,
+        title: 'Final',
+        isFinal: true,
+        status,
+      });
+      const heading = (root: HTMLElement) => podium(root)?.querySelector('h2')?.textContent;
+      const subtitle = (root: HTMLElement) => podium(root)?.querySelector('.podium__after');
 
-    it('keeps "Pódio até agora" while the Final is not finished, and for a championship with no Final', async () => {
-      const finalUpcoming: StoreStage = { ...NEXT, id: 3, stageNumber: 3, title: 'Final', isFinal: true };
-      const finalCancelled: StoreStage = { ...finalUpcoming, status: 'cancelled' };
-      for (const stages of [
-        [FINISHED, FINISHED_2, finalUpcoming],
-        [FINISHED, FINISHED_2, finalCancelled],
-        [FINISHED, FINISHED_2],
-      ]) {
-        const root = await open(ready(stages), null, { rows });
-        expect(podium(root)?.querySelector('h2')?.textContent).toBe('Pódio até agora');
-        TestBed.resetTestingModule();
-      }
+      it('before the Final, says "Pódio até agora" and after which stage it is', async () => {
+        const root = await open(ready([FINISHED, FINISHED_2, final('upcoming')]), null, { rows });
+        expect(heading(root)).toBe('Pódio até agora');
+        expect(subtitle(root)?.textContent).toBe('Depois da Etapa 2');
+      });
+
+      it('with the Final finished, says "Campeões do campeonato" and drops the subtitle, with nothing in its place', async () => {
+        const root = await open(ready([FINISHED, FINISHED_2, final('finished')]), null, { rows });
+        expect(heading(root)).toBe('Campeões do campeonato');
+        expect(subtitle(root)).toBeNull();
+        expect(podium(root)?.textContent).not.toContain('Depois da');
+      });
+
+      it('with the Final cancelled, keeps "Pódio até agora" and the subtitle', async () => {
+        const root = await open(ready([FINISHED, FINISHED_2, final('cancelled')]), null, { rows });
+        expect(heading(root)).toBe('Pódio até agora');
+        expect(subtitle(root)?.textContent).toBe('Depois da Etapa 2');
+      });
+
+      it('with no Final in the championship, keeps "Pódio até agora" and the subtitle', async () => {
+        const root = await open(ready([FINISHED, FINISHED_2]), null, { rows });
+        expect(heading(root)).toBe('Pódio até agora');
+        expect(subtitle(root)?.textContent).toBe('Depois da Etapa 2');
+      });
     });
 
     it('says after which stage it is, using the last finished one', async () => {
