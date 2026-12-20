@@ -122,7 +122,7 @@ mostra, passa pelo Planejador antes.
 | `ckm-ranking-row` | Uma linha da classificação: posição, variação, apelido, pontos, bônus e selos | Ver abaixo |
 | `ckm-weight-badge` | O peso da etapa | Ver abaixo |
 | `ckm-discard-badge` | Selo "Descarte ativo" | Um selo só, no topo da lista Geral, quando o descarte já vale (DD-030). Não se repete na linha. No detalhe do piloto, a etapa descartada aparece riscada |
-| `ckm-stage-card` | Uma etapa: número, título, data, local, peso e situação | Ver abaixo |
+| `ckm-stage-card` | Uma etapa: o número, a palavra "Etapa" ou "Final", data, local, peso e situação | Ver abaixo |
 | `ckm-countdown` | Contagem até a próxima etapa, em dias, horas e minutos | Atualiza a cada 60 s. Sem animação com `prefers-reduced-motion` |
 | `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. O brasão é o destaque da tela: 75% da largura, e no desktop o limite é a altura, até 60% dela, sem o teto de 22rem (DD-060). Fica 4 s a cada vez que o app abre (DD-057), ou até o primeiro dado chegar, se demorar mais, e sai com um fade de 0,4 s. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima |
 | `ckm-skeleton` | Bloco de carregando | Sem brilho com `prefers-reduced-motion` |
@@ -165,6 +165,12 @@ mostra, passa pelo Planejador antes.
   `ckm-weight-badge` laranja, sem `--active` e sem brilho (DD-052).
 - A etapa concluída mostra o vencedor. A cancelada mostra o selo "Cancelada" e não mostra vencedor (DD-014).
 - Etapa sem data mostra "Data a definir".
+- O número grande vem do `stage_number`. Ao lado dele, só a palavra "Etapa", ou "Final" quando a etapa tem
+  `is_final` (DD-064). O `title` do banco não aparece no card. O título tem o nome acessível "Etapa 3" e, na Final,
+  "Final, etapa 7".
+- Quando o card tem até 17rem de largura (`@container`), o selo do peso desce para baixo da palavra, alinhado à
+  esquerda, e a data, o local e a situação ocupam a largura toda. Assim nada se sobrepõe com 195 px de tela, que é o
+  zoom de 200% sobre 390 px (#117).
 - A lista dos pilotos confirmados aparece só no card da próxima etapa (DD-061). Sem confirmado, o card não tem a
   lista.
   - Um `<button>` de 48 px (`var(--ckm-touch-min)`) com `aria-expanded` e `aria-controls` abre e fecha a lista. Ela
@@ -213,7 +219,7 @@ direita.
 | `ckm-ranking-row` | §6.3 | Posição sem teto de 30. Selo "empate" (DD-015). Variação contra a etapa concluída anterior (DD-016). Saiu o `highlight` de usuário logado. A entrada `pilotName` virou `nickname` |
 | `ckm-weight-badge` | §6.4 | Vírgula no peso (DD-018). Final por `is_final`, não por peso 2,0 (ADR-0001). A Final sem brilho (DD-052) |
 | `ckm-discard-badge` | §6.5 | A Final, e não a "Etapa 7", nunca é descartada (ADR-0008). Um selo só, no topo da Geral, e não na linha (DD-030) |
-| `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001). Só a próxima etapa com `--active` (DD-052) |
+| `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001). Só a próxima etapa com `--active` (DD-052). O número e, ao lado, "Etapa" ou "Final", sem o título repetido (DD-064) |
 | `ckm-countdown` | §6.7 | Número em `3xl` e não em `display` (DD-056) |
 | `ckm-segmented-tabs` | §6.8 | Saiu a aba Bônus (DD-017) |
 | `ckm-bottom-nav` | §6.9 | "Ranking dos 30" virou só a classificação |

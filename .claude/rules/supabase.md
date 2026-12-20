@@ -83,7 +83,7 @@ Uma mudança de tabela, coluna ou view muda um contrato. A PR que muda prova, el
   contorna.
 - A integração nativa do Supabase com o GitHub fica desligada (DD-044).
 - O plano grátis pausa o projeto depois de dias sem nenhuma requisição (conferir o prazo no plano vigente). Um workflow
-  de keep-alive faz uma leitura uma vez por dia para isso não acontecer (ADR-0005, DD-046). Se pausar mesmo assim, o
+  de keep-alive faz uma leitura duas vezes por dia para isso não acontecer (ADR-0005, DD-046). Se pausar mesmo assim, o
   dono reativa no painel, e o app mostra o cache enquanto isso.
 
 ## Código no servidor
