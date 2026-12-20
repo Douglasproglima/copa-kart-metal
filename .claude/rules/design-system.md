@@ -65,8 +65,8 @@ laranja e o âmbar não mudaram. O contraste foi medido pela fórmula do WCAG, n
   `--ckm-card-enter-*`, `--ckm-row-enter-*`, `--ckm-tab-slide-duration`, `--ckm-tilt-*` e a curva `--ckm-motion-ease`.
   Os efeitos da abertura e do Início também têm token, desde o A-048 (#186):
   - a pista: `--ckm-scenery-road-duration` (1400 ms, dois quadrados);
-  - a abertura: `--ckm-splash-float-duration` (4600 ms), `--ckm-splash-fire-delay` (600 ms) e
-    `--ckm-splash-fire-fade-duration` (500 ms);
+  - o brasão, na abertura e no Início: `--ckm-crest-float-duration` (4600 ms), `--ckm-crest-fire-delay` (600 ms)
+    e `--ckm-crest-fire-fade-duration` (500 ms). Eram `--ckm-splash-*` até o V4 (#189);
   - o pódio: `--ckm-podium-rise-duration` (450 ms), `--ckm-podium-rise-ease`, `--ckm-podium-step-delay` (150 ms) e
     `--ckm-podium-text-delay` (600 ms);
   - os fogos: `--ckm-fireworks-particle-duration` (800 ms), `--ckm-fireworks-fall-duration` (1300 ms) e
@@ -154,7 +154,7 @@ mostra, passa pelo Planejador antes.
 | `ckm-discard-badge` | Selo "Descarte ativo" | Um selo só, no topo da lista Geral, quando o descarte já vale (DD-030). Não se repete na linha. No detalhe do piloto, a etapa descartada aparece riscada |
 | `ckm-stage-card` | Uma etapa: o número, a palavra "Etapa" ou "Final", data, local, peso e situação | Ver abaixo |
 | `ckm-countdown` | Contagem até a próxima etapa, em dias, horas e minutos | Atualiza a cada 60 s. Sem animação com `prefers-reduced-motion` |
-| `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. Desde o V2 (#178, DD-076): o fogo nos quatro escapamentos do brasão (`ckm-splash-fire`), com faíscas subindo, entra 0,6 s depois do brasão e sai com o fade. O fogo dos olhos da caveira não existe, por decisão do dono. O brasão flutua sobre a pista em perspectiva (`ckm-scenery-floor`), com a sombra no chão encolhendo quando ele sobe, e o capacete, o pneu, a bandeira e o troféu (`ckm-scenery-object`) flutuam nos cantos. O `perspective` mora no `.splash__scene`, com `overflow: hidden`: sem ele, as chamas laterais passavam da borda em 320 px. O movimento é só por `transform` e `opacity`, e o ciclo mais curto, o do miolo da chama, é de 1,04 s. A abertura é passageira e não conta na regra 11 (DD-077). O brasão é o destaque da tela: 75% da largura, e no desktop o limite é a altura, até 60% dela, sem o teto de 22rem (DD-060). Fica 4 s a cada vez que o app abre (DD-057), ou até o primeiro dado chegar, se demorar mais, e sai com um fade de 0,4 s. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima, com as chamas, os objetos e a pista desenhados e parados |
+| `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. Desde o V2 (#178, DD-076): o fogo nos quatro escapamentos do brasão (`ckm-crest-fire`, que era o `ckm-splash-fire` até o V4), com faíscas subindo, entra 0,6 s depois do brasão e sai com o fade. O fogo dos olhos da caveira não existe, por decisão do dono. O brasão flutua sobre a pista em perspectiva (`ckm-scenery-floor`), com a sombra no chão (`ckm-crest-shade`) encolhendo quando ele sobe, e o capacete, o pneu, a bandeira e o troféu (`ckm-scenery-object`) flutuam nos cantos. O `perspective` mora no `.splash__scene`, com `overflow: hidden`: sem ele, as chamas laterais passavam da borda em 320 px. O movimento é só por `transform` e `opacity`, e o ciclo mais curto, o do miolo da chama, é de 1,04 s. A abertura é passageira e não conta na regra 11 (DD-077). O brasão é o destaque da tela: 75% da largura, e no desktop o limite é a altura, até 60% dela, sem o teto de 22rem (DD-060). Fica 4 s a cada vez que o app abre (DD-057), ou até o primeiro dado chegar, se demorar mais, e sai com um fade de 0,4 s. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima, com as chamas, os objetos e a pista desenhados e parados |
 | `ckm-skeleton` | Bloco de carregando | Sem brilho com `prefers-reduced-motion` |
 | `ckm-empty-state` | Tela sem dados | O brasão, um título e um texto (DD-021). Sem botão: nenhuma tela tinha uma ação para oferecer, e a entrada saiu (A-027) |
 | `ckm-offline-banner` | Sem internet, ou os dados da cópia | Sem internet: "Sem internet. Mostrando os dados de [quando]". Com o Supabase fora do ar e a cópia lida, no mesmo lugar e pela entrada `copyOf`: "Mostrando os dados de 19/12 às 09:00. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia no fuso de São Paulo (ADR-0012, DD-066). A data com a hora dos dois avisos sai do `formatDateTime` de `packages/shared/src/format/` (DD-074) |
@@ -163,6 +163,8 @@ mostra, passa pelo Planejador antes.
 | `ckm-install-prompt` | Como instalar | No Android, o aviso do navegador. No Safari do iPhone, o passo a passo do Compartilhar |
 | `ckm-scenery-floor` | A pista quadriculada em perspectiva, em `ui/scenery/` (V2, #178) | Sem entrada. As cores vêm de `--ckm-bg-canvas` e `--ckm-bg-elevated`. A pista anda um quadrado a cada 0,7 s, só com `prefers-reduced-motion: no-preference`. A animação lê o `--ckm-scenery-play-state` (`running` se ninguém define), para quem a usa poder pausar. Usada na abertura e na faixa do topo do Início (V3, #180) |
 | `ckm-scenery-object` | Um objeto com volume que flutua, em `ui/scenery/` (V2, #178) | Entradas `kind` (`tire`, `helmet`, `flag` ou `trophy`) e `placement`, com a posição, o tamanho, o tempo e a inclinação. O desenho é SVG decorativo, com `aria-hidden`, e as cores ficam no próprio desenho. Cada instância tem ids de degradê próprios, para dois objetos iguais na página não se pisarem. Cada objeto sobe e desce em 7,6 a 10 s, ida e volta, com a sombra no chão. O objeto e a sombra leem o `--ckm-scenery-play-state`, como a pista. Com `prefers-reduced-motion`, fica parado no lugar, com a sombra |
+| `ckm-crest-fire` | O fogo nos quatro escapamentos do brasão, em `ui/scenery/` (V4, #189). Era o `ckm-splash-fire` da abertura | Sem entrada. Vai dentro da caixa do brasão, por cima da imagem. Desenho de degradê com `mix-blend-mode: screen`, sem `box-shadow`, `drop-shadow` nem `filter`. Cada instância tem ids de degradê próprios, porque a abertura e o Início podem estar na página juntos. Entra em `--ckm-crest-fire-fade-duration`, depois de `--ckm-crest-fire-delay`. O ciclo mais curto é o do miolo da chama, de 1,04 s. Lê o `--ckm-scenery-play-state`. Com `prefers-reduced-motion`, fica desenhado e parado. Usado na abertura e na faixa do Início |
+| `ckm-crest-shade` | A sombra do brasão no chão, em `ui/scenery/` (V4, #189). Era o `ckm-splash-crest-shade` | Sem entrada, com `aria-hidden`. Encolhe quando o brasão sobe, no tempo de `--ckm-crest-float-duration`, e lê o `--ckm-scenery-play-state`. Usada na abertura e na faixa do Início |
 
 ### O movimento das telas
 
@@ -236,20 +238,30 @@ ordem alfabética é a do texto da tela.
 
 ### A faixa do topo do Início
 
-Entrou com o V3 (#180, E6b, DD-076). É o componente `ckm-inicio-hero`, de `features/inicio/`, e não da `ui/`: só
-o Início o usa.
+Entrou com o V3 (#180, E6b, DD-076) e mudou no V4 (#189, DD-078). É o componente `ckm-inicio-hero`, de
+`features/inicio/`, e não da `ui/`: só o Início o usa.
 
 - Uma faixa de 14,375rem (230 px na fonte padrão) no topo, que vai de borda a borda do conteúdo, com `overflow:
-  hidden`. Dentro dela, a pista (`ckm-scenery-floor`) e três objetos (`ckm-scenery-object`): o capacete, o troféu
-  e a bandeira. O fundo é `--ckm-bg-canvas` com a luz laranja atrás da pista, que é cenário e não conta na
-  regra 11 (DD-077).
+  hidden`. O fundo é `--ckm-bg-canvas` com a luz laranja atrás da pista, que é cenário e não conta na regra 11
+  (DD-077).
+- Dentro dela, a pista (`ckm-scenery-floor`) e, sobre ela, o brasão da caveira da abertura, com o fogo dos quatro
+  escapamentos (`ckm-crest-fire`) e a sombra no chão (`ckm-crest-shade`). Sem o capacete, o troféu e a bandeira, que
+  saíram no V4 (DD-078). O brasão usa o mesmo arquivo e as mesmas medidas da abertura, do
+  `ui/scenery/crest.ts`, e vem do cache.
+- A faixa é uma grade de duas linhas: em cima, a área do brasão, que ocupa a altura que sobra; embaixo, o `h1`. O
+  título nunca fica por baixo do brasão, nem com a fonte do sistema em 32 px. Quanto maior o título, menor o
+  brasão.
 - O `h1` com o nome do campeonato fica dentro da faixa, embaixo, em Oswald 700 `2xl`, com uma sombra de texto na
   cor do fundo para ler sobre a pista. A frase de apresentação desce para baixo da faixa.
 - Tudo dentro da faixa é decorativo, com `aria-hidden`. Só o `h1` é lido.
-- É o único movimento sem fim fora da abertura (DD-076). O ciclo da pista é de 1,4 s, dois quadrados, e cada objeto
-  sobe e desce em 7,8 a 9,6 s, ida e volta. Nada passa de 3 vezes por segundo.
+- É o único movimento sem fim fora da abertura (DD-076). O ciclo da pista é de 1,4 s, dois quadrados. O brasão
+  sobe e desce em 9,2 s, ida e volta (`--ckm-crest-float-duration`). O ciclo mais curto do fogo é o do miolo da
+  chama, de 1,04 s. Nada passa de 3 vezes por segundo.
+- O fogo só acende quando a abertura acaba (`SplashTimer.minimumElapsed`), como os degraus do pódio. Sem isso, ele
+  acenderia atrás da abertura.
 - A faixa para quando o app sai da tela: no `visibilitychange`, ela põe o `--ckm-scenery-play-state` em `paused`,
-  e a pista e os objetos param onde estão. Com `prefers-reduced-motion`, ficam desenhados e parados.
+  e a pista, o brasão, a sombra e o fogo param onde estão. Com `prefers-reduced-motion`, ficam desenhados e
+  parados.
 
 ### O card do pódio, no Início
 
