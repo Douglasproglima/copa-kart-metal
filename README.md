@@ -161,7 +161,7 @@ O app escreve o piloto assim, em todas as telas:
 O mesmo amigo em dois campeonatos são dois cadastros.
 
 <p align="center">
-  <img src="docs/images/admin-drivers.png" alt="Tabela drivers no Table Editor, com pilotos de exemplo" width="900">
+  <img src="docs/images/admin-drivers.png" alt="Tabela drivers no Table Editor, com as colunas nickname e first_name e pilotos de exemplo, um sem apelido" width="900">
 </p>
 
 ### 3. Cadastrar as etapas
