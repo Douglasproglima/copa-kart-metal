@@ -7,3 +7,5 @@ export * from './scoring/standings-change';
 export * from './format/stage-date';
 export * from './format/countdown';
 export * from './format/stage-line';
+export * from './format/list-updated-at';
+export * from './stages/confirmed-drivers';
