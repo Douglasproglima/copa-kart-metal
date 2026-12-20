@@ -144,6 +144,18 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 - [x] Q4 · As Etapas, o card da etapa, a contagem e as Regras sem número mágico nem plural à mão · Desenvolvedor · #146 · 20/12/2026
 - [x] Release `v1.1.0`, com o ok do dono · Orquestrador · #158 · 20/12/2026
 
+## v1.2.0: os efeitos visuais e o resto da segunda auditoria
+
+Plano: `docs/plano/v1.2.0.md`. Os efeitos esperam o voto do dono no protótipo, e o R2 espera a escolha do formato de
+"dia e hora".
+
+- [ ] R1 · O domínio, os dados, a store, o Início e a Classificação sem o que a segunda auditoria achou (A-028, A-030,
+  A-031, A-033, A-036 a A-040, A-043 e A-044) · Desenvolvedor
+- [ ] R2 · Um formato só de "dia e hora", as Etapas, as Regras e o CSS sem o que a segunda auditoria achou (A-029,
+  A-031, A-032, A-034, A-035, A-041 a A-044) · Desenvolvedor
+- [ ] Os efeitos visuais aprovados pelo dono, com a DD da `v1.2.0` · a dividir depois do voto
+- [ ] Release `v1.2.0`, com o ok do dono · Orquestrador
+
 ## Mudanças no roadmap
 
 | Data | O que mudou | Por quê |
