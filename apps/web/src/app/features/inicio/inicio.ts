@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { APP_TITLE } from '../../layout/page-title.strategy';
 import { ChampionshipStore } from '../../state/championship-store';
 import { Countdown } from '../../ui/countdown/countdown';
 import { DiscardBadge } from '../../ui/discard-badge/discard-badge';
@@ -17,6 +18,13 @@ import { StageCard, toStageCardView } from '../../ui/stage-card/stage-card';
 })
 export class Inicio {
   protected readonly store = inject(ChampionshipStore);
+
+  protected readonly title = computed(() => {
+    const state = this.store.state();
+    return state.status === 'ready' && state.snapshot.championship !== null
+      ? state.snapshot.championship.name
+      : APP_TITLE;
+  });
 
   protected readonly stages = computed(() => {
     const state = this.store.state();

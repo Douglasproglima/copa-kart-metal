@@ -6,7 +6,7 @@ const phoneViewport = { width: 390, height: 844 };
 const narrowestViewport = { width: 320, height: 640 };
 
 const screens = [
-  { path: 'inicio', label: 'Início', heading: 'O campeonato dos amigos do Metal' },
+  { path: 'inicio', label: 'Início', heading: 'Copa Exemplo 2027' },
   { path: 'classificacao', label: 'Classificação', heading: 'Classificação' },
   { path: 'etapas', label: 'Etapas', heading: 'Etapas' },
   { path: 'regras', label: 'Regras', heading: 'Regras' },
@@ -37,7 +37,7 @@ test.describe('barra inferior', () => {
   test('sends an unknown path to the Início', async ({ page }) => {
     await page.goto('caminho-que-nao-existe');
     await expect(page).toHaveURL(/\/inicio$/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('campeonato');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Copa Exemplo 2027');
   });
 });
 

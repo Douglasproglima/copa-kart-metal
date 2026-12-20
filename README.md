@@ -37,7 +37,7 @@ edição.
 
 O app tem quatro telas, na barra inferior:
 
-- **Início:** a próxima corrida, com o peso e a contagem regressiva.
+- **Início:** o nome do campeonato, a próxima corrida, com o peso e a contagem regressiva.
 - **Classificação:** a classificação geral, com o descarte aplicado, e o resultado de cada etapa. Tocar num piloto abre, na
   própria lista, a posição, os pontos e os bônus dele em cada etapa, com a etapa descartada riscada.
 - **Etapas:** a lista das etapas do campeonato, com data, peso e situação.
@@ -126,8 +126,8 @@ Para treinar sem tocar nos dados de verdade, suba o banco local com `npm run db:
 
 ### 1. Criar o campeonato
 
-Na tabela `championships`, crie uma linha com o `name` (por exemplo, `Copa 2027`). O campeonato que o app mostra é o que
-tem `is_current` marcado. Só um campeonato pode ficar marcado. Para trocar, primeiro desmarque o anterior (`FALSE`) e depois marque o
+Na tabela `championships`, crie uma linha com o `name` (por exemplo, `Copa 2027`). O `name` é o título da tela Início. O
+campeonato que o app mostra é o que tem `is_current` marcado. Só um campeonato pode ficar marcado. Para trocar, primeiro desmarque o anterior (`FALSE`) e depois marque o
 novo (`TRUE`).
 
 Marque o campeonato novo como atual só quando ele já tiver os pilotos e as etapas cadastrados e você quiser que o app passe a
