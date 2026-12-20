@@ -74,7 +74,7 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] U11 · O brasão da abertura com 75% da largura da tela, e no desktop limitado pela altura, com a imagem refeita
   para o tamanho novo (DD-060). Protótipo: https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR · Desenvolvedor · #128 · 20/12/2026
 - [x] O teste instável do axe da Classificação, aba Por etapa, no iPhone · Desenvolvedor · #113 · 20/12/2026
-- [ ] Release `v1.0.1`, com o ok do dono · Orquestrador
+- [x] Release `v1.0.1`, com o ok do dono · Orquestrador · não sai: o dono escolheu uma release só, e tudo vai na `v1.1.0`
 
 ## Fase 3: a primeira etapa de verdade (16/01/2027)
 
@@ -122,8 +122,8 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 - [x] A tabela dos textos das telas em português simples, com o antes e o depois, para o dono aprovar (DD-065) ·
   Planejador · #118 · 20/12/2026
 - [x] U12 · Os textos das telas em português simples, como a tabela aprovada (DD-065) · Desenvolvedor · #141 · 20/12/2026
-- [ ] S1 · O site publica, duas vezes por dia, uma cópia das tabelas públicas junto com as páginas dele (ADR-0012) ·
-  Site
+- [x] S1 · O site publica, duas vezes por dia, uma cópia das tabelas públicas junto com as páginas dele (ADR-0012) ·
+  Site · #5 do site · 20/12/2026. O schedule do GitHub não roda, e o admin gera a cópia à mão (DD-071)
 - [x] P1 · O piloto com apelido e primeiro nome, na tela como "Apelido (Nome)" (DD-067) · Desenvolvedor · #130 · 20/12/2026
 - [x] F1 · Com o Supabase fora do ar, o app mostra a cópia e diz de quando ela é (ADR-0012, DD-066) · Desenvolvedor · #136 · 20/12/2026
 - [x] T2 · O `npm run icons` (`scripts/generate-icons.mjs`) não desfaz a #125. Hoje ele regrava o
@@ -137,6 +137,10 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 - [x] Q2 · O erro diz o motivo, com os textos da DD-070, e a UI perde o que não se usa · Desenvolvedor · #142 · 20/12/2026
 - [x] Q3 · A próxima e a última etapa definidas só na store, a aba Por etapa com o `ckm-ranking-row` e o "Faltou", e
   os nomes do aviso da cópia · Desenvolvedor · #148 · 20/12/2026
+- [x] Q5a · O dado inválido do banco vira o erro "Os dados do campeonato têm um erro", com a causa no console, e a
+  constante da base de pontos com um nome que diz a conta (DD-073) · Desenvolvedor · #153 · 20/12/2026
+- [x] Q5b · "Campeões do campeonato" sempre no fim, com ou sem Final, e o pódio com um degrau por posição e o
+  selo "empate" (DD-073) · Desenvolvedor · #154 · 20/12/2026
 - [x] Q4 · As Etapas, o card da etapa, a contagem e as Regras sem número mágico nem plural à mão · Desenvolvedor · #146 · 20/12/2026
 - [ ] Release `v1.1.0`, com o ok do dono · Orquestrador
 
