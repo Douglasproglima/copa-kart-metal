@@ -141,7 +141,9 @@ describe('Shell', () => {
     await openFirstScreen();
     state.set(ready([], new Date('2026-12-19T12:00:00Z'), 'copy'));
     await fixture.whenStable();
-    expect(text()).toContain('Mostrando os dados de 19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.');
+    expect(text()).toContain(
+      'Mostrando os dados de 19/12 às 09:00. Os mais novos aparecem assim que o sistema voltar.',
+    );
     expect(text()).not.toContain('Sem internet');
     window.dispatchEvent(new Event('offline'));
     await fixture.whenStable();

@@ -32,7 +32,7 @@ test.describe('dados do campeonato no casco', () => {
 
     await expect(page.getByRole('banner')).toContainText(contextOfSeed);
     await expect(
-      page.getByText(/Sem internet\. Você está vendo os dados de \d{2}\/\d{2}, às \d{2}:\d{2}/),
+      page.getByText(/Sem internet\. Você está vendo os dados de \d{2}\/\d{2} às \d{2}:\d{2}/),
     ).toBeVisible();
   });
 });

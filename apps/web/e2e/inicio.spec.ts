@@ -146,7 +146,7 @@ test.describe('tela Início, com o seed', () => {
     await expect(items.first()).toHaveText('Ana Paula');
     await expect(page.locator('.confirmed__list')).not.toContainText('Piloto 18');
     await expect(page.locator('.confirmed__note')).toHaveText(
-      /^A lista pode mudar\. Atualizada em \d{2}\/\d{2}, às \d{1,2}h(\d{2})?\.$/,
+      /^A lista pode mudar\. Atualizada em \d{2}\/\d{2} às \d{2}:\d{2}\.$/,
     );
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');

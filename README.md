@@ -265,7 +265,7 @@ A lista que o piloto vê no card da próxima etapa vem da tabela `stage_entries`
 - `championship_id`, `stage_id` e `driver_id`: o campeonato, a etapa e o piloto. A etapa e o piloto têm de ser do mesmo campeonato, senão o banco recusa.
 - `confirmed`: começa em `TRUE`. Quem confirmou presença fica com `TRUE`.
 - Para tirar um piloto da lista, **não apague a linha**: mude o `confirmed` dele para `FALSE`. Assim a hora da última mudança também vale para quem saiu.
-- A hora que o app mostra, em "Atualizada em 15/01, 21h", é a da última linha que o admin mexeu naquela etapa, no horário de Brasília. Ela muda sozinha.
+- A hora que o app mostra, em "Atualizada em 15/01 às 21:00", é a da última linha que o admin mexeu naquela etapa, no horário de Brasília. Ela muda sozinha.
 - Etapa sem nenhuma linha confirmada não mostra a linha dos confirmados no card.
 
 O app só mostra a lista da próxima etapa, a primeira `upcoming` com data.
@@ -291,7 +291,7 @@ botão de restaurar.
 
 Enquanto o projeto está pausado, o app lê uma cópia dos dados, publicada junto com o site a cada vez que o admin roda o
 Pages do site (passo 5), em `https://douglasproglima.github.io/copa-kart-metal-site/dados/snapshot.json`. Ele mostra o
-aviso "Mostrando os dados de 19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia. O
+aviso "Mostrando os dados de 19/12 às 09:00. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia. O
 que o admin lança depois dessa hora só aparece quando o projeto voltar. Se o admin esqueceu de rodar o Pages depois do
 último lançamento, a cópia mostra o dado de antes dele. Se nem o projeto nem a cópia responderem, o app mostra uma tela
 de erro.
