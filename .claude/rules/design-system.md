@@ -148,8 +148,8 @@ mostra, passa pelo Planejador antes.
 | `ckm-error-state` | Erro, com o botão "Tentar de novo" | Só quando o Supabase e a cópia falham. A entrada `reason` é obrigatória e é o `LoadError` de `packages/shared/`, o mesmo tipo da store, com os quatro motivos (A-018, A-036, DD-070, DD-073). `network`: "Sem internet." e "Confira a conexão e toque em Tentar de novo.". `server`: "O sistema do campeonato não respondeu." e "Tente de novo em alguns minutos.". `paused`: "Os dados do campeonato estão fora do ar agora." e "Tente de novo mais tarde.". `invalid-data`, quando o banco ou a cópia trazem um dado que o app não entende: "Os dados do campeonato têm um erro." e "Avise o organizador da Copa para corrigir." |
 | `ckm-update-banner` | Versão nova pronta | "Nova versão disponível" e o botão "Atualizar" |
 | `ckm-install-prompt` | Como instalar | No Android, o aviso do navegador. No Safari do iPhone, o passo a passo do Compartilhar |
-| `ckm-scenery-floor` | A pista quadriculada em perspectiva, em `ui/scenery/` (V2, #178) | Sem entrada. As cores vêm de `--ckm-bg-canvas` e `--ckm-bg-elevated`. A pista anda um quadrado a cada 0,7 s, só com `prefers-reduced-motion: no-preference`. Usada na abertura e, no V3, no topo do Início |
-| `ckm-scenery-object` | Um objeto com volume que flutua, em `ui/scenery/` (V2, #178) | Entradas `kind` (`tire`, `helmet`, `flag` ou `trophy`) e `placement`, com a posição, o tamanho, o tempo e a inclinação. O desenho é SVG decorativo, com `aria-hidden`, e as cores ficam no próprio desenho. Cada instância tem ids de degradê próprios, para dois objetos iguais na página não se pisarem. Cada objeto sobe e desce em 7,6 a 10 s, ida e volta, com a sombra no chão. Com `prefers-reduced-motion`, fica parado no lugar, com a sombra |
+| `ckm-scenery-floor` | A pista quadriculada em perspectiva, em `ui/scenery/` (V2, #178) | Sem entrada. As cores vêm de `--ckm-bg-canvas` e `--ckm-bg-elevated`. A pista anda um quadrado a cada 0,7 s, só com `prefers-reduced-motion: no-preference`. A animação lê o `--ckm-scenery-play-state` (`running` se ninguém define), para quem a usa poder pausar. Usada na abertura e na faixa do topo do Início (V3, #180) |
+| `ckm-scenery-object` | Um objeto com volume que flutua, em `ui/scenery/` (V2, #178) | Entradas `kind` (`tire`, `helmet`, `flag` ou `trophy`) e `placement`, com a posição, o tamanho, o tempo e a inclinação. O desenho é SVG decorativo, com `aria-hidden`, e as cores ficam no próprio desenho. Cada instância tem ids de degradê próprios, para dois objetos iguais na página não se pisarem. Cada objeto sobe e desce em 7,6 a 10 s, ida e volta, com a sombra no chão. O objeto e a sombra leem o `--ckm-scenery-play-state`, como a pista. Com `prefers-reduced-motion`, fica parado no lugar, com a sombra |
 
 ### O movimento das telas
 
@@ -221,11 +221,31 @@ Toda tela mostra o piloto do mesmo jeito, pela função `driverName` de `package
 Vale para a classificação, os dois pódios, o detalhe do piloto, o vencedor da etapa e a lista dos confirmados. A
 ordem alfabética é a do texto da tela.
 
+### A faixa do topo do Início
+
+Entrou com o V3 (#180, E6b, DD-076). É o componente `ckm-inicio-hero`, de `features/inicio/`, e não da `ui/`: só
+o Início o usa.
+
+- Uma faixa de 14,375rem (230 px na fonte padrão) no topo, que vai de borda a borda do conteúdo, com `overflow:
+  hidden`. Dentro dela, a pista (`ckm-scenery-floor`) e três objetos (`ckm-scenery-object`): o capacete, o troféu
+  e a bandeira. O fundo é `--ckm-bg-canvas` com a luz laranja atrás da pista, que é cenário e não conta na
+  regra 11 (DD-077).
+- O `h1` com o nome do campeonato fica dentro da faixa, embaixo, em Oswald 700 `2xl`, com uma sombra de texto na
+  cor do fundo para ler sobre a pista. A frase de apresentação desce para baixo da faixa.
+- Tudo dentro da faixa é decorativo, com `aria-hidden`. Só o `h1` é lido.
+- É o único movimento sem fim fora da abertura (DD-076). O ciclo da pista é de 1,4 s, dois quadrados, e cada objeto
+  sobe e desce em 7,8 a 9,6 s, ida e volta. Nada passa de 3 vezes por segundo.
+- A faixa para quando o app sai da tela: no `visibilitychange`, ela põe o `--ckm-scenery-play-state` em `paused`,
+  e a pista e os objetos param onde estão. Com `prefers-reduced-motion`, ficam desenhados e parados.
+
 ### O card do pódio, no Início
 
-É do Início (`features/inicio/`), e não um `ckm-*`. Entrou com o U2 (#122).
+É do Início, e não da `ui/`. Entrou com o U2 (#122). Desde o V3 (#180), é o componente `ckm-podium-card`, em
+`features/inicio/`, que recebe o pódio pronto (`PodiumView`). Saiu do `inicio.scss` porque ele passava do limite de
+4 kB por componente. As classes e o HTML não mudaram.
 
 - Um `.ckm-steel-card` sem `--active` e sem brilho: o brilho da tela é o card da próxima etapa (regra 11).
+- No topo do card, uma linha de `--ckm-space-1` em degradê, do `--ckm-primary` ao `--ckm-accent`, sem brilho (V3).
 - Só aparece depois da primeira etapa concluída.
 - O título "Pódio até agora", em Oswald 700 `xl`. Abaixo, "Depois da <título da última etapa concluída>", em
   `--ckm-text-secondary` e `sm`.
@@ -255,6 +275,20 @@ ordem alfabética é a do texto da tela.
   - vira lista em 320 px com a fonte padrão e com a fonte do sistema grande. Em 360 e 390 px, fica em degraus;
   - o limite de 18rem saiu da medida do U13 (#171): com 14rem, em 320 px, o ")" de "(Wellington)" descia sozinho
     para a linha de baixo (A-047).
+- Os degraus sobem (V3, E2b), uma vez só: as bases do 3º, do 2º e do 1º crescem de baixo para cima, com 0, 150 e
+  300 ms de atraso, cada uma em 450 ms. Os nomes e os pontos aparecem 600 ms depois. Vale também para a lista do
+  card estreito.
+  - Os degraus esperam o card terminar de entrar: o atraso parte do número que o `attachCardEntrance` deu ao card
+    (`data-enter`), como os cards do E3.
+  - Eles também esperam a abertura acabar, pelo `SplashTimer.minimumElapsed`. Sem isso, na abertura a frio, os
+    degraus subiam atrás da abertura e ninguém via.
+- Os fogos dos Campeões (V3, E2a, `ckm-fireworks`), só com o título "Campeões do campeonato" e depois da abertura:
+  - três explosões sobre o pódio, uma a cada 0,6 s, a primeira 0,5 s depois de o card aparecer;
+  - cada explosão tem 18 partículas, nas cores do ouro, da prata, do laranja e do `--ckm-text-primary`. Cada
+    partícula acende e apaga uma vez, em 0,8 s, e tudo some em 2,5 s;
+  - são decorativos, com `aria-hidden`, e passageiros: não contam na regra 11 (DD-077);
+  - com `prefers-reduced-motion`, não aparecem.
+- Com `prefers-reduced-motion`, os degraus, os nomes e os pontos aparecem prontos, sem subir.
 
 ### `ckm-weight-badge`
 
