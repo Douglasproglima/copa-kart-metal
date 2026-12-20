@@ -200,7 +200,7 @@ section.podium {
 
   .podium__step .podium__base {
     order: -1;
-    min-height: 2.125rem;
+    min-height: var(--ckm-position-badge-size);
     margin-bottom: var(--ckm-space-1);
     border-radius: var(--ckm-radius-sm);
   }
