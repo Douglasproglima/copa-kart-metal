@@ -8,7 +8,7 @@ import {
   type RaceResultInput,
   type StandingsInput,
 } from '@copa-kart-metal/shared';
-import { anyApikey, localSupabaseRestUrl } from './support/supabase-rest';
+import { anyApikey, localSupabaseRestUrl, serveTables } from './support/supabase-rest';
 import { expectNoHorizontalScroll } from './support/horizontal-scroll';
 import { waitForTransitionsToSettle } from './support/transitions';
 
@@ -174,17 +174,17 @@ test.describe('tela Classificação', () => {
   test('shows the result of a stage on the Por etapa tab, with who did not complete', async ({ page }) => {
     await page.getByRole('tab', { name: 'Por etapa' }).click();
     await expect(page.getByRole('tab', { name: 'Por etapa' })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('.stage-row').first()).toBeVisible();
-    await expect(page.locator('.stage-row__missing').first()).toHaveText('Não terminou');
+    await expect(page.locator('#panel-by-stage ckm-ranking-row').first()).toBeVisible();
+    await expect(page.locator('#panel-by-stage .note').first()).toHaveText('Não terminou');
   });
 
   test('gives the winner of the stage the gold badge on the Por etapa tab', async ({ page }) => {
     await page.getByRole('tab', { name: 'Por etapa' }).click();
-    const first = page.locator('.stage-row__position').first();
+    const first = page.locator('#panel-by-stage .position').first();
     await expect(first).toHaveText('1º');
-    await expect(first).toHaveClass(/stage-row__position--gold/);
-    await expect(page.locator('.stage-row__position--silver')).toHaveCount(1);
-    await expect(page.locator('.stage-row__position--bronze')).toHaveCount(1);
+    await expect(first).toHaveClass(/position--gold/);
+    await expect(page.locator('#panel-by-stage .position--silver')).toHaveCount(1);
+    await expect(page.locator('#panel-by-stage .position--bronze')).toHaveCount(1);
   });
 
   for (const { file, tab, panel } of [
@@ -212,6 +212,52 @@ test.describe('tela Classificação', () => {
       await page.getByRole('tab', { name: tab }).click();
       await expectNoHorizontalScroll(page);
     }
+  });
+});
+
+test.describe('Por etapa, quem correu e quem faltou', () => {
+  const stage = {
+    id: 1,
+    stage_number: 1,
+    title: 'Etapa 1',
+    location: null,
+    starts_at: null,
+    status: 'finished',
+    weight: 1.0,
+    is_final: false,
+  };
+  const driver = (id: number, nickname: string) => ({
+    id,
+    nickname,
+    first_name: null,
+    photo_path: null,
+    draw_order: null,
+  });
+  const result = (driverId: number, position: number | null) => ({
+    stage_id: 1,
+    driver_id: driverId,
+    completed: position !== null,
+    finish_position: position,
+    pole: false,
+    fastest_lap: false,
+    kart_number: null,
+  });
+
+  test('says "Não terminou" for who ran and did not complete, and "Faltou" for who has no result', async ({ page }) => {
+    await serveTables(page, {
+      championships: [{ id: 1, name: 'Copa do teste' }],
+      stages: [stage],
+      drivers: [driver(1, 'Veloz'), driver(2, 'Quebrou'), driver(3, 'Ausente')],
+      race_results: [result(1, 1), result(2, null)],
+    });
+    await page.setViewportSize(phoneViewport);
+    await page.goto('classificacao');
+    await page.getByRole('tab', { name: 'Por etapa' }).click();
+    const rows = page.locator('#panel-by-stage ckm-ranking-row');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.filter({ hasText: 'Quebrou' }).locator('.note')).toHaveText('Não terminou');
+    await expect(rows.filter({ hasText: 'Ausente' }).locator('.note')).toHaveText('Faltou');
+    await expect(rows.filter({ hasText: 'Veloz' }).locator('.note')).toHaveCount(0);
   });
 });
 

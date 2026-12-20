@@ -45,7 +45,7 @@ test.describe('o nome do piloto, com o seed', () => {
   test('writes the same name in the Por etapa tab', async ({ page }) => {
     await page.goto('classificacao');
     await page.getByRole('tab', { name: 'Por etapa' }).click();
-    const written = await page.locator('.stage-row__name').allTextContents();
+    const written = await page.locator('#panel-by-stage ckm-ranking-row .name').allTextContents();
     expect(written).toEqual(expect.arrayContaining([bothNames, onlyFirstName, longName, onlyNickname]));
   });
 
