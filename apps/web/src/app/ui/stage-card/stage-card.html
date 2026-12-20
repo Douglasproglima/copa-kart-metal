@@ -12,6 +12,10 @@
     }
     <p class="card__status">{{ statusText() }}</p>
   </div>
-  <ckm-weight-badge [weightTenths]="stage().weightTenths" [isFinal]="stage().isFinal" />
+  <ckm-weight-badge
+    [weightTenths]="stage().weightTenths"
+    [isFinal]="stage().isFinal"
+    [cancelled]="stage().status === 'cancelled'"
+  />
   <div class="card__extra"><ng-content /></div>
 </article>

@@ -109,4 +109,21 @@ describe('StageCard', () => {
     expect(text()).toContain('Cancelada');
     expect(text()).not.toContain('Vencedor');
   });
+
+  it('puts the grey weight badge on a cancelled stage, next to the "Cancelada" tag', async () => {
+    await render({ status: 'cancelled' });
+    expect(text()).toContain('Cancelada');
+    expect(element().querySelector('ckm-weight-badge .badge--cancelled')).not.toBeNull();
+  });
+
+  it('puts the grey weight badge on a cancelled final too', async () => {
+    await render({ status: 'cancelled', isFinal: true });
+    expect(element().querySelector('ckm-weight-badge .badge--cancelled')).not.toBeNull();
+    expect(element().querySelector('ckm-weight-badge .badge--final')).toBeNull();
+  });
+
+  it.each(['upcoming', 'finished'] as const)('keeps the amber weight badge on a %s stage', async (status) => {
+    await render({ status });
+    expect(element().querySelector('ckm-weight-badge .badge--cancelled')).toBeNull();
+  });
 });
