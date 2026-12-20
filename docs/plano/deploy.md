@@ -57,6 +57,17 @@ O app no ar e o banco novo convivem por alguns minutos, e o celular com cache co
 - Migration que só acrescenta (tabela, coluna com valor padrão, índice) vai numa release só.
 - Migration que remove ou renomeia vai em duas. Na primeira release, o app para de usar a coluna. Na seguinte, a
   migration a remove. Com o dump antes (seção "A trava da produção").
+- O app que pede uma coluna que a produção ainda não tem não abre com os dados ao vivo. Medido em 20/12/2026, com a
+  `develop` em 06887f0 e a produção sem a `first_name`:
+  - o `GET drivers?select=id,nickname,first_name,draw_order` deu HTTP 400, com `column drivers.first_name does not
+    exist` (código 42703);
+  - o app desistiu das outras leituras e mostrou a cópia do site (ADR-0012), com o aviso "Mostrando os dados de
+    20/12, às 12h12";
+  - nada quebrou, mas todo mundo viu os dados da cópia.
+- Na release, a ordem do `deploy.yml` evita isso: o `pages` tem `needs: [build, migrations]`. O risco é publicar na
+  `main` um app que lê a coluna nova sem a migration dela. Por isso, hotfix que muda o `select` de uma leitura espera
+  a migration que cria a coluna, e as duas vão juntas.
+- O `smoke` confere só que o endereço publicado responde. Ele não lê o banco, e não pega esse caso.
 
 ## O CI (T0.3)
 
@@ -509,6 +520,9 @@ Por isso:
 - O keep-alive é best-effort. Ele diminui a chance de pausa e avisa quando a leitura falha, mas não substitui um
   monitoramento: o GitHub pode atrasar ou perder uma rodada agendada, e nenhuma página do Supabase define o que conta
   como atividade.
+- Desde 20/12/2026, quem lê a produção de verdade é o cron-job.org (DD-072). O schedule do GitHub não criou nenhuma
+  run neste repositório, e o `keep-alive.yml` fica esperando ele voltar. As seções "Por que duas leituras" e "O
+  cron-job.org" contam.
 
 ### As escolhas do passo da leitura
 
@@ -562,9 +576,35 @@ GitHub Actions workflow runs. High load times include the start of every hour. I
 enough, some queued jobs may be dropped." (Events that trigger workflows, seção `schedule`). Uma leitura agendada
 pode sumir sem erro nenhum.
 
-O dono decidiu em 20/12/2026: plano grátis, com duas leituras por dia, e só no GitHub. Garantia de 100% só o plano
-pago dá: "Projects on paid plans aren't paused for inactivity." (página de preços do Supabase). Um segundo agendador
-fora do GitHub foi proposto e ficou de fora.
+O dono decidiu em 20/12/2026: plano grátis, com duas leituras por dia. Garantia de 100% só o plano pago dá:
+"Projects on paid plans aren't paused for inactivity." (página de preços do Supabase). Primeiro ficou só no GitHub, e
+um agendador de fora ficou de fora. A sonda abaixo mudou a decisão.
+
+### A sonda do schedule
+
+A rodada das 12h43 UTC também não existiu. Para saber se o defeito era do `keep-alive.yml` ou do agendamento, a #139
+pôs na `develop` o `sonda-schedule.yml`: um job só com `echo`, sem segredo e sem leitura, com `cron: '*/5 * * * *'`.
+Ela entrou às 13h54min52s UTC (4d392fa).
+
+| Hora UTC | `actions/runs?event=schedule` | O esperado |
+|---|---|---|
+| 14h11 | `total_count` 0 | umas 3 runs |
+| 14h25 | `total_count` 0 | umas 6 runs |
+| 14h56 | `total_count` 0 | umas 12 runs |
+
+O que se conferiu às 14h25 UTC:
+- o `actions/permissions` dá `enabled: true`;
+- os dois workflows estão `active`;
+- o repositório não é fork, não está arquivado e tem a `develop` como branch padrão;
+- o Policy insights, num print do dono, só mostra os dois `pull_request_target` barrados de 19/12;
+- o githubstatus não tinha incidente.
+
+O repositório do site deu o mesmo: `total_count` 0, medido pelo Orquestrador às 14h31 UTC. Nos fóruns do GitHub há
+relatos iguais desde agosto de 2026, com o `workflow_dispatch` funcionando e nenhuma run agendada, inclusive em
+workflow novo (community #209473, #213232 e #213360). Nenhum teve resposta do GitHub nem causa confirmada.
+
+O dono decidiu, então, "cron-job.org + esperar o GitHub" (DD-072). A cópia dos dados passou a ser gerada à mão por
+ele, depois de cada resultado (DD-071).
 
 A conta: com 2 leituras por dia, o projeto só pausa se as 14 leituras de 7 dias seguidos falharem ou sumirem. Uma
 leitura perdida deixa de importar.
@@ -573,8 +613,33 @@ O que nenhuma página oficial do Supabase diz é o que conta como atividade. Nen
 com a chave publicável conta. O ADR-0005 parte dessa premissa desde a T1.4. Se um dia o projeto pausar com as leituras
 verdes, a premissa caiu, e o caminho é o plano pago.
 
-Para o dia em que o banco estiver fora, o dono escolheu uma cópia diária dos dados, publicada pelo Pages do
-repositório do site, e o app passa a lê-la quando o Supabase falha (ADR-0012).
+Para o dia em que o banco estiver fora, o dono escolheu uma cópia dos dados, publicada pelo Pages do repositório do
+site, e o app passa a lê-la quando o Supabase falha (ADR-0012). Como o schedule do site também não roda, o dono gera a
+cópia depois de lançar cada resultado: no repositório do site, Actions, Pages, Run workflow (DD-071). A primeira
+rodada assim, a run 50642160296 às 15h12 UTC, publicou o `dados/snapshot.json` com `generatedAt`
+`2026-12-20T15:12:25Z`.
+
+### O cron-job.org
+
+A conta é do dono, no plano grátis, sem cartão. Sessão nenhuma vê a senha. A configuração da tarefa:
+
+| Campo | Valor |
+|---|---|
+| Title | `Copa Kart Metal keep-alive` |
+| URL | `https://xndueknsmytkbqqvrlqr.supabase.co/rest/v1/stages?select=id&limit=1` |
+| Horário | Personalizado, fuso UTC, horas 6 e 18, minuto 43 (3h43 e 15h43 em Brasília) |
+| Method | `GET` |
+| Header | `apikey` com a chave publicável, a mesma do app e da variável `SUPABASE_PUBLISHABLE_KEY` |
+| Notificações | Quando falha, quando volta depois de uma falha, e quando a tarefa é desligada |
+
+- A leitura é a mesma do `keep-alive.yml`. A chave publicável já está no código do app publicado, então ela no
+  cron-job.org não abre nada novo (seção "As escolhas do passo da leitura").
+- Não tem token do GitHub. O cron-job.org chama a produção direto, e não o `workflow_dispatch`.
+- O horário fica 6 h longe das rodadas do `keep-alive.yml`. Se o GitHub voltar, as quatro leituras se espalham no dia.
+- O cron-job.org desliga sozinho a tarefa que falha mais de 25 vezes seguidas (FAQ do cron-job.org). Com duas leituras
+  por dia, são uns 12 dias, e o e-mail de falha chega muito antes.
+- A prova da T1.4 é uma leitura agendada que aconteceu de verdade: o histórico do cron-job.org com a hora UTC e o
+  HTTP 200, num print do dono.
 
 ### O alerta por e-mail
 
