@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/tela-inicio.png" alt="Tela Início, com a faixa da pista, a próxima corrida, a contagem regressiva, os pilotos confirmados e o pódio até agora" width="200">
+  <img src="docs/images/tela-inicio.png" alt="Tela Início, com o brasão com fogo sobre a pista, a próxima corrida, a contagem regressiva, os pilotos confirmados e o pódio até agora" width="200">
   <img src="docs/images/tela-classificacao.png" alt="Tela Classificação, aba Geral, com a variação de posição e os bônus" width="200">
   <img src="docs/images/etapas-390x844.png" alt="Tela Etapas, com o cartão de cada etapa" width="200">
   <img src="docs/images/regras-390x844.png" alt="Tela Regras, com a tabela de pontos por peso" width="200">
@@ -37,7 +37,7 @@ edição.
 
 O app tem quatro telas, na barra inferior:
 
-- **Início:** o nome do campeonato, numa faixa com a pista quadriculada e três objetos que flutuam, a próxima corrida, com o peso, a contagem regressiva e os pilotos confirmados, e, depois da primeira etapa concluída, o pódio até agora, com um degrau por posição, que vira "Campeões do campeonato" quando não há mais etapa marcada. Quem empata fica no mesmo degrau, com o selo "empate". Os degraus sobem um depois do outro, e no fim do campeonato estouram fogos sobre o pódio. Com "reduzir movimento" no aparelho, tudo fica parado. Tocar em "N pilotos confirmados" abre a lista com o nome de cada piloto, e embaixo dela a hora da última mudança do admin.
+- **Início:** o nome do campeonato, numa faixa com o brasão flutuando sobre a pista quadriculada, com fogo nos escapamentos, a próxima corrida, com o peso, a contagem regressiva e os pilotos confirmados, e, depois da primeira etapa concluída, o pódio até agora, com um degrau por posição, que vira "Campeões do campeonato" quando não há mais etapa marcada. Quem empata fica no mesmo degrau, com o selo "empate". Os degraus sobem um depois do outro, e no fim do campeonato estouram fogos sobre o pódio. Com "reduzir movimento" no aparelho, tudo fica parado. Tocar em "N pilotos confirmados" abre a lista com o nome de cada piloto, e embaixo dela a hora da última mudança do admin.
 - **Classificação:** a próxima corrida numa faixa de uma linha, a classificação geral, com o descarte aplicado e explicado em uma frase, com o link para as Regras, e o resultado de cada etapa, com o ouro, a prata e o bronze do pódio. A Geral diz de qual etapa são os bônus. Tocar num piloto abre, na
   própria lista, a posição, os pontos e os bônus dele em cada etapa, com a etapa descartada riscada.
 - **Etapas:** a lista das etapas do campeonato, com data, peso e situação. O card da próxima etapa tem a mesma lista de confirmados.
