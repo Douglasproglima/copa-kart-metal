@@ -19,8 +19,8 @@ Toda tarefa nasce da `develop` atualizada, numa branch curta, e volta para a `de
 | `docs/<nome>` | Só documentação, plano, ADR ou `.claude/` | `develop` |
 | `hotfix/<nome>` | Correção urgente do que já está em produção | `main` |
 
-Nome em minúsculo, sem acento, palavras separadas por hífen. Não existe `release/*`: a release é a própria PR da
-`develop` para a `main`.
+Nome em minúsculo, sem acento, palavras separadas por hífen. A release é a própria PR da `develop` para a
+`main`. A branch `release/vX.Y.Z` só existe quando essa PR dá conflito (seção Release).
 
 ## Release
 
@@ -30,6 +30,24 @@ Nome em minúsculo, sem acento, palavras separadas por hífen. Não existe `rele
   como todo commit: `gh pr merge <n> --merge --match-head-commit <sha> --subject "<título da PR>" --body ""`.
 - Depois do merge, a tag `vX.Y.Z` no merge commit e um GitHub Release com a mesma lista do corpo da PR.
 
+### Quando a PR da release dá conflito
+
+Foi o caso da `v1.0.0`, no `docs/plano/deploy.md`. O squash da #64, que levou os hotfixes da `main` para a
+`develop`, não registra a `main` como ancestral. A `develop` mudou de novo as mesmas linhas, e o merge viu duas
+mudanças diferentes no mesmo lugar.
+
+O caminho oficial:
+
+1. Uma branch `release/vX.Y.Z` sai da `develop` atualizada.
+2. Nela, um merge da `main` que fica com a árvore da `develop`. O que a `main` tem e a `develop` não tem já
+   chegou à `develop` pela PR do hotfix.
+3. A prova: `git diff origin/develop` na branch sai vazio. Se não sair, a branch leva algo que a `develop` não tem, e
+   o caminho para.
+4. A PR da release sai dessa branch para a `main`, com o mesmo merge commit e o mesmo ok do dono.
+
+Depois de uma release mergeada, a `develop` é ancestral da `main`, e a próxima release não tem o conflito. Ele volta
+se um hotfix entrar no meio e a `develop` mexer de novo nas linhas dele.
+
 ## Hotfix
 
 - Só para defeito em produção que não pode esperar a próxima release.
@@ -37,8 +55,8 @@ Nome em minúsculo, sem acento, palavras separadas por hífen. Não existe `rele
   tag de correção (`vX.Y.Z` com o último número somado).
 - Logo depois, o Orquestrador abre a PR da `main` para a `develop`, com squash, para a correção não se perder na próxima
   release. A `develop` só aceita squash. Depois de uma release, a base comum das duas é a ponta da `develop`, então o
-  squash leva só a correção. Na release seguinte, o merge commit encontra a mesma mudança dos dois lados e não dá
-  conflito.
+  squash leva só a correção. Na release seguinte, o merge commit encontra a mesma mudança dos dois lados. Se a
+  `develop` mexeu de novo nas mesmas linhas, dá conflito, e o caminho é o da seção Release.
 
 ## Proteção das branches
 
