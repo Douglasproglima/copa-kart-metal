@@ -262,7 +262,8 @@ opinar nele (DD-062). As camadas e o que testar estão no `.claude/rules/arquite
   - `created_at`, `updated_at` e o gatilho `set_updated_at`, como nas outras tabelas.
   - RLS ligada na mesma migration, só com leitura para `anon` e `authenticated`.
 - O admin tira um piloto da lista desmarcando `confirmed`, e não apagando a linha. Assim a hora da última mudança
-  vale também para quem saiu. O guia do admin no README diz isso.
+  vale também para quem saiu.
+- O guia do admin no README ganha o passo de marcar, em cada etapa, quem está confirmado e quem saiu.
 - A hora do "Atualizada em" é o maior `updated_at` das linhas da etapa, no formato pt-BR e no fuso de São Paulo.
 - O card da próxima etapa, no Início e na tela Etapas:
   - mostra "N pilotos confirmados", com o número em `--ckm-accent`;
@@ -271,7 +272,11 @@ opinar nele (DD-062). As camadas e o que testar estão no `.claude/rules/arquite
   - abaixo da lista vem "Lista sujeita a alteração. Atualizada em <data>, <hora>h.", em `--ckm-text-secondary`.
 - Etapa sem nenhum confirmado: o card não mostra a linha dos confirmados.
 - O seed ganha confirmados fictícios na próxima etapa do campeonato atual, com um piloto desmarcado.
-- O `version` do `dataGroup` do service worker sobe, se o formato de uma resposta que já existe mudar.
+- O que a migration nova exige, pelo `.claude/rules/supabase.md`:
+  - a RLS ligada na mesma migration, só com a política de leitura;
+  - os três testes pgTAP cobrindo a `stage_entries`: RLS ligada, leitura anônima e nenhuma escrita anônima;
+  - o `db:types` regenerado, sem diferença depois do commit;
+  - o `version` do `dataGroup` do service worker sobe, se o formato de uma resposta que o app já lê mudar.
 
 Pronto quando:
 
@@ -280,6 +285,8 @@ Pronto quando:
 - O teste do card cobre a lista aberta, a fechada, e a etapa sem confirmados.
 - O e2e com o seed abre a lista nos dois projetos. O axe passa em 390x844, e nada rola na horizontal em 320 px.
 - A PR traz o print do card aberto e diz ao dono o que muda para o admin no painel.
+- Na release, a migration chega à produção pelo `deploy.yml` (ADR-0011). É criação de tabela, não destrutiva, e não
+  pede o dump. Pede o clique do dono no Environment `supabase-production`, além do ok da release na conversa.
 
 ## O que não entra nesta fase
 
