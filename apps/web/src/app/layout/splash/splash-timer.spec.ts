@@ -18,9 +18,9 @@ describe('SplashTimer', () => {
     return TestBed.inject(SplashTimer);
   }
 
-  it('waits 2.5 seconds, counted from the opening, even when the data is already there', () => {
+  it('waits 4 seconds, counted from the opening, even when the data is already there', () => {
     const timer = timerWith(false);
-    expect(SPLASH_MINIMUM_DURATION_MS).toBe(2500);
+    expect(SPLASH_MINIMUM_DURATION_MS).toBe(4000);
     expect(timer.minimumElapsed()).toBe(false);
     vi.advanceTimersByTime(SPLASH_MINIMUM_DURATION_MS - 1);
     expect(timer.minimumElapsed()).toBe(false);
