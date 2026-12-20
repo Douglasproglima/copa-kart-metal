@@ -85,4 +85,37 @@ describe('RankingRow', () => {
     expect(root.querySelector('.details')).not.toBeNull();
     expect(root.querySelector('button')?.getAttribute('aria-expanded')).toBe('true');
   });
+
+  describe('as a row that does not open, like the one of a single stage', () => {
+    it('is not a button, so nothing says it can be expanded, and it has no column for the change', async () => {
+      const root = await render({ expandable: false });
+      expect(root.querySelector('button')).toBeNull();
+      expect(root.querySelector('[aria-expanded]')).toBeNull();
+      expect(root.querySelector('.change')).toBeNull();
+      expect(root.querySelector('.name')?.textContent).toBe('Piloto 04');
+    });
+
+    it('does not show the details, even if asked to', async () => {
+      expect((await render({ expandable: false, expanded: true })).querySelector('.details')).toBeNull();
+    });
+
+    it('leaves the position empty, with no badge colour, for who has none', async () => {
+      const root = await render({ expandable: false, position: null });
+      expect(root.querySelector('.position')?.textContent.trim()).toBe('');
+      expect(root.querySelector('.position')?.className).not.toContain('position--');
+    });
+
+    it('writes the note under the name, such as "Faltou"', async () => {
+      const root = await render({ expandable: false, position: null, note: 'Faltou' });
+      expect(root.querySelector('.note')?.textContent).toBe('Faltou');
+    });
+  });
+
+  it('shows no note when there is none', async () => {
+    expect((await render({})).querySelector('.note')).toBeNull();
+  });
+
+  it('reads the change of one place with the singular, and of more with the plural', async () => {
+    expect(changeOf(await render({ change: 1 }))?.getAttribute('aria-label')).toBe('Subiu 1 posição');
+  });
 });

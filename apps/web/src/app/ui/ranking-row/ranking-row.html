@@ -1,35 +1,54 @@
-<button type="button" class="row" [attr.aria-expanded]="expanded()" (click)="toggled.emit()">
-  <span class="position ckm-num" [class]="podium() ? 'position--' + podium() : ''"> {{ position() }}º </span>
-  <span
-    class="change"
-    [attr.aria-label]="changeKind() ? changeLabel() : null"
-    [attr.role]="changeKind() ? 'img' : null"
-  >
-    @switch (changeKind()) {
-      @case ('up') {
-        <span class="change--up ckm-num">▲ {{ change() }}</span>
-      }
-      @case ('down') {
-        <span class="change--down ckm-num">▼ {{ -(change() ?? 0) }}</span>
-      }
-      @case ('same') {
-        <span class="change--same">–</span>
-      }
+<ng-template #content>
+  <span class="position ckm-num" [class]="podium() ? 'position--' + podium() : ''">
+    @if (position(); as place) {
+      {{ place }}º
     }
   </span>
+  @if (expandable()) {
+    <span
+      class="change"
+      [attr.aria-label]="changeKind() ? changeLabel() : null"
+      [attr.role]="changeKind() ? 'img' : null"
+    >
+      @switch (changeKind()) {
+        @case ('up') {
+          <span class="change--up ckm-num">▲ {{ change() }}</span>
+        }
+        @case ('down') {
+          <span class="change--down ckm-num">▼ {{ -(change() ?? 0) }}</span>
+        }
+        @case ('same') {
+          <span class="change--same">–</span>
+        }
+      }
+    </span>
+  }
   <span class="identity">
     <span class="name">{{ name() }}</span>
     @if (tied()) {
       <span class="tied">empate</span>
+    }
+    @if (note(); as text) {
+      <span class="note">{{ text }}</span>
     }
     @for (bonus of bonuses(); track bonus) {
       <span class="bonus">{{ bonus }}</span>
     }
   </span>
   <span class="points ckm-num">{{ points() }} <span class="points__unit">pts</span></span>
-</button>
-@if (expanded()) {
-  <div class="details">
-    <ng-content />
+</ng-template>
+
+@if (expandable()) {
+  <button type="button" class="row" [attr.aria-expanded]="expanded()" (click)="toggled.emit()">
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+  @if (expanded()) {
+    <div class="details">
+      <ng-content />
+    </div>
+  }
+} @else {
+  <div class="row row--static">
+    <ng-container [ngTemplateOutlet]="content" />
   </div>
 }

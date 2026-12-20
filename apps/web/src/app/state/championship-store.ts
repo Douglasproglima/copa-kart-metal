@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { computeStandings, type Standings, type StandingsInput } from '@copa-kart-metal/shared';
+import { computeStandings, lastFinishedStage, type Standings, type StandingsInput } from '@copa-kart-metal/shared';
 import { catchError, forkJoin, map, Observable, of, Subscription, switchMap, throwError } from 'rxjs';
 import { ChampionshipCopyService } from '../data/championship-copy.service';
 import { Championship, ChampionshipService } from '../data/championship.service';
+import { emptyChampionshipData } from '../data/empty-championship-data';
 import { Driver, DriverService } from '../data/driver.service';
 import { RaceResult, RaceResultService } from '../data/race-result.service';
 import { StageEntry, StageEntryService } from '../data/stage-entry.service';
@@ -51,7 +52,7 @@ interface FetchedLists {
 
 function snapshotWithoutChampionship(fetchedAt: Date): LoadedSnapshot {
   return {
-    snapshot: { championship: null, stages: [], drivers: [], results: [], entries: [] },
+    snapshot: emptyChampionshipData(null),
     updatedAt: fetchedAt,
     source: 'supabase',
   };
@@ -121,13 +122,27 @@ export class ChampionshipStore {
     return input === null ? null : computeStandings(input);
   });
 
-  readonly nextStage = computed<Stage | null>(() => {
+  private readonly snapshotStages = computed<readonly Stage[]>(() => {
     const state = this.currentState();
-    if (state.status !== 'ready') {
-      return null;
-    }
-    return state.snapshot.stages.find((stage) => stage.status === 'upcoming' && stage.startsAt !== null) ?? null;
+    return state.status === 'ready' ? state.snapshot.stages : [];
   });
+
+  readonly nextStage = computed<Stage | null>(
+    () => this.snapshotStages().find((stage) => stage.status === 'upcoming' && stage.startsAt !== null) ?? null,
+  );
+
+  readonly undatedStage = computed<Stage | null>(() =>
+    this.nextStage() === null
+      ? (this.snapshotStages().find((stage) => stage.status === 'upcoming' && stage.startsAt === null) ?? null)
+      : null,
+  );
+
+  readonly lastFinishedStage = computed<Stage | null>(
+    () =>
+      lastFinishedStage(
+        this.snapshotStages().map((stage) => ({ number: stage.stageNumber, status: stage.status, stage })),
+      )?.stage ?? null,
+  );
 
   ensureLoaded(): void {
     if (!this.started) {
