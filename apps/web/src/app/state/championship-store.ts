@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { computeStandings, type Standings, type StandingsInput } from '@copa-kart-metal/shared';
-import { forkJoin, map, Observable, of, Subscription, switchMap } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, Subscription, switchMap } from 'rxjs';
 import { Championship, ChampionshipService } from '../data/championship.service';
 import { DriverService } from '../data/driver.service';
 import { RaceResultService } from '../data/race-result.service';
@@ -114,7 +114,7 @@ export class ChampionshipStore {
           stages: this.stages.fetchByChampionship(championship.id),
           drivers: this.drivers.fetchByChampionship(championship.id),
           results: this.results.fetchByChampionship(championship.id),
-          entries: this.entries.fetchByChampionship(championship.id),
+          entries: this.entries.fetchByChampionship(championship.id).pipe(catchError(() => of(null))),
         }).pipe(
           map(({ stages, drivers, results, entries }) => ({
             snapshot: {
@@ -122,15 +122,11 @@ export class ChampionshipStore {
               stages: stages.data,
               drivers: drivers.data,
               results: results.data,
-              entries: entries.data,
+              entries: entries?.data ?? [],
             },
-            updatedAt: oldest([
-              current.fetchedAt,
-              stages.fetchedAt,
-              drivers.fetchedAt,
-              results.fetchedAt,
-              entries.fetchedAt,
-            ]),
+            updatedAt: oldest(
+              [current, stages, drivers, results, entries].flatMap((fetched) => fetched?.fetchedAt ?? []),
+            ),
           })),
         );
       }),

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { expectNoHorizontalScroll } from './support/horizontal-scroll';
+import { failTheConfirmedDriversRead } from './support/supabase-rest';
 
 const phoneViewport = { width: 390, height: 844 };
 
@@ -99,5 +100,16 @@ test.describe('tela Etapas, com o seed', () => {
     await page.screenshot({ path: testInfo.outputPath('etapas-confirmados-' + testInfo.project.name + '.png') });
     await page.setViewportSize({ width: 320, height: 640 });
     await expectNoHorizontalScroll(page);
+  });
+});
+
+test.describe('tela Etapas, com a leitura dos confirmados falhando', () => {
+  test('still lists the seven stages, with no confirmed line', async ({ page }) => {
+    await failTheConfirmedDriversRead(page);
+    await page.setViewportSize(phoneViewport);
+    await page.goto('etapas');
+    await expect(page.locator('ckm-stage-card')).toHaveCount(7);
+    await expect(page.locator('ckm-stage-card').nth(4)).toContainText('Próxima corrida');
+    await expect(page.getByRole('button', { name: /pilotos confirmados/ })).toHaveCount(0);
   });
 });

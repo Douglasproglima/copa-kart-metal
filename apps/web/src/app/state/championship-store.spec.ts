@@ -235,7 +235,23 @@ describe('ChampionshipStore', () => {
     ]);
   });
 
-  it('reports an error when the entries cannot be read, instead of showing a list without them', () => {
+  it('stays ready, with no entries, when only the entries cannot be read', () => {
+    store.load();
+    flushTable('championships', [CHAMPIONSHIP_ROW]);
+    flushTable('stages', [STAGE_ROWS[0], { ...STAGE_ROWS[1], starts_at: '2027-01-30T21:00:00+00:00' }]);
+    flushTable('drivers', DRIVER_ROWS);
+    flushTable('race_results', RESULT_ROWS);
+    http
+      .expectOne((candidate) => candidate.url.endsWith('/rest/v1/stage_entries'))
+      .flush('error', { status: 500, statusText: 'Error' });
+    const state = store.state();
+    expect(state.status).toBe('ready');
+    expect(state.status === 'ready' && state.snapshot.entries).toEqual([]);
+    expect(store.standings()?.rows).toHaveLength(2);
+    expect(store.nextStage()?.stageNumber).toBe(2);
+  });
+
+  it('stays ready when the entries cannot be reached, as in the first offline open after an update', () => {
     store.load();
     flushTable('championships', [CHAMPIONSHIP_ROW]);
     flushTable('stages', STAGE_ROWS);
@@ -243,7 +259,30 @@ describe('ChampionshipStore', () => {
     flushTable('race_results', RESULT_ROWS);
     http
       .expectOne((candidate) => candidate.url.endsWith('/rest/v1/stage_entries'))
+      .error(new ProgressEvent('error'), { status: 0 });
+    expect(store.state().status).toBe('ready');
+  });
+
+  it('does not date the data by the entries it could not read', () => {
+    store.load();
+    flushTable('championships', [CHAMPIONSHIP_ROW], 'Sat, 19 Dec 2026 21:00:00 GMT');
+    flushTable('stages', STAGE_ROWS, 'Sat, 19 Dec 2026 21:10:00 GMT');
+    flushTable('drivers', DRIVER_ROWS, 'Sat, 19 Dec 2026 21:20:00 GMT');
+    flushTable('race_results', RESULT_ROWS, 'Sat, 19 Dec 2026 21:30:00 GMT');
+    http
+      .expectOne((candidate) => candidate.url.endsWith('/rest/v1/stage_entries'))
+      .flush('error', { status: 500, statusText: 'Error' });
+    const state = store.state();
+    expect(state.status === 'ready' && state.updatedAt.toISOString()).toBe('2026-12-19T21:00:00.000Z');
+  });
+
+  it.each(['stages', 'drivers', 'race_results'])('still reports an error when the %s cannot be read', (table) => {
+    store.load();
+    flushTable('championships', [CHAMPIONSHIP_ROW]);
+    http
+      .expectOne((candidate) => candidate.url.endsWith(`/rest/v1/${table}`))
       .flush('error', { status: 500, statusText: 'Error' });
     expect(store.state()).toEqual({ status: 'error', error: 'server' });
+    http.match(() => true);
   });
 });
