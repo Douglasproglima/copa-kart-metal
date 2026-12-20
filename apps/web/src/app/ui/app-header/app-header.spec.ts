@@ -21,8 +21,8 @@ describe('AppHeader', () => {
   });
 
   it('shows the context on the right', async () => {
-    fixture.componentRef.setInput('context', 'Após a Etapa 3');
+    fixture.componentRef.setInput('context', 'Depois da Etapa 3');
     await fixture.whenStable();
-    expect(element().querySelector('.header__context')?.textContent).toContain('Após a Etapa 3');
+    expect(element().querySelector('.header__context')?.textContent).toContain('Depois da Etapa 3');
   });
 });

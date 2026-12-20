@@ -41,13 +41,17 @@ section.podium {
   padding: var(--ckm-space-4);
 }
 
+.podium__title {
+  margin-bottom: var(--ckm-space-4);
+}
+
 .podium__heading {
   margin: 0;
   font-size: var(--ckm-font-size-xl);
 }
 
 .podium__after {
-  margin: var(--ckm-space-1) 0 var(--ckm-space-4);
+  margin: var(--ckm-space-1) 0 0;
   color: var(--ckm-text-secondary);
   font-size: var(--ckm-font-size-sm);
 }

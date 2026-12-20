@@ -201,7 +201,7 @@ describe('StageCard', () => {
         'Beto',
         'Zeca',
       ]);
-      expect(text()).toContain('Lista sujeita a alteração. Atualizada em 15/01, 21h.');
+      expect(text()).toContain('A lista pode mudar. Atualizada em 15/01, às 21h.');
       toggle()?.click();
       await fixture.whenStable();
       expect(toggle()?.getAttribute('aria-expanded')).toBe('false');

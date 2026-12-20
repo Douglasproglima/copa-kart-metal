@@ -2,7 +2,7 @@
   @if (copyMoment(); as moment) {
     Mostrando os dados de <span class="ckm-num">{{ moment }}</span>. Os mais novos aparecem assim que o sistema voltar.
   } @else if (dataMoment(); as moment) {
-    Sem internet. Mostrando os dados de <span class="ckm-num">{{ moment }}</span>.
+    Sem internet. Você está vendo os dados de <span class="ckm-num">{{ moment }}</span>.
   } @else {
     Sem internet.
   }

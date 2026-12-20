@@ -115,7 +115,9 @@ describe('Inicio', () => {
 
   it('keeps the text under the title', async () => {
     const root = await open(ready([NEXT], { id: 2, name: 'Copa Exemplo 2027' }), NEXT);
-    expect(root.querySelector('.intro__text')?.textContent).toContain('Aqui você acompanha as etapas');
+    expect(root.querySelector('.intro__text')?.textContent).toContain(
+      'Aqui você vê as corridas do campeonato, quem ganhou cada uma e quem está na frente.',
+    );
   });
 
   it('shows the error state, and loads again when the driver touches retry', async () => {
@@ -231,7 +233,7 @@ describe('Inicio', () => {
         'Ana',
         'Zeca',
       ]);
-      expect(root.textContent.replace(/\s+/g, ' ')).toContain('Lista sujeita a alteração. Atualizada em 15/01, 21h.');
+      expect(root.textContent.replace(/\s+/g, ' ')).toContain('A lista pode mudar. Atualizada em 15/01, às 21h.');
     });
 
     it('leaves the confirmed line out when the stage has no entries', async () => {
@@ -264,6 +266,44 @@ describe('Inicio', () => {
       const root = await open(ready([FINISHED, FINISHED_2, NEXT]), NEXT, { rows });
       expect(podium(root)?.querySelector('h2')?.textContent).toBe('Pódio até agora');
       expect(steps(root)).toEqual(['Ana 58 pts 1º', 'Beto 51 pts 2º', 'Caio 47 pts 3º']);
+    });
+
+    describe('around the Final', () => {
+      const final = (status: StoreStage['status']): StoreStage => ({
+        ...FINISHED_2,
+        id: 3,
+        stageNumber: 3,
+        title: 'Final',
+        isFinal: true,
+        status,
+      });
+      const heading = (root: HTMLElement) => podium(root)?.querySelector('h2')?.textContent;
+      const subtitle = (root: HTMLElement) => podium(root)?.querySelector('.podium__after');
+
+      it('before the Final, says "Pódio até agora" and after which stage it is', async () => {
+        const root = await open(ready([FINISHED, FINISHED_2, final('upcoming')]), null, { rows });
+        expect(heading(root)).toBe('Pódio até agora');
+        expect(subtitle(root)?.textContent).toBe('Depois da Etapa 2');
+      });
+
+      it('with the Final finished, says "Campeões do campeonato" and drops the subtitle, with nothing in its place', async () => {
+        const root = await open(ready([FINISHED, FINISHED_2, final('finished')]), null, { rows });
+        expect(heading(root)).toBe('Campeões do campeonato');
+        expect(subtitle(root)).toBeNull();
+        expect(podium(root)?.textContent).not.toContain('Depois da');
+      });
+
+      it('with the Final cancelled, keeps "Pódio até agora" and the subtitle', async () => {
+        const root = await open(ready([FINISHED, FINISHED_2, final('cancelled')]), null, { rows });
+        expect(heading(root)).toBe('Pódio até agora');
+        expect(subtitle(root)?.textContent).toBe('Depois da Etapa 2');
+      });
+
+      it('with no Final in the championship, keeps "Pódio até agora" and the subtitle', async () => {
+        const root = await open(ready([FINISHED, FINISHED_2]), null, { rows });
+        expect(heading(root)).toBe('Pódio até agora');
+        expect(subtitle(root)?.textContent).toBe('Depois da Etapa 2');
+      });
     });
 
     it('says after which stage it is, using the last finished one', async () => {

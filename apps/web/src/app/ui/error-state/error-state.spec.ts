@@ -12,7 +12,7 @@ describe('ErrorState', () => {
   });
 
   it('asks the pilot to check the connection for an unknown error', () => {
-    expect(element().textContent).toContain('Confira a conexão');
+    expect(element().textContent).toContain('Veja se a internet do celular está ligada');
   });
 
   it('says in plain words that the data are down when the project is paused', async () => {

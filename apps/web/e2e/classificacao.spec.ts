@@ -175,7 +175,7 @@ test.describe('tela Classificação', () => {
     await page.getByRole('tab', { name: 'Por etapa' }).click();
     await expect(page.getByRole('tab', { name: 'Por etapa' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('.stage-row').first()).toBeVisible();
-    await expect(page.locator('.stage-row__missing').first()).toHaveText('Não completou');
+    await expect(page.locator('.stage-row__missing').first()).toHaveText('Não terminou');
   });
 
   test('gives the winner of the stage the gold badge on the Por etapa tab', async ({ page }) => {

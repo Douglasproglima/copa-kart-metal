@@ -88,7 +88,7 @@ describe('Etapas', () => {
 
   it('asks to check the connection when there is no internet', async () => {
     await show({ status: 'error', error: 'network' });
-    expect(text()).toContain('Confira a conexão');
+    expect(text()).toContain('Veja se a internet do celular está ligada');
   });
 
   it('shows the empty state when there is no current championship', async () => {
@@ -98,12 +98,12 @@ describe('Etapas', () => {
       updatedAt: new Date(),
       snapshot: { championship: null, stages: [], drivers: [], results: [], entries: [] },
     });
-    expect(text()).toContain('Sem campeonato por aqui');
+    expect(text()).toContain('Ainda sem campeonato');
   });
 
   it('shows a message when the championship has no stages yet', async () => {
     await show(readySnapshot([]));
-    expect(text()).toContain('Sem etapas ainda');
+    expect(text()).toContain('Sem etapas por enquanto');
   });
 
   it('lists all stages in order: the finished with the winner, the cancelled, the next one and the one without date', async () => {

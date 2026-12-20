@@ -10,7 +10,7 @@ const messages: Record<ErrorReason, { heading: string; text: string }> = {
   },
   unknown: {
     heading: 'Não deu para carregar',
-    text: 'Confira a conexão e tente de novo em instantes.',
+    text: 'Veja se a internet do celular está ligada e toque em Tentar de novo.',
   },
 };
 

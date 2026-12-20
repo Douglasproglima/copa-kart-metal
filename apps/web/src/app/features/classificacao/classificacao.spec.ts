@@ -146,7 +146,7 @@ describe('Classificacao', () => {
     const root = await openReady();
     const rows = Array.from(root.querySelectorAll('ckm-ranking-row'));
     expect(rows.map((row) => row.querySelector('.name')?.textContent)).toEqual(['Beto', 'Ana', 'Caio']);
-    expect(rows[0].querySelector('.bonus')?.textContent).toBe('Volta + rápida +2');
+    expect(rows[0].querySelector('.bonus')?.textContent).toBe('Volta mais rápida +2');
     expect(rows[0].querySelector('.change')?.getAttribute('aria-label')).toBe('Subiu 1 posição');
     expect(rows[1].querySelector('.change')?.getAttribute('aria-label')).toBe('Caiu 1 posição');
   });
@@ -204,7 +204,10 @@ describe('Classificacao', () => {
 
   it('writes each stage of a driver with the position and the points, the bonus and the discarded stage', async () => {
     const lines = await openDetailOf(0);
-    expect(lines).toEqual(['Etapa 1 · 2º · 40 pts Pole +2 (descartada)', 'Etapa 2 · 1º · 44 pts Volta + rápida +2']);
+    expect(lines).toEqual([
+      'Etapa 1 · 2º · 40 pts Pole +2 (descartada, não soma)',
+      'Etapa 2 · 1º · 44 pts Volta mais rápida +2',
+    ]);
   });
 
   it('strikes through the discarded stage and not the other one', async () => {
@@ -216,9 +219,9 @@ describe('Classificacao', () => {
     expect(struck[0]).toContain('Etapa 1');
   });
 
-  it('says "Não completou" for the stage a driver ran and did not complete', async () => {
+  it('says "Não terminou" for the stage a driver ran and did not complete', async () => {
     const lines = await openDetailOf(2);
-    expect(lines).toContain('Etapa 1 · Não completou · 0 pts (descartada)');
+    expect(lines).toContain('Etapa 1 · Não terminou · 0 pts (descartada, não soma)');
   });
 
   it('says "Faltou" for the stage in which the driver has no result', async () => {
@@ -230,7 +233,7 @@ describe('Classificacao', () => {
     expect(lines.some((line) => line.startsWith('Etapa 2 · Faltou · 0 pts'))).toBe(true);
   });
 
-  it('shows the result of the chosen stage on the by-stage tab, with "Não completou"', async () => {
+  it('shows the result of the chosen stage on the by-stage tab, with "Não terminou"', async () => {
     const root = await openReady();
     root.querySelector<HTMLButtonElement>('#tab-by-stage')?.click();
     await fixture.whenStable();
@@ -247,7 +250,7 @@ describe('Classificacao', () => {
     const rows = Array.from(root.querySelectorAll('.stage-row'));
     expect(rows.map((row) => row.querySelector('.stage-row__name')?.textContent)).toEqual(['Ana', 'Beto', 'Caio']);
     expect(rows[1].textContent).toContain('Pole +2');
-    expect(rows[2].textContent).toContain('Não completou');
+    expect(rows[2].textContent).toContain('Não terminou');
   });
 
   it('gives the 1st, 2nd and 3rd of the by-stage tab the gold, silver and bronze badge, and the others a plain one', async () => {

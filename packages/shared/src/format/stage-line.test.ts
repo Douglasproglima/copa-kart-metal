@@ -25,7 +25,7 @@ describe('describeStageScore', () => {
     );
   });
 
-  it('says "Não completou" when the driver ran and did not complete, with the pole points', () => {
+  it('says "Não terminou" when the driver ran and did not complete, with the pole points', () => {
     expect(
       describeStageScore({
         ...base,
@@ -36,7 +36,7 @@ describe('describeStageScore', () => {
         bonusPoints: 2,
         total: 2,
       }),
-    ).toBe('Etapa 3 · Não completou · 2 pts');
+    ).toBe('Etapa 3 · Não terminou · 2 pts');
   });
 
   it('says "Faltou" when the driver has no result in the stage', () => {
