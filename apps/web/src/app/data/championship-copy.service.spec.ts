@@ -136,13 +136,13 @@ describe('ChampionshipCopyService', () => {
       next: (copy) => (result.copy = copy),
       error: (error: unknown) => (result.failure = error),
     });
-    http.expectOne(environment.snapshotUrl).flush(body);
+    http.expectOne(environment.copyUrl).flush(body);
     return result;
   }
 
   it('reads the file at the URL of the environment, with no apikey, which only the database asks for', () => {
     service.fetch().subscribe();
-    const request = http.expectOne(environment.snapshotUrl);
+    const request = http.expectOne(environment.copyUrl);
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.has('apikey')).toBe(false);
     request.flush(COPY_FILE);
@@ -230,7 +230,7 @@ describe('ChampionshipCopyService', () => {
   it('fails when the file does not come', () => {
     let failure: unknown;
     service.fetch().subscribe({ error: (error: unknown) => (failure = error) });
-    http.expectOne(environment.snapshotUrl).flush('not found', { status: 404, statusText: 'Not Found' });
+    http.expectOne(environment.copyUrl).flush('not found', { status: 404, statusText: 'Not Found' });
     expect(failure).toBeDefined();
   });
 });

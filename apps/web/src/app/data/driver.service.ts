@@ -5,6 +5,7 @@ import { driverName, type DriverNameParts } from '@copa-kart-metal/shared';
 import { Tables } from '@copa-kart-metal/shared/src/database.types';
 import { InvalidDataError } from './invalid-data-error';
 import { Fetched, readTable } from './supabase-rest';
+import { orderQueryOf } from './table-order';
 
 export interface Driver {
   readonly id: number;
@@ -22,7 +23,7 @@ export class DriverService {
     return readTable<DriverRow>(this.http, 'drivers', {
       championship_id: `eq.${String(championshipId)}`,
       select: 'id,nickname,first_name,draw_order',
-      order: 'id',
+      order: orderQueryOf('drivers'),
     }).pipe(map(({ data, fetchedAt }) => ({ data: data.map(toDriver), fetchedAt })));
   }
 }

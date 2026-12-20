@@ -3,21 +3,16 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { Tables } from '@copa-kart-metal/shared/src/database.types';
 import { environment } from '../../environments/environment';
-import { Championship } from './championship.service';
-import { emptyChampionshipData } from './empty-championship-data';
+import { ChampionshipSnapshot, emptySnapshot } from './championship-snapshot';
 import { InvalidDataError } from './invalid-data-error';
-import { Driver, DriverRow, toDriver } from './driver.service';
-import { RaceResult, toRaceResult } from './race-result.service';
-import { StageEntry, toStageEntry } from './stage-entry.service';
-import { Stage, toStage } from './stage.service';
+import { DriverRow, toDriver } from './driver.service';
+import { toRaceResult } from './race-result.service';
+import { toStageEntry } from './stage-entry.service';
+import { toStage } from './stage.service';
+import { sortedForTable } from './table-order';
 
-export interface ChampionshipCopy {
+export interface ChampionshipCopy extends ChampionshipSnapshot {
   readonly generatedAt: Date;
-  readonly championship: Championship | null;
-  readonly stages: Stage[];
-  readonly drivers: Driver[];
-  readonly results: RaceResult[];
-  readonly entries: StageEntry[];
 }
 
 type CopyDriverRow = Omit<DriverRow, 'first_name'> &
@@ -61,23 +56,17 @@ function toChampionshipCopy(file: CopyFile): ChampionshipCopy {
   const generatedAt = new Date(file.generatedAt);
   const current = file.championships.find((championship) => championship.is_current);
   if (current === undefined) {
-    return { generatedAt, ...emptyChampionshipData(null) };
+    return { generatedAt, ...emptySnapshot(null) };
   }
-  const byStageThenDriver = (
-    first: { stage_id: number; driver_id: number },
-    second: { stage_id: number; driver_id: number },
-  ): number => first.stage_id - second.stage_id || first.driver_id - second.driver_id;
   return {
     generatedAt,
     championship: { id: current.id, name: current.name },
-    stages: inChampionship(file.stages, current.id)
-      .sort((first, second) => first.stage_number - second.stage_number)
-      .map(toStage),
-    drivers: inChampionship(file.drivers, current.id)
-      .sort((first, second) => first.id - second.id)
-      .map((row) => toDriver({ ...row, first_name: row.first_name ?? null })),
-    results: inChampionship(file.race_results, current.id).sort(byStageThenDriver).map(toRaceResult),
-    entries: inChampionship(file.stage_entries, current.id).sort(byStageThenDriver).map(toStageEntry),
+    stages: sortedForTable('stages', inChampionship(file.stages, current.id)).map(toStage),
+    drivers: sortedForTable('drivers', inChampionship(file.drivers, current.id)).map((row) =>
+      toDriver({ ...row, first_name: row.first_name ?? null }),
+    ),
+    results: sortedForTable('race_results', inChampionship(file.race_results, current.id)).map(toRaceResult),
+    entries: sortedForTable('stage_entries', inChampionship(file.stage_entries, current.id)).map(toStageEntry),
   };
 }
 
@@ -86,6 +75,6 @@ export class ChampionshipCopyService {
   private readonly http = inject(HttpClient);
 
   fetch(): Observable<ChampionshipCopy> {
-    return this.http.get<unknown>(environment.snapshotUrl).pipe(map((body) => toChampionshipCopy(parseCopyFile(body))));
+    return this.http.get<unknown>(environment.copyUrl).pipe(map((body) => toChampionshipCopy(parseCopyFile(body))));
   }
 }

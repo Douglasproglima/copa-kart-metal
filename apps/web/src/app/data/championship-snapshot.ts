@@ -4,14 +4,14 @@ import type { RaceResult } from './race-result.service';
 import type { StageEntry } from './stage-entry.service';
 import type { Stage } from './stage.service';
 
-export interface ChampionshipLists {
+export interface ChampionshipSnapshot {
   readonly championship: Championship | null;
-  readonly stages: Stage[];
-  readonly drivers: Driver[];
-  readonly results: RaceResult[];
-  readonly entries: StageEntry[];
+  readonly stages: readonly Stage[];
+  readonly drivers: readonly Driver[];
+  readonly results: readonly RaceResult[];
+  readonly entries: readonly StageEntry[];
 }
 
-export function emptyChampionshipData(championship: Championship | null): ChampionshipLists {
+export function emptySnapshot(championship: Championship | null): ChampionshipSnapshot {
   return { championship, stages: [], drivers: [], results: [], entries: [] };
 }

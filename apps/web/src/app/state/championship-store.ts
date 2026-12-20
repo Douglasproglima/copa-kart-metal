@@ -1,24 +1,27 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { computeStandings, lastFinishedStage, type Standings, type StandingsInput } from '@copa-kart-metal/shared';
+import {
+  computeStandings,
+  lastFinishedStage,
+  pickFeaturedStage,
+  standingsWithChange,
+  type LoadError,
+  type Standings,
+  type StandingsInput,
+} from '@copa-kart-metal/shared';
 import { catchError, forkJoin, map, Observable, of, Subscription, switchMap, throwError } from 'rxjs';
 import { ChampionshipCopyService } from '../data/championship-copy.service';
 import { Championship, ChampionshipService } from '../data/championship.service';
-import { emptyChampionshipData } from '../data/empty-championship-data';
+import { ChampionshipSnapshot, emptySnapshot } from '../data/championship-snapshot';
 import { Driver, DriverService } from '../data/driver.service';
 import { RaceResult, RaceResultService } from '../data/race-result.service';
 import { StageEntry, StageEntryService } from '../data/stage-entry.service';
 import { Stage, StageService } from '../data/stage.service';
 import { InvalidDataError } from '../data/invalid-data-error';
 import type { Fetched } from '../data/supabase-rest';
-import { toStandingsInput, type ChampionshipData } from './standings-input';
+import { toStandingsInput } from './standings-input';
 
-export interface ChampionshipSnapshot extends ChampionshipData {
-  readonly championship: Championship | null;
-  readonly entries: readonly StageEntry[];
-}
-
-export type LoadError = 'network' | 'paused' | 'server' | 'invalid-data';
+export type { ChampionshipSnapshot, LoadError };
 
 export type ChampionshipState =
   | { readonly status: 'loading' }
@@ -53,7 +56,7 @@ interface FetchedLists {
 
 function snapshotWithoutChampionship(fetchedAt: Date): LoadedSnapshot {
   return {
-    snapshot: emptyChampionshipData(null),
+    snapshot: emptySnapshot(null),
     updatedAt: fetchedAt,
     source: 'supabase',
   };
@@ -116,7 +119,7 @@ export class ChampionshipStore {
   private readonly copy = inject(ChampionshipCopyService);
 
   private readonly currentState = signal<ChampionshipState>(LOADING);
-  private loading: Subscription | undefined;
+  private loadSubscription: Subscription | undefined;
   private started = false;
 
   readonly state = this.currentState.asReadonly();
@@ -139,15 +142,20 @@ export class ChampionshipStore {
     return state.status === 'ready' ? state.snapshot.stages : [];
   });
 
-  readonly nextStage = computed<Stage | null>(
-    () => this.snapshotStages().find((stage) => stage.status === 'upcoming' && stage.startsAt !== null) ?? null,
-  );
+  readonly featuredStage = computed(() => pickFeaturedStage(this.snapshotStages()));
 
-  readonly undatedStage = computed<Stage | null>(() =>
-    this.nextStage() === null
-      ? (this.snapshotStages().find((stage) => stage.status === 'upcoming' && stage.startsAt === null) ?? null)
-      : null,
-  );
+  readonly nextStage = computed<Stage | null>(() => {
+    const featured = this.featuredStage();
+    return featured?.isNext ? featured.stage : null;
+  });
+
+  readonly standingsWithChange = computed(() => {
+    const input = this.standingsInput();
+    const current = this.standings();
+    return input === null || current === null || this.lastFinishedStage() === null
+      ? null
+      : standingsWithChange(input, current);
+  });
 
   readonly lastFinishedStage = computed<Stage | null>(
     () =>
@@ -164,9 +172,9 @@ export class ChampionshipStore {
 
   load(): void {
     this.started = true;
-    this.loading?.unsubscribe();
+    this.loadSubscription?.unsubscribe();
     this.currentState.set(LOADING);
-    this.loading = this.fetchSnapshot()
+    this.loadSubscription = this.fetchSnapshot()
       .pipe(catchError((error: unknown) => this.readTheCopy(error)))
       .subscribe({
         next: ({ snapshot, updatedAt, source }) => {

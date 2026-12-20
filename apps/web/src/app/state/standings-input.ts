@@ -1,13 +1,7 @@
 import type { RaceResultInput, StageInput, StandingsInput } from '@copa-kart-metal/shared';
-import type { Driver } from '../data/driver.service';
+import type { ChampionshipSnapshot } from '../data/championship-snapshot';
 import type { RaceResult } from '../data/race-result.service';
 import type { Stage } from '../data/stage.service';
-
-export interface ChampionshipData {
-  readonly stages: readonly Stage[];
-  readonly drivers: readonly Driver[];
-  readonly results: readonly RaceResult[];
-}
 
 function toStageInput(stage: Stage): StageInput {
   return {
@@ -31,7 +25,7 @@ function toResultInput(result: RaceResult): RaceResultInput {
     : { ...common, completed: true, position: result.finishPosition };
 }
 
-export function toStandingsInput(data: ChampionshipData): StandingsInput {
+export function toStandingsInput(data: Pick<ChampionshipSnapshot, 'stages' | 'drivers' | 'results'>): StandingsInput {
   return {
     stages: data.stages.map(toStageInput),
     drivers: data.drivers.map((driver) => ({

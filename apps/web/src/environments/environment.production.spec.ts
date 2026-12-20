@@ -10,6 +10,6 @@ describe('production environment', () => {
   });
 
   it('reads the copy from the site of the championship, on the same GitHub Pages account', () => {
-    expect(environment.snapshotUrl).toBe('https://douglasproglima.github.io/copa-kart-metal-site/dados/snapshot.json');
+    expect(environment.copyUrl).toBe('https://douglasproglima.github.io/copa-kart-metal-site/dados/snapshot.json');
   });
 });
