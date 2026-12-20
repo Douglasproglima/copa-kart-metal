@@ -790,3 +790,4 @@ Na conversa com a sessão DevOps, em 19/12/2026. O Planejador registra cada pont
 
 O dono decidiu em 19/12/2026, nas DD-043 a DD-047, seguindo as recomendações. A decisão está no
 `docs/adr/ADR-0011-deploy-pela-main.md`.
+
