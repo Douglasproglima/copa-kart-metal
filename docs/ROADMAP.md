@@ -109,8 +109,8 @@ Plano: `docs/plano/v1.1.0-ajustes.md`, com a ordem e a divisão entre as duas se
 Os itens vêm da auditoria de UX e UI da `develop` (DD-056) e formam a `v1.1.0` (DD-063). O dono aprovou os
 protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os textos em português simples (DD-065).
 
-- [ ] U8 e o selo abaixo de 320 px · O card da etapa mostra o número grande e, ao lado, "Etapa" ou "Final", sem o
-  número repetido (DD-064). Abaixo de 320 px, o selo do peso deixa de cobrir o texto · Desenvolvedor
+- [x] U8 e o selo abaixo de 320 px · O card da etapa mostra o número grande e, ao lado, "Etapa" ou "Final", sem o
+  número repetido (DD-064). Abaixo de 320 px, o selo do peso deixa de cobrir o texto · Desenvolvedor · #117 · 20/12/2026
 - [ ] U5 e U6 · Na Classificação, a próxima corrida vira uma faixa de uma linha, a aba Por etapa ganha as cores do
   pódio, e a Geral diz de qual etapa são os bônus (DD-064) · Desenvolvedor
 - [ ] U2 · O pódio no Início, depois da primeira etapa concluída (DD-064) · Desenvolvedor

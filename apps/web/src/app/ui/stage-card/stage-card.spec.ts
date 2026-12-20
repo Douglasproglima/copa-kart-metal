@@ -27,12 +27,47 @@ describe('StageCard', () => {
     await fixture.whenStable();
   }
 
-  it('shows the number, the title, the place and the weight', async () => {
+  const heading = () => element().querySelector('[role="heading"]');
+  const headingWord = () => heading()?.textContent.trim();
+
+  it('shows the big number, the word Etapa beside it, the place and the weight', async () => {
     await render();
-    expect(element().querySelector('[role="heading"]')?.textContent).toBe('Etapa 3');
+    expect(headingWord()).toBe('Etapa');
     expect(element().querySelector('.card__number')?.textContent).toBe('3');
     expect(text()).toContain('Kartódromo Exemplo');
     expect(text()).toContain('Peso 1,2x');
+  });
+
+  it('does not repeat the number in the word, whatever title the database gives', async () => {
+    await render({ title: 'Etapa 3 - Grande Prêmio' });
+    expect(text()).not.toContain('Grande Prêmio');
+    expect(headingWord()).toBe('Etapa');
+  });
+
+  it('lets the screen reader hear "Etapa 3" on a common stage', async () => {
+    await render();
+    expect(heading()?.getAttribute('aria-label')).toBe('Etapa 3');
+  });
+
+  it('writes Final instead of Etapa on the Final, and the screen reader hears the number too', async () => {
+    await render({ number: 7, isFinal: true });
+    expect(headingWord()).toBe('Final');
+    expect(heading()?.getAttribute('aria-label')).toBe('Final, etapa 7');
+  });
+
+  it('takes the word from is_final and the number from the stage number, not from the position or the total', async () => {
+    await render({ number: 9, isFinal: true });
+    expect(heading()?.getAttribute('aria-label')).toBe('Final, etapa 9');
+    fixture.componentRef.setInput('stage', { ...baseStage, number: 7, isFinal: false });
+    await fixture.whenStable();
+    expect(headingWord()).toBe('Etapa');
+    expect(heading()?.getAttribute('aria-label')).toBe('Etapa 7');
+  });
+
+  it('keeps the word and the number on a cancelled stage and on a stage without date', async () => {
+    await render({ status: 'cancelled', startsAt: null });
+    expect(headingWord()).toBe('Etapa');
+    expect(heading()?.getAttribute('aria-label')).toBe('Etapa 3');
   });
 
   it('writes the start at 18:00 of São Paulo for 21:00 UTC, in the same format as the rest of the app', async () => {

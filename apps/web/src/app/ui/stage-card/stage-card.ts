@@ -58,6 +58,11 @@ export class StageCard {
   readonly stage = input.required<StageCardView>();
   readonly headingLevel = input(3);
 
+  protected readonly titleWord = computed(() => (this.stage().isFinal ? 'Final' : 'Etapa'));
+  protected readonly accessibleTitle = computed(() => {
+    const { isFinal, number } = this.stage();
+    return isFinal ? `Final, etapa ${String(number)}` : `Etapa ${String(number)}`;
+  });
   protected readonly highlighted = computed(() => this.stage().isNext);
   protected readonly listOpen = signal(false);
   protected readonly confirmedCount = computed(() => this.stage().confirmed?.nicknames.length ?? 0);

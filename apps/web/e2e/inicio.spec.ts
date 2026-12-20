@@ -49,7 +49,9 @@ test.describe('tela Início, com o seed', () => {
 
   test('shows the next stage with its place, date, weight and a countdown', async ({ page }) => {
     const card = page.locator('.next');
-    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Etapa 5');
+    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Etapa');
+    await expect(card.getByRole('heading', { level: 2 })).toHaveAccessibleName('Etapa 5');
+    await expect(card.locator('.card__number')).toHaveText('5');
     await expect(card).toContainText('Kartódromo Exemplo');
     await expect(card).toContainText('13/03 às 18:00');
     await expect(card.locator('ckm-weight-badge')).toContainText('Peso 1,5x');
@@ -150,6 +152,17 @@ test.describe('tela Início, com dados fabricados', () => {
     await expect(page.locator('.next').getByRole('heading', { level: 2 })).toHaveText('Final');
   });
 
+  test('takes the number of the Final from the stage number, so the championship may have more or less than seven', async ({
+    page,
+  }) => {
+    await serveStages(page, [{ ...finalRow(1, '2099-04-24T21:00:00+00:00'), stage_number: 9 }]);
+    await page.goto('inicio');
+    const heading = page.locator('.next').getByRole('heading', { level: 2 });
+    await expect(heading).toHaveText('Final');
+    await expect(heading).toHaveAccessibleName('Final, etapa 9');
+    await expect(page.locator('.next .card__number')).toHaveText('9');
+  });
+
   test('says the championship is over when there is no stage left', async ({ page }) => {
     await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'cancelled', null)]);
     await page.goto('inicio');
@@ -166,7 +179,9 @@ test.describe('tela Início, com a leitura dos confirmados falhando', () => {
     await page.setViewportSize(phoneViewport);
     await page.goto('inicio');
     const card = page.locator('.next');
-    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Etapa 5');
+    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Etapa');
+    await expect(card.getByRole('heading', { level: 2 })).toHaveAccessibleName('Etapa 5');
+    await expect(card.locator('.card__number')).toHaveText('5');
     await expect(page.locator('ckm-countdown')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Ver a classificação' })).toBeVisible();
     await expect(page.getByRole('button', { name: /pilotos confirmados/ })).toHaveCount(0);
