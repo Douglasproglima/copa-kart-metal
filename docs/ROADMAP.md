@@ -104,25 +104,24 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
 
 ## v1.1.0: os ajustes da auditoria de UX
 
-Os itens vêm da auditoria de UX e UI da `develop` (DD-056) e formam a `v1.1.0` (DD-063). As mudanças de tela, U2, U3,
-U5, U6 e U8, passam antes por um protótipo do Planejador, e o dono aprova (DD-062).
+Plano: `docs/plano/v1.1.0-ajustes.md`, com a ordem e a divisão entre as duas sessões de Desenvolvedor.
 
-- [ ] Abaixo de 320 px de largura (200% de zoom sobre 390 px dá 195 px), o selo do peso cobre o título do card da
-  etapa. Fica abaixo do piso de 320 px do ADR-0007. A medida da sessão auxiliar não achou defeito em 320 px nem em
-  1280 px a 200% · Desenvolvedor
+Os itens vêm da auditoria de UX e UI da `develop` (DD-056) e formam a `v1.1.0` (DD-063). O dono aprovou os
+protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os textos em português simples (DD-065).
 
-- [ ] U2 · Um mini-pódio no Início, útil depois da Etapa 1 · Desenvolvedor
-- [ ] U3 · Explicar o "Descarte ativo" na própria tela, ou ligar o selo à seção da tela Regras · Desenvolvedor
-- [ ] U5 · O card "Próxima corrida" da Classificação ocupa espaço demais · Desenvolvedor
-- [ ] U6 · As cores do pódio na aba Por etapa, e "na última etapa" junto dos bônus da Geral · Desenvolvedor
-- [ ] U8 · O número grande e o título "Etapa N" repetem a mesma informação · Desenvolvedor
-- [ ] D2 · Tokens sem uso saem ou viram reserva anotada no `tokens.css`. Candidatos: `danger-strong`,
-  `duration-base`, `font-size-display`, `radius-lg`, `radius-full`, `shadow-amber-glow`, `text-muted` e `z-toast` ·
-  Desenvolvedor, com o Planejador no `design-system.md`
-- [ ] D3 e D4 · Tokens para o `letter-spacing: 0.06em`, que se repete, e para os tamanhos `1.5rem`, `12rem` e
-  `2.125rem` · Desenvolvedor, com o Planejador no `design-system.md`
-- [ ] D5 · O Stylelint também barra `rgb`, `rgba`, `hsl`, cor por nome e `font-size` em px · Desenvolvedor
+- [ ] U8 e o selo abaixo de 320 px · O card da etapa mostra o número grande e, ao lado, "Etapa" ou "Final", sem o
+  número repetido (DD-064). Abaixo de 320 px, o selo do peso deixa de cobrir o texto · Desenvolvedor
+- [ ] U5 e U6 · Na Classificação, a próxima corrida vira uma faixa de uma linha, a aba Por etapa ganha as cores do
+  pódio, e a Geral diz de qual etapa são os bônus (DD-064) · Desenvolvedor
+- [ ] U2 · O pódio no Início, depois da primeira etapa concluída (DD-064) · Desenvolvedor
+- [ ] U3 · O selo "Descarte ativo" com uma frase simples e o link para a seção Descarte da tela Regras (DD-064 e
+  DD-065) · Desenvolvedor
 - [ ] T1 · Otimizar o `icon-maskable-512.png`, de 427 KB, com a margem de segurança do maskable · Desenvolvedor
+- [ ] D2 a D5 · Os tokens sem uso saem, entram tokens para os valores que se repetem, e o Stylelint barra `rgb`,
+  `rgba`, `hsl`, cor por nome e `font-size` em px · Desenvolvedor, com o Planejador no `design-system.md`
+- [ ] A tabela dos textos das telas em português simples, com o antes e o depois, para o dono aprovar (DD-065) ·
+  Planejador
+- [ ] U12 · Os textos das telas em português simples, como a tabela aprovada (DD-065) · Desenvolvedor
 - [ ] Release `v1.1.0`, com o ok do dono · Orquestrador
 
 ## Mudanças no roadmap
@@ -145,3 +144,4 @@ U5, U6 e U8, passam antes por um protótipo do Planejador, e o dono aprova (DD-0
 | 20/12/2026 | O U11 e o teste instável do axe saíram da `v1.0.0` e entraram na `v1.0.1`. | A `v1.0.0` saiu antes, com os confirmados da Etapa 1. O dono escolheu a medida do brasão depois do protótipo (DD-060). |
 | 19/12/2026 | Entraram U1, U4, U7 e A3 antes da `v1.0.0`, e nove itens da auditoria de UX e UI em "Ajustes depois da v1.0". | O dono decidiu, com a auditoria na mão, o que entra na `v1.0.0` (DD-056). |
 | 20/12/2026 | A seção "Ajustes depois da v1.0" virou a `v1.1.0`, com a linha da release. | Decisão do dono: os ajustes da auditoria formam uma release própria (DD-063). |
+| 20/12/2026 | A `v1.1.0` ganhou plano, o U8 juntou-se ao selo abaixo de 320 px, e entraram a tabela de textos e o U12. | O dono aprovou os protótipos (DD-064) e pediu os textos em português simples (DD-065). |

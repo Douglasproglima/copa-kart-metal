@@ -28,6 +28,7 @@ O prazo do dono: as quatro telas no ar antes de 10/01/2027. A Etapa 1 é em 16/0
 | 2 | [As quatro telas e a v1.0.0](fase-2-telas.md): os dados no app, o casco, as quatro telas, o PWA nos aparelhos e a release `v1.0.0` | 08/01/2027 | Planejada |
 | 3 | [A primeira etapa de verdade](fase-3-primeira-etapa.md): o cadastro, o ensaio, a divulgação, o dia da corrida, a conferência e o plano B | 16/01/2027 | Planejada |
 | 4 | Integração com o Kartódromo de Betim, começando por um estudo (DD-034) | depois da v1.0 | A estudar |
+| v1.1.0 | [Os ajustes da auditoria de UX](v1.1.0-ajustes.md): o pódio no Início, a Classificação, o descarte explicado, o card da etapa, os tokens e os textos simples | | Planejada |
 
 ## Arquivos de apoio
 
