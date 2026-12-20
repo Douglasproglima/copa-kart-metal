@@ -1,6 +1,7 @@
 begin;
 select plan(42);
 
+delete from public.stage_entries;
 delete from public.race_results;
 delete from public.stages;
 delete from public.drivers;
