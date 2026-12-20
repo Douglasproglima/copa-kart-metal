@@ -249,6 +249,11 @@ De onde vem cada dado:
 Só depois de lançar todas as linhas, mude o `status` da etapa para `finished`. Etapa `upcoming` ou `cancelled` não
 pontua, mesmo com resultado lançado.
 
+Depois de fechar a etapa, gere a cópia dos dados, que o app mostra quando o Supabase está fora do ar. Pelo celular, no
+app do GitHub ou no navegador, abra o repositório `copa-kart-metal-site`, toque em Actions, depois em Pages, e em Run
+workflow. Leva menos de um minuto. Faça o mesmo depois de qualquer mudança que o piloto vê: os confirmados, uma etapa
+cancelada ou o sorteio.
+
 ### 6. Confirmar os pilotos de uma etapa
 
 A lista que o piloto vê no card da próxima etapa vem da tabela `stage_entries`, uma linha por piloto e etapa:
@@ -280,10 +285,12 @@ sem número, a apuração os mantém na mesma posição.
 O plano grátis do Supabase pausa o projeto depois de dias sem uso. Para reativar, abra o painel, entre no projeto e use o
 botão de restaurar.
 
-Enquanto o projeto está pausado, o app lê uma cópia dos dados, publicada duas vezes por dia junto com o site
-(`https://douglasproglima.github.io/copa-kart-metal-site/dados/snapshot.json`). Ele mostra o aviso "Mostrando os dados de
-19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia. O que o admin lança depois dessa
-hora só aparece quando o projeto voltar. Se nem o projeto nem a cópia responderem, o app mostra uma tela de erro.
+Enquanto o projeto está pausado, o app lê uma cópia dos dados, publicada junto com o site a cada vez que o admin roda o
+Pages do site (passo 5), em `https://douglasproglima.github.io/copa-kart-metal-site/dados/snapshot.json`. Ele mostra o
+aviso "Mostrando os dados de 19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia. O
+que o admin lança depois dessa hora só aparece quando o projeto voltar. Se o admin esqueceu de rodar o Pages depois do
+último lançamento, a cópia mostra o dado de antes dele. Se nem o projeto nem a cópia responderem, o app mostra uma tela
+de erro.
 
 <p align="center">
   <img src="docs/images/aviso-copia.png" alt="Tela Início com o aviso de que os dados vêm da cópia, e a hora dela" width="360">
