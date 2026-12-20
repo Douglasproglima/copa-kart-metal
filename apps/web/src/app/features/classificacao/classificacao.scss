@@ -111,8 +111,8 @@ ckm-segmented-tabs {
 .stage-row__position {
   display: grid;
   place-items: center;
-  width: 2.125rem;
-  height: 2.125rem;
+  width: var(--ckm-position-badge-size);
+  height: var(--ckm-position-badge-size);
   border: 1px solid var(--ckm-border-steel);
   border-radius: var(--ckm-radius-sm);
   font-family: var(--ckm-font-heading);

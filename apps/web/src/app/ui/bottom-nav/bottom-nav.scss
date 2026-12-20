@@ -39,14 +39,14 @@
 }
 
 .nav__icon {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--ckm-icon-size);
+  height: var(--ckm-icon-size);
 }
 
 .nav__label {
   font-family: var(--ckm-font-heading);
   font-weight: var(--ckm-font-weight-medium);
-  font-size: clamp(12px, var(--ckm-font-size-xs), 16px);
+  font-size: clamp(var(--ckm-nav-label-min), var(--ckm-font-size-xs), var(--ckm-nav-label-max));
   text-transform: uppercase;
   letter-spacing: 0.02em;
   hyphens: auto;
