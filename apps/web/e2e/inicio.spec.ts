@@ -56,6 +56,10 @@ test.describe('tela Início, com o seed', () => {
     await expect(card.locator('ckm-countdown [role="timer"]')).toHaveAttribute('aria-label', /^Faltam \d+ dias?, /);
   });
 
+  test('uses the name of the current championship, from the database, as the title', async ({ page }) => {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Copa Exemplo 2027');
+  });
+
   test('shows the discard badge and leads to the standings', async ({ page }) => {
     await expect(page.locator('ckm-discard-badge')).toHaveCount(1);
     await page.getByRole('link', { name: 'Ver a classificação' }).click();
@@ -98,6 +102,12 @@ test.describe('tela Início, com dados fabricados', () => {
     await page.goto('inicio');
     await expect(page.locator('.next')).toContainText('Data a definir');
     await expect(page.locator('ckm-countdown')).toHaveCount(0);
+  });
+
+  test('writes the name the database gives, not a fixed text', async ({ page }) => {
+    await serveStages(page, [stageRow(1, 'upcoming', '2099-04-24T21:00:00+00:00')]);
+    await page.goto('inicio');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Copa do teste');
   });
 
   test('highlights the Final', async ({ page }) => {

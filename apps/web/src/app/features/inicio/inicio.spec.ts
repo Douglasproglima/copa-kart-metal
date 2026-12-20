@@ -72,10 +72,25 @@ describe('Inicio', () => {
     expect(ensureLoaded).toHaveBeenCalledTimes(1);
   });
 
-  it('always introduces the app, whatever the state of the data', async () => {
+  it('always has a title, the name of the app while there is no championship to name', async () => {
     const root = await open({ status: 'loading' }, null);
-    expect(root.querySelector('h1')?.textContent).toContain('O campeonato dos amigos do Metal');
+    expect(root.querySelector('h1')?.textContent).toBe('Copa Kart Metal');
     expect(root.querySelector('ckm-skeleton')).not.toBeNull();
+  });
+
+  it('uses the name of the current championship, as registered in the database, as the title', async () => {
+    const root = await open(ready([NEXT], { id: 2, name: 'Copa Exemplo 2027' }), NEXT);
+    expect(root.querySelector('h1')?.textContent).toBe('Copa Exemplo 2027');
+  });
+
+  it('keeps the name of the app as the title when there is no current championship', async () => {
+    const root = await open(ready([], null), null);
+    expect(root.querySelector('h1')?.textContent).toBe('Copa Kart Metal');
+  });
+
+  it('keeps the text under the title', async () => {
+    const root = await open(ready([NEXT], { id: 2, name: 'Copa Exemplo 2027' }), NEXT);
+    expect(root.querySelector('.intro__text')?.textContent).toContain('Aqui você acompanha as etapas');
   });
 
   it('shows the error state, and loads again when the driver touches retry', async () => {

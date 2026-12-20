@@ -9,7 +9,7 @@ const deepRoute = 'classificacao';
 test.describe('tela vazia', () => {
   test('opens at the Pages base path', async ({ page }) => {
     await page.goto('./');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('campeonato');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Copa Exemplo 2027');
     await expect(page).toHaveTitle('Início · Copa Kart Metal');
   });
 
