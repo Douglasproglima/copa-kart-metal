@@ -1,3 +1,6 @@
+$crest-float-duration: 4600ms;
+$crest-float-rise: -0.875rem;
+
 .splash {
   position: fixed;
   inset: 0;
@@ -12,6 +15,25 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--ckm-splash-fade-duration) var(--ckm-ease-out);
+}
+
+.splash__world,
+.splash__scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.splash__objects {
+  position: absolute;
+  inset: 0;
+  max-width: var(--ckm-container-max);
+  margin-inline: auto;
+}
+
+.splash__scene {
+  display: grid;
+  place-items: center;
 }
 
 .splash__stage {
@@ -42,7 +64,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .splash {
+  .splash__scene {
     perspective: var(--ckm-splash-perspective);
   }
 
@@ -51,6 +73,10 @@
     animation:
       splash-enter var(--ckm-splash-enter-duration) var(--ckm-ease-out) both,
       splash-tilt var(--ckm-splash-tilt-duration) ease-in-out var(--ckm-splash-enter-duration) infinite alternate;
+  }
+
+  .splash__crest-box {
+    animation: splash-float $crest-float-duration ease-in-out infinite alternate;
   }
 
   .splash__crest {
@@ -92,6 +118,12 @@
 
   .splash__spark--alternate {
     background-color: var(--ckm-accent);
+  }
+}
+
+@keyframes splash-float {
+  to {
+    transform: translateY($crest-float-rise);
   }
 }
 
