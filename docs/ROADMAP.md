@@ -65,6 +65,10 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] A abertura animada e o ícone `any` com o brasão (DD-054), com o roteiro no aparelho, porque muda o manifesto ·
   Desenvolvedor · #84 · 19/12/2026
 - [ ] T2.8 · O README da Fase 2 · Desenvolvedor
+- [ ] U1 · O Início mostra o nome do campeonato cadastrado, e não um texto fixo (DD-056) · Desenvolvedor
+- [ ] U4 · O detalhe do piloto mostra a posição e o bônus de cada etapa (DD-056) · Desenvolvedor
+- [ ] U7 · O selo do peso fica cinza na etapa cancelada (DD-056) · Desenvolvedor
+- [ ] A3 · A versão `1.0.0` nos `package.json` (DD-056) · Desenvolvedor
 - [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
 
 ## Fase 3: a primeira etapa de verdade (16/01/2027)
@@ -99,6 +103,21 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
   etapa. Fica abaixo do piso de 320 px do ADR-0007. A medida da sessão auxiliar não achou defeito em 320 px nem em
   1280 px a 200% · Desenvolvedor
 
+Da auditoria de UX e UI da `develop`, antes da `v1.0.0` (DD-056):
+
+- [ ] U2 · Um mini-pódio no Início, útil depois da Etapa 1 · Desenvolvedor
+- [ ] U3 · Explicar o "Descarte ativo" na própria tela, ou ligar o selo à seção da tela Regras · Desenvolvedor
+- [ ] U5 · O card "Próxima corrida" da Classificação ocupa espaço demais · Desenvolvedor
+- [ ] U6 · As cores do pódio na aba Por etapa, e "na última etapa" junto dos bônus da Geral · Desenvolvedor
+- [ ] U8 · O número grande e o título "Etapa N" repetem a mesma informação · Desenvolvedor
+- [ ] D2 · Tokens sem uso saem ou viram reserva anotada no `tokens.css`. Candidatos: `border-rivet`, `danger-strong`,
+  `duration-base`, `font-size-display`, `radius-lg`, `radius-full`, `shadow-amber-glow`, `text-muted` e `z-toast` ·
+  Desenvolvedor, com o Planejador no `design-system.md`
+- [ ] D3 e D4 · Tokens para o `letter-spacing: 0.06em`, que se repete, e para os tamanhos `1.5rem`, `12rem` e
+  `2.125rem` · Desenvolvedor, com o Planejador no `design-system.md`
+- [ ] D5 · O Stylelint também barra `rgb`, `rgba`, `hsl`, cor por nome e `font-size` em px · Desenvolvedor
+- [ ] T1 · Otimizar o `icon-maskable-512.png`, de 427 KB, com a margem de segurança do maskable · Desenvolvedor
+
 ## Mudanças no roadmap
 
 | Data | O que mudou | Por quê |
@@ -116,3 +135,4 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
 | 19/12/2026 | Entrou a seção "Ajustes depois da v1.0", com o selo do peso abaixo de 320 px. | A auditoria de acessibilidade antes da v1.0 achou o caso abaixo do piso do ADR-0007. |
 | 19/12/2026 | A Fase 2 ganhou a abertura animada antes da `v1.0.0`. | O dono decidiu que ela entra na `v1.0.0` (DD-054). |
 | 19/12/2026 | Entrou a seção "Fora das fases do app", com o site de divulgação. | O dono abriu a sessão do site, num repositório próprio (DD-055). |
+| 19/12/2026 | Entraram U1, U4, U7 e A3 antes da `v1.0.0`, e nove itens da auditoria de UX e UI em "Ajustes depois da v1.0". | O dono decidiu, com a auditoria na mão, o que entra na `v1.0.0` (DD-056). |
