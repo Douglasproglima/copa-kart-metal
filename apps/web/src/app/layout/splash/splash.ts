@@ -1,15 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output } from '@angular/core';
+import { CREST_HEIGHT, CREST_PATH, CREST_RATIO, CREST_WIDTH } from '../../ui/scenery/crest';
+import { CrestFire } from '../../ui/scenery/crest-fire';
+import { CrestShade } from '../../ui/scenery/crest-shade';
 import { SceneryFloor } from '../../ui/scenery/scenery-floor';
 import { SceneryKind, SceneryObject, SceneryPlacement } from '../../ui/scenery/scenery-object';
 import { PrefersReducedMotion } from './prefers-reduced-motion';
-import { SplashCrestShade } from './splash-crest-shade';
-import { SplashFire } from './splash-fire';
 
 export const SPLASH_FADE_FALLBACK_MS = 1000;
-
-const CREST_PATH = 'brand/brasao-abertura.webp';
-const CREST_WIDTH = 766;
-const CREST_HEIGHT = 915;
 
 interface Spark {
   readonly x: string;
@@ -95,7 +92,7 @@ const SPLASH_OBJECTS: readonly SplashObject[] = [
 
 @Component({
   selector: 'ckm-splash',
-  imports: [SceneryFloor, SceneryObject, SplashCrestShade, SplashFire],
+  imports: [CrestFire, CrestShade, SceneryFloor, SceneryObject],
   templateUrl: './splash.html',
   styleUrl: './splash.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,7 +106,7 @@ export class Splash {
   protected readonly crestPath = CREST_PATH;
   protected readonly crestWidth = CREST_WIDTH;
   protected readonly crestHeight = CREST_HEIGHT;
-  protected readonly crestRatio = CREST_WIDTH / CREST_HEIGHT;
+  protected readonly crestRatio = CREST_RATIO;
   protected readonly crestMask = `url(${CREST_PATH})`;
 
   private readonly reducedMotion = inject(PrefersReducedMotion);

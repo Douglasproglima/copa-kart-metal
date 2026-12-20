@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { FIRE_SPARKS, FLAMES, SplashFire } from './splash-fire';
+import { FIRE_SPARKS, FLAMES, CrestFire } from './crest-fire';
 
 const SMALLEST_SAFE_FLASH_CYCLE_SECONDS = 1 / 3;
 
-describe('SplashFire', () => {
+describe('CrestFire', () => {
   async function render() {
-    await TestBed.configureTestingModule({ imports: [SplashFire] }).compileComponents();
-    const fixture = TestBed.createComponent(SplashFire);
+    await TestBed.configureTestingModule({ imports: [CrestFire] }).compileComponents();
+    const fixture = TestBed.createComponent(CrestFire);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
@@ -28,9 +28,21 @@ describe('SplashFire', () => {
   it('paints the outer and the core flames with different gradients, and both gradients exist', async () => {
     const root = await render();
     const fills = new Set(Array.from(root.querySelectorAll('.flame rect')).map((rect) => rect.getAttribute('fill')));
-    expect(fills).toEqual(new Set(['url(#splash-flame-outer)', 'url(#splash-flame-core)']));
-    expect(root.querySelector('#splash-flame-outer')).not.toBeNull();
-    expect(root.querySelector('#splash-flame-core')).not.toBeNull();
+    expect(fills.size).toBe(2);
+    const gradientIds = Array.from(fills).map((fill) => /^url\(#([^)]+)\)$/.exec(fill ?? '')?.[1] ?? '');
+    expect(gradientIds.every((id) => root.querySelector(`[id="${id}"]`) !== null)).toBe(true);
+  });
+
+  it('gives each fire its own gradient ids, so two fires on the page do not share them', async () => {
+    await TestBed.configureTestingModule({ imports: [CrestFire] }).compileComponents();
+    const first = TestBed.createComponent(CrestFire);
+    const second = TestBed.createComponent(CrestFire);
+    await first.whenStable();
+    const idsOf = (fixture: typeof first) =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('radialGradient')).map(
+        (gradient) => gradient.id,
+      );
+    expect(idsOf(first).some((id) => idsOf(second).includes(id))).toBe(false);
   });
 
   it('keeps every flame cycle, out and back, from 1.04 s up, so nothing flashes more than 3 times a second', () => {

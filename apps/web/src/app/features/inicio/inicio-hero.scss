@@ -1,9 +1,11 @@
 $height: 14.375rem;
 $glow-share: 16%;
+$crest-float-rise: -0.5rem;
 
 :host {
   position: relative;
-  display: block;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   height: $height;
   margin: calc(var(--ckm-space-6) * -1) calc(var(--ckm-space-4) * -1) var(--ckm-space-4);
   overflow: hidden;
@@ -21,11 +23,44 @@ $glow-share: 16%;
     var(--ckm-bg-canvas);
 }
 
+.stage {
+  position: relative;
+  justify-self: center;
+  box-sizing: border-box;
+  min-height: 0;
+  height: 100%;
+  padding-top: var(--ckm-space-4);
+}
+
+.crest-box {
+  position: relative;
+  height: 100%;
+}
+
+.crest {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .title {
-  position: absolute;
-  inset: auto var(--ckm-space-4) var(--ckm-space-3);
+  position: relative;
   z-index: 1;
   margin: 0;
+  padding: 0 var(--ckm-space-4) var(--ckm-space-3);
   font-size: var(--ckm-font-size-2xl);
   text-shadow: 0 0.125rem 0.75rem var(--ckm-bg-canvas);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crest-box {
+    animation: crest-float var(--ckm-crest-float-duration) ease-in-out infinite alternate;
+    animation-play-state: var(--ckm-scenery-play-state, running);
+  }
+}
+
+@keyframes crest-float {
+  to {
+    transform: translateY($crest-float-rise);
+  }
 }
