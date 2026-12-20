@@ -246,6 +246,48 @@ Toca: `README.md`, `docs/images/**`.
 
 Pronto quando: o README renderizado no GitHub foi conferido, sem imagem nem link quebrado, e a PR traz o print.
 
+## T2.9 · feat: os pilotos confirmados da próxima etapa
+
+Toca: `supabase/migrations/`, `supabase/seed.sql`, `supabase/tests/`, `packages/shared/src/database.types.ts`,
+`apps/web/src/app/data/`, `apps/web/src/app/state/`, `apps/web/src/app/ui/stage-card/**` e o card da próxima etapa
+do Início.
+
+O pedido do dono é a DD-061. O protótipo está em
+https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR, e a tarefa só vai ao Desenvolvedor depois que o dono
+opinar nele (DD-062). As camadas e o que testar estão no `.claude/rules/arquitetura.md`.
+
+- O banco: uma tabela `stage_entries`, com a etapa, o piloto e `confirmed`.
+  - O piloto e a etapa são do mesmo campeonato, pelas chaves compostas que `drivers` e `stages` já têm.
+  - Uma linha por piloto e etapa.
+  - `created_at`, `updated_at` e o gatilho `set_updated_at`, como nas outras tabelas.
+  - RLS ligada na mesma migration, só com leitura para `anon` e `authenticated`.
+- O admin tira um piloto da lista desmarcando `confirmed`, e não apagando a linha. Assim a hora da última mudança
+  vale também para quem saiu.
+- O guia do admin no README ganha o passo de marcar, em cada etapa, quem está confirmado e quem saiu.
+- A hora do "Atualizada em" é o maior `updated_at` das linhas da etapa, no formato pt-BR e no fuso de São Paulo.
+- O card da próxima etapa, no Início e na tela Etapas:
+  - mostra "N pilotos confirmados", com o número em `--ckm-accent`;
+  - tem um `<button>` de 48 px com `aria-expanded` que abre e fecha a lista;
+  - a lista tem os apelidos dos confirmados, em ordem alfabética, em duas colunas;
+  - abaixo da lista vem "Lista sujeita a alteração. Atualizada em <data>, <hora>h.", em `--ckm-text-secondary`.
+- Etapa sem nenhum confirmado: o card não mostra a linha dos confirmados.
+- O seed ganha confirmados fictícios na próxima etapa do campeonato atual, com um piloto desmarcado.
+- O que a migration nova exige, pelo `.claude/rules/supabase.md`:
+  - a RLS ligada na mesma migration, só com a política de leitura;
+  - os três testes pgTAP cobrindo a `stage_entries`: RLS ligada, leitura anônima e nenhuma escrita anônima;
+  - o `db:types` regenerado, sem diferença depois do commit;
+  - o `version` do `dataGroup` do service worker sobe, se o formato de uma resposta que o app já lê mudar.
+
+Pronto quando:
+
+- O `db:reset`, o `db:test` com a RLS da tabela nova e o `db:types` sem diferença.
+- O teste do serviço confere o pedido, a conversão e o desmarcado fora da lista.
+- O teste do card cobre a lista aberta, a fechada, e a etapa sem confirmados.
+- O e2e com o seed abre a lista nos dois projetos. O axe passa em 390x844, e nada rola na horizontal em 320 px.
+- A PR traz o print do card aberto e diz ao dono o que muda para o admin no painel.
+- Na release, a migration chega à produção pelo `deploy.yml` (ADR-0011). É criação de tabela, não destrutiva, e não
+  pede o dump. Pede o clique do dono no Environment `supabase-production`, além do ok da release na conversa.
+
 ## O que não entra nesta fase
 
 - A importação do resultado do site do kartódromo (DD-028).
@@ -254,7 +296,7 @@ Pronto quando: o README renderizado no GitHub foi conferido, sem imagem nem link
 
 ## A fase fecha quando
 
-- As tarefas T2.1 a T2.8 estão mergeadas, ou feitas, no caso da T2.7, cada uma com o "Pronto quando" conferido pelo
+- As tarefas T2.1 a T2.9 estão mergeadas, ou feitas, no caso da T2.7, cada uma com o "Pronto quando" conferido pelo
   Orquestrador.
 - A release `v1.0.0` está na `main`, com o ok do dono, a tag e o GitHub Release. O Orquestrador usou as quatro telas no
   app publicado.
