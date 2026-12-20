@@ -605,6 +605,32 @@ A prova, sem rodar o keep-alive à mão, em 20/12/2026:
 A sonda prova o canal: a configuração da conta e o e-mail que ela usa. A rodada agendada manda para a mesma conta pela
 regra da documentação citada acima.
 
+### Quando chega o e-mail de falha
+
+O roteiro do dono, que dá para seguir pelo celular, longe do computador.
+
+1. Uma falha sozinha não é urgente. O projeto só pausa depois de 1 semana sem atividade, e a próxima leitura roda em
+   até 12 h. Se ela passar, não há mais nada a fazer.
+2. No e-mail, "View workflow run", o job `read-production` e a linha `stages read at ...: HTTP ...`:
+
+   | No log | O que é | O que o dono faz |
+   |---|---|---|
+   | `HTTP 000` | Rede ou GitHub | Nada. Espera a próxima leitura |
+   | `HTTP 401` | A chave publicável mudou ou saiu | Chama a sessão DevOps quando puder |
+   | `HTTP 5xx` ou outro número | Algo no Supabase, talvez o projeto pausado | Abre o painel do Supabase (passo 3) |
+   | "Repository variable ... is empty" | Uma variável do repositório sumiu | Chama a sessão DevOps quando puder |
+
+3. Pelo navegador do celular, `supabase.com/dashboard`, o projeto. Se estiver pausado, o dono restaura pelo botão do
+   painel. Enquanto isso, o app mostra o cache (ADR-0005).
+4. Dois e-mails seguidos, ou seja, 24 h de falha, ou uma corrida chegando: o dono olha o painel do Supabase como no
+   passo 3, sem esperar.
+
+Duas coisas não estão medidas:
+
+- o status HTTP que a produção dá com o projeto pausado. Nunca se viu;
+- se a rodada perdida avisa alguém. Hoje não avisou: uma rodada que o GitHub não cria não manda e-mail. Por isso
+  ficar sem e-mail não prova que a leitura aconteceu.
+
 ### Os 60 dias (achado A-007)
 
 O repositório é público, porque o GitHub Pages grátis exige isso. A documentação do GitHub, na seção `schedule` de
