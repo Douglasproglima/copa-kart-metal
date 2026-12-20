@@ -111,7 +111,7 @@ O banco local sobe com `npm run db:start` e precisa do Docker. O passo a passo e
 
 ## Guia do admin
 
-O admin lança tudo pelo Table Editor do painel do Supabase. O app só lê. Quatro tabelas importam:
+O admin lança tudo pelo Table Editor do painel do Supabase. O app só lê. Cinco tabelas importam:
 `championships`, `drivers`, `stages`, `race_results` e `stage_entries`.
 
 Para treinar sem tocar nos dados de verdade, suba o banco local com `npm run db:start` e abra o Studio em
