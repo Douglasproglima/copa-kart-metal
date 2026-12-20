@@ -29,7 +29,7 @@ export class Etapas {
       return { kind: 'loading' };
     }
     if (state.status === 'error') {
-      return { kind: 'error', reason: state.error === 'paused' ? 'paused' : 'unknown' };
+      return { kind: 'error', reason: state.error };
     }
     if (state.snapshot.championship === null) {
       return { kind: 'no-championship' };

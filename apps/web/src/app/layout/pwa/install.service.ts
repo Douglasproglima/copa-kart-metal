@@ -5,6 +5,7 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
+const STANDALONE_DISPLAY_MODE = '(display-mode: standalone)';
 const IOS_DEVICE = /iPhone|iPad|iPod/;
 const IOS_BROWSER_OTHER_THAN_SAFARI = /CriOS|FxiOS|EdgiOS|OPiOS/;
 
@@ -28,7 +29,7 @@ export function installPlatformFor(
 
 function runsInstalled(): boolean {
   const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true;
-  return iosStandalone || window.matchMedia('(display-mode: standalone)').matches;
+  return iosStandalone || window.matchMedia(STANDALONE_DISPLAY_MODE).matches;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -19,16 +19,7 @@ describe('EmptyState', () => {
     expect(element().textContent).toContain('Assim que o admin lançar');
   });
 
-  it('has no button without an action label', () => {
+  it('has no button, because the empty state offers no action', () => {
     expect(element().querySelector('button')).toBeNull();
-  });
-
-  it('emits the action when the button is pressed', async () => {
-    fixture.componentRef.setInput('actionLabel', 'Ver regras');
-    await fixture.whenStable();
-    let emitted = 0;
-    fixture.componentInstance.action.subscribe(() => emitted++);
-    element().querySelector('button')?.click();
-    expect(emitted).toBe(1);
   });
 });

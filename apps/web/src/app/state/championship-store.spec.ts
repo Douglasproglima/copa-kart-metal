@@ -96,6 +96,7 @@ describe('ChampionshipStore', () => {
 
   afterEach(() => {
     http.verify();
+    vi.restoreAllMocks();
   });
 
   it('starts in the loading state, with no standings', () => {
@@ -161,6 +162,26 @@ describe('ChampionshipStore', () => {
     http.expectOne((candidate) => candidate.url.includes('/rest/v1/')).error(new ProgressEvent('error'), { status: 0 });
     failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'network' });
+  });
+
+  it('reports a network error when the service worker answers 504 for a request made without internet', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    store.load();
+    http
+      .expectOne((candidate) => candidate.url.includes('/rest/v1/'))
+      .flush('', { status: 504, statusText: 'Gateway Timeout' });
+    failTheCopy();
+    expect(store.state()).toEqual({ status: 'error', error: 'network' });
+  });
+
+  it('reports a server error when the same 504 arrives with the browser online', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    store.load();
+    http
+      .expectOne((candidate) => candidate.url.includes('/rest/v1/'))
+      .flush('', { status: 504, statusText: 'Gateway Timeout' });
+    failTheCopy();
+    expect(store.state()).toEqual({ status: 'error', error: 'server' });
   });
 
   it('reports a paused project when the platform answers 540', () => {

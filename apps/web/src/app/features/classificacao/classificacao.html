@@ -4,7 +4,7 @@
 @if (state.status === 'loading') {
   <ckm-skeleton [lines]="6" />
 } @else if (state.status === 'error') {
-  <ckm-error-state [reason]="state.error === 'paused' ? 'paused' : 'unknown'" (retry)="store.load()" />
+  <ckm-error-state [reason]="state.error" (retry)="store.load()" />
 } @else if (state.snapshot.championship === null) {
   <ckm-empty-state
     heading="Ainda sem campeonato"
