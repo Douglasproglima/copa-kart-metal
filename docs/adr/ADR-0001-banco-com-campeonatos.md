@@ -44,6 +44,8 @@ Nenhuma coluna de pontos e nenhuma view de classificação. A ausência numa eta
 - Cadastro por campeonato: `championship_id` obrigatório. O mesmo amigo em 2027 e em 2028 são duas linhas. Não há tabela
   de inscrição.
 - O apelido é único no campeonato. O app mostra só o apelido.
+  - Atualizado em 20/12/2026 (DD-067): o piloto tem também o primeiro nome, em `first_name`. Os dois são opcionais, e
+    pelo menos um existe. O app mostra "Apelido (Nome)", só o apelido ou só o nome. O sobrenome nunca entra.
 - `draw_order` é opcional e único no campeonato quando preenchido. Ele só é usado no último critério de desempate.
 - `photo_path` é opcional e aponta para um arquivo do bucket de fotos. Foto só entra com o ok da pessoa.
 - Não há coluna de piloto ativo. Quem sai continua na classificação com os pontos já feitos e conta 0 nas etapas
