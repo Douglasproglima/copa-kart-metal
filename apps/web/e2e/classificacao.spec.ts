@@ -8,6 +8,7 @@ import {
 } from '@copa-kart-metal/shared';
 import { anyApikey, localSupabaseRestUrl } from './support/supabase-rest';
 import { expectNoHorizontalScroll } from './support/horizontal-scroll';
+import { waitForTransitionsToSettle } from './support/transitions';
 
 const phoneViewport = { width: 390, height: 844 };
 const narrowestViewport = { width: 320, height: 640 };
@@ -156,6 +157,7 @@ test.describe('tela Classificação', () => {
     }, testInfo) => {
       await page.getByRole('tab', { name: tab }).click();
       await expect(page.locator(`#${panel}`)).toBeVisible();
+      await waitForTransitionsToSettle(page);
       const { violations } = await new AxeBuilder({ page }).analyze();
       const blocking = violations.filter(
         (violation) => violation.id === 'color-contrast' || violation.impact === 'critical',
