@@ -1,0 +1,83 @@
+name: Fechamento
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: fechamento-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  fechamento:
+    name: fechamento
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: List the files the pull request changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" \
+            --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed-files.txt"
+          wc -l < "$RUNNER_TEMP/changed-files.txt"
+
+      - name: The closing checklist is done and the docs follow the code
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          body=$(printf '%s\n' "$PR_BODY" | tr -d '\r')
+          visible_body=$(perl -0777 -pe 's/<!--.*?-->//gs' <<< "$body")
+          changed_files="$RUNNER_TEMP/changed-files.txt"
+          waiver='[Nn](ã|Ã|a|A)[Oo] [Ss][Ee] [Aa][Pp][Ll][Ii][Cc][Aa]:[[:space:]]*[^[:space:]]'
+          checkbox='^[[:space:]]*[-*][[:space:]]+\[[ xX]\]'
+          unchecked_box='^[[:space:]]*[-*][[:space:]]+\[ \]'
+          failures=0
+
+          closing_section=$(awk '
+            !found && /^[ \t]*###?[ \t]+Fechamento([^A-Za-z0-9_]|$)/ { found = 1; inside = 1; next }
+            inside && /^(#|##|###)[ \t]/ { inside = 0 }
+            inside
+          ' <<< "$body")
+          checklist_items=$(grep -E "$checkbox" <<< "$closing_section" || true)
+          if [ -z "$checklist_items" ]; then
+            echo "Rule 1: the body has no Fechamento section with the template checklist."
+            failures=$((failures + 1))
+          fi
+          unchecked_items=$(grep -E "$unchecked_box" <<< "$checklist_items" | grep -vE "$waiver" || true)
+          if [ -n "$unchecked_items" ]; then
+            while IFS= read -r item; do
+              echo "Rule 1: unchecked item without \"não se aplica: <motivo>\": ${item#*] }"
+            done <<< "$unchecked_items"
+            failures=$((failures + 1))
+          fi
+
+          changes_code=$(grep -E '^(apps|packages)/' "$changed_files" || true)
+          changes_roadmap=$(grep -xF 'docs/ROADMAP.md' "$changed_files" || true)
+          if [ -n "$changes_code" ] && [ -z "$changes_roadmap" ] && ! grep -qE "ROADMAP:[[:space:]]*$waiver" <<< "$visible_body"; then
+            echo "Rule 2: apps/ or packages/ changed without docs/ROADMAP.md and without \"ROADMAP: não se aplica: <motivo>\"."
+            failures=$((failures + 1))
+          fi
+
+          changes_screen=$(grep -E '^apps/web/src/app/(features|ui|layout)/' "$changed_files" || true)
+          changes_readme=$(grep -E '^(README\.md|docs/images/.+)$' "$changed_files" || true)
+          if [ -n "$changes_screen" ] && [ -z "$changes_readme" ] && ! grep -qE "README:[[:space:]]*$waiver" <<< "$visible_body"; then
+            echo "Rule 3: a screen changed without README.md or docs/images/ and without \"README: não se aplica: <motivo>\"."
+            failures=$((failures + 1))
+          fi
+
+          if [ "$failures" -ne 0 ]; then
+            echo "::error title=Fechamento::$failures rule(s) failed. Fix the pull request body or the diff; the check runs again when the body is edited."
+            exit 1
+          fi
+          echo "Closing checklist done and docs in step with the code"
