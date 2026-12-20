@@ -26,7 +26,7 @@ $fade-solid-share: 35%;
 
 @media (prefers-reduced-motion: no-preference) {
   .track {
-    animation: scenery-road 1400ms linear infinite;
+    animation: scenery-road var(--ckm-scenery-road-duration) linear infinite;
     animation-play-state: var(--ckm-scenery-play-state, running);
   }
 }

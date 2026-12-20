@@ -1,4 +1,3 @@
-$crest-float-duration: 4600ms;
 $crest-float-rise: -0.875rem;
 
 .splash {
@@ -76,7 +75,7 @@ $crest-float-rise: -0.875rem;
   }
 
   .splash__crest-box {
-    animation: splash-float $crest-float-duration ease-in-out infinite alternate;
+    animation: splash-float var(--ckm-splash-float-duration) ease-in-out infinite alternate;
   }
 
   .splash__crest {

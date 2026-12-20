@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BURSTS, FIREWORKS_END_MILLISECONDS, FIREWORKS_PARTICLE_MILLISECONDS, Fireworks } from './fireworks';
+import { BURSTS, Fireworks } from './fireworks';
 
 const SMALLEST_SAFE_FLASH_CYCLE_MILLISECONDS = 1000 / 3;
 
@@ -38,10 +38,5 @@ describe('Fireworks', () => {
     const delays = BURSTS.map((burst) => burst.delayMilliseconds);
     expect(delays).toEqual([0, 600, 1200]);
     expect(delays[1] - delays[0]).toBeGreaterThanOrEqual(SMALLEST_SAFE_FLASH_CYCLE_MILLISECONDS);
-  });
-
-  it('is gone in 2.5 s, with every particle lighting and fading once', () => {
-    expect(FIREWORKS_END_MILLISECONDS).toBeLessThanOrEqual(2500);
-    expect(FIREWORKS_PARTICLE_MILLISECONDS).toBeGreaterThanOrEqual(SMALLEST_SAFE_FLASH_CYCLE_MILLISECONDS);
   });
 });

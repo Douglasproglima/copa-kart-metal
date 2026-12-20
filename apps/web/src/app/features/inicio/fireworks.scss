@@ -1,5 +1,4 @@
 $burst-fall: 1rem;
-$burst-fall-duration: 1300ms;
 $particle-length: 1rem;
 $particle-thickness: 0.1875rem;
 $particle-shortest-scale: 0.3;
@@ -16,7 +15,7 @@ $particle-visible-until: 70%;
   position: absolute;
   width: 0;
   height: 0;
-  animation: burst-fall $burst-fall-duration ease-in both;
+  animation: burst-fall var(--ckm-fireworks-fall-duration) ease-in both;
 }
 
 .particle {
@@ -27,7 +26,7 @@ $particle-visible-until: 70%;
   height: $particle-thickness;
   border-radius: var(--ckm-radius-sm);
   opacity: 0;
-  animation: particle-fly 800ms cubic-bezier(0.12, 0.7, 0.3, 1) both;
+  animation: particle-fly var(--ckm-fireworks-particle-duration) var(--ckm-fireworks-ease) both;
 }
 
 .particle--0 {
