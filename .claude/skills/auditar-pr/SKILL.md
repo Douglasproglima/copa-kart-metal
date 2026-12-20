@@ -30,6 +30,9 @@ Audite a PR $ARGUMENTS. Desconfie do resumo de quem implementou e confira a evid
 - Arquitetura (`.claude/rules/arquitetura.md`): a direção das dependências, e os dois desvios, o atalho e a abstração
   sem uso. O que o lint não pega, a revisão pega.
 - Testes que entregam valor: regra nova com teste, e nenhum teste de getter, snapshot ou mock do domínio.
+- O fechamento obrigatório (`.claude/rules/git-workflow.md`, DD-058): o ROADMAP, o doc que a mudança afeta, o README
+  e os prints se a tela mudou, e a limpeza. A PR diz qual doc mudou, ou por que nenhum. O que falta é ajuste, não
+  aprovação. O que é de outra sessão, peça a ela antes do merge, ou registre na fila.
 
 ## 4. Usar o produto
 
@@ -54,8 +57,9 @@ Audite a PR $ARGUMENTS. Desconfie do resumo de quem implementou e confira a evid
 - `gh pr view <n> --json state,mergedAt`. Só com `MERGED` siga.
 - Apague a branch remota, se ela ainda existir.
 - Remova o seu worktree de fora da pasta: primeiro as junctions do npm, depois `git worktree remove --force`, como diz o
-  `.claude/rules/limpeza.md`. Se sobrar a pasta, apague-a você mesmo, como diz a seção "Quando sobra uma pasta". Pare o
-  Supabase local, se foi você que subiu.
+  `.claude/rules/limpeza.md`. Se sobrar a pasta, apague-a você mesmo, como diz a seção "Quando sobra uma pasta". O
+  Supabase local fica de pé: você o para no fim do dia ou antes de uma pausa, depois de avisar
+  (`.claude/rules/testes.md`).
 - Avise o Desenvolvedor e o Planejador: o número, o squash e o que vem na fila.
 
 ## 7. Release (da `develop` para a `main`)
@@ -67,4 +71,6 @@ Audite a PR $ARGUMENTS. Desconfie do resumo de quem implementou e confira a evid
 - `gh pr merge <n> --merge --match-head-commit <head> --subject "<título da PR>" --body ""`.
 - Crie a tag `vX.Y.Z` no merge commit e o GitHub Release com a mesma lista.
 - Confira o run de publicação do GitHub Pages e abra o app publicado.
+- Se a release muda a tela ou a regra que o site de divulgação mostra, peça a atualização à `SITE-COPA-KART-METAL`
+  (DD-058).
 - Hotfix: depois do merge dele na `main`, abra a PR da `main` para a `develop`, com squash. A `develop` só aceita squash.
