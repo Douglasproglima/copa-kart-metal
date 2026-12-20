@@ -1,10 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { formatListUpdatedAt, saoPauloParts } from '@copa-kart-metal/shared';
-
-function formatFetchedAt(moment: Date): string {
-  const { day, month, hour, minute } = saoPauloParts(moment);
-  return `${day}/${month}, às ${hour}:${minute}`;
-}
+import { formatDateTime } from '@copa-kart-metal/shared';
 
 @Component({
   selector: 'ckm-offline-banner',
@@ -17,10 +12,10 @@ export class OfflineBanner {
   readonly copyMadeAt = input<Date | null>(null);
   protected readonly copyMadeAtText = computed(() => {
     const moment = this.copyMadeAt();
-    return moment === null ? null : formatListUpdatedAt(moment);
+    return moment === null ? null : formatDateTime(moment);
   });
   protected readonly fetchedAtText = computed(() => {
     const moment = this.fetchedAt();
-    return moment === null ? null : formatFetchedAt(moment);
+    return moment === null ? null : formatDateTime(moment);
   });
 }

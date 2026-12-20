@@ -3,7 +3,7 @@
   [class.ckm-steel-card--active]="stage().isNext"
   [class.card--cancelled]="stage().status === 'cancelled'"
 >
-  <span class="card__number ckm-num" aria-hidden="true">{{ stage().number }}</span>
+  <span class="card__number ckm-num" aria-hidden="true">{{ stage().stageNumber }}</span>
   <div class="card__title" role="heading" [attr.aria-level]="headingLevel()" [attr.aria-label]="accessibleTitle()">
     {{ titleWord() }}
   </div>

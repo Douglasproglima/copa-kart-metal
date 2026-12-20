@@ -80,6 +80,9 @@
   --ckm-icon-size: 1.5rem;
   --ckm-illustration-size: 12rem;
   --ckm-position-badge-size: 2.125rem;
+  --ckm-ranking-change-width: 3rem;
+  --ckm-ranking-stage-position-width: 2.5rem;
+  --ckm-skeleton-duration: 1400ms;
   --ckm-nav-label-min: 12px;
   --ckm-nav-label-max: 16px;
   --ckm-nav-height: 4rem;
@@ -106,6 +109,12 @@
   --ckm-splash-shine-gradient: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.7) 50%, transparent 65%);
   --ckm-splash-spark-size: 0.25rem;
   --ckm-splash-spark-rise: 0.833;
+  --ckm-splash-spark-min-share: 0.02;
+  --ckm-splash-spark-origin: 30%;
+  --ckm-splash-enter-depth: -20rem;
+  --ckm-splash-enter-tilt-x-factor: 4;
+  --ckm-splash-enter-tilt-y-factor: 3;
+  --ckm-splash-swing-back-factor: 0.5;
 }
 
 html {
