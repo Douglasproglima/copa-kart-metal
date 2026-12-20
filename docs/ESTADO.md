@@ -1,17 +1,19 @@
 # Estado do projeto
 
-Atualizado em 19/12/2026 pelo Orquestrador, depois da tag `v0.2.1` e da PR #64.
+Atualizado em 20/12/2026 pelo Orquestrador, depois da PR #84 e da auditoria de UX do dono.
 
 Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é só um atalho.
 
 ## Agora
 
-- **Fase atual:** Fase 0 e Fase 1 fechadas no que é do Orquestrador. Fase 2 em andamento. A meta do dono é a v1.0 antes de
+- **Fase atual:** Fase 0 e Fase 1 fechadas. Fase 2 com as quatro telas, a abertura animada e o roteiro nos celulares
+  feitos, e os últimos ajustes da auditoria de UX em andamento. A meta do dono é a v1.0 antes de
   10/01/2027.
 - **No ar:** o app da v0.2.0, com o casco e as quatro abas, ainda sem ler o banco. O endereço é
   https://douglasproglima.github.io/copa-kart-metal/.
-- **Banco de produção:** o esquema está aplicado, com as tabelas vazias até o admin cadastrar (run 50540925563). GET
-  anônimo dá 200, e POST anônimo dá 401.
+- **Banco de produção:** o esquema está aplicado (run 50540925563), e o campeonato de 2027 está cadastrado: 28 pilotos
+  só com o apelido e as 7 etapas, com a Etapa 1 em 16/01/2027 às 18:00 (T3.1, falta o app publicado mostrar). O keep-alive
+  lê a produção uma vez por dia (#35).
 - **Última release:** `v0.2.1`, no commit 53d1edf da `main`. É a v0.2.0 (#51) mais três hotfixes, com o ok do dono:
   o TLS do banco de sombra (#55), a saída do CLI fora do modo agente (#57), e a função `rls_auto_enable()` com o event
   trigger `ensure_rls`, que a produção já tinha e que entraram por migration com a entrada `repair_applied` (#63,
@@ -33,19 +35,19 @@ Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é s
 
 | Tarefa | Sessão | PR |
 |---|---|---|
-| T2.5, a tela Etapas, com o `ckm-stage-card` que também entra no Início | Auxiliar | a abrir |
-| O tempo do axe da Classificação no iPhone, que estoura 30 s na máquina local | Desenvolvedor | a abrir |
-| T2.8, o README da Fase 2 | Desenvolvedor | rascunho local, com os prints do Início e da Classificação |
-| A T1.3 no ROADMAP e a rodada real no `deploy.md` | DevOps | a abrir |
-| T1.4, o keep-alive | DevOps | #35, sai do rascunho agora |
-| O CI que pula PR só de documentação | DevOps | a abrir |
+| U4, o detalhe do piloto com a posição e o bônus por etapa | Desenvolvedor | a abrir |
+| A3, a versão 1.0.0 nos `package.json` | Desenvolvedor | a abrir |
+| U1, o nome do campeonato cadastrado no Início | Auxiliar | a abrir |
+| U7, o selo de peso cinza na etapa cancelada | Auxiliar | a abrir |
+| DD-056, a triagem da auditoria de UX, e os ajustes para depois da v1.0 no ROADMAP | Planejador | a abrir |
+| A abertura animada no celular do dono, pelo túnel de prova | DevOps e dono | túnel no ar |
+| O GitHub Pages do site de divulgação, no repositório `copa-kart-metal-site` (DD-055) | DevOps | a abrir |
 
 ## O caminho até a v1.0
 
-1. A T2.5, a tela Etapas. A Regras (#62), o Início (#56), a Classificação (#52) e o erro de projeto pausado (#61) já
-   entraram.
-2. T2.7, o roteiro no Android e no iPhone com o dono. T2.8, o README da Fase 2 com os prints das quatro telas.
-3. Release `v1.0.0`, com o ok do dono.
+1. As quatro PRs da auditoria de UX (U1, U4, U7 e A3).
+2. O dono vê a abertura animada no celular.
+3. Release `v1.0.0`, com o ok do dono. Depois, a T3.1 fecha quando o app publicado mostrar a Etapa 1.
 
 ## Bloqueios
 
@@ -53,7 +55,7 @@ Nenhum.
 
 ## O que espera o dono
 
-- Na T2.7: o roteiro no Android e no iPhone.
+- Ver a abertura animada no celular, pelo endereço de prova da DevOps.
 - O ok da release `v1.0.0`.
 - Até 11/01/2027: o horário da tomada de tempo e a volta mais rápida do DC (Fase 3, "A confirmar").
 
@@ -62,6 +64,10 @@ Nenhum.
 - DD-049: o Dependabot só avisa. Uma sessão refaz a atualização com a conta do dono.
 - DD-050: quem completa faz no mínimo 1 ponto, também depois do peso.
 - DD-051: o que o Supabase cria por fora da migration entra por migration, e a produção marca a versão como aplicada.
+- DD-052: só o cartão da próxima etapa brilha, e a Final se destaca pelo selo laranja.
+- DD-053: o piloto novo do meio do ano entra como piloto da Copa ou convidado, caso a caso.
+- DD-054: a abertura animada de 2,5 s, com o brasão sem fundo no ícone "any".
+- DD-055: a sessão `SITE-COPA-KART-METAL` cuida do site de divulgação, num repositório próprio.
 - O Supabase local é um só para todas as sessões. Ninguém roda `db:reset` sem avisar, e quem para o banco é o
   Orquestrador (#49).
 
@@ -78,11 +84,11 @@ Nenhum.
 |---|---|
 | Versão do Node | 26 (LTS) |
 | Branches | `develop` (padrão, só squash) e `main` (produção), por ruleset, sem bypass |
-| CI | Oito checks obrigatórios na `develop` e na `main`: lint, format, test, build, e2e, db-test, db-types e audit |
+| CI | Oito checks obrigatórios na `develop` e na `main`: lint, format, test, build, e2e, db-test, db-types e audit. Numa PR só de documentação, o job `changes` pula os oito (#72) |
 | Dependabot | Só avisa (DD-049). Ignora a versão principal do que é preso ao Angular |
 | GitHub Pages | Publicado pelo `deploy.yml` a cada push na `main`, com smoke |
 | Environment `supabase-production` | Dono como revisor, só a `main`, secret `SUPABASE_DB_URL` (Session pooler, porta 5432) |
 | Variáveis do repositório | `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` |
 | Projeto de produção | ref `xndueknsmytkbqqvrlqr`, plano Free, sem a integração nativa do GitHub (DD-044) |
 | Banco local | Portas 15320 a 15323, compartilhado entre as sessões |
-| Keep-alive | Na #35, a ligar agora que o esquema está na produção (T1.4) |
+| Keep-alive | Diário às 9h17 UTC (#35). A T1.4 fecha depois da primeira rodada agendada verde |
