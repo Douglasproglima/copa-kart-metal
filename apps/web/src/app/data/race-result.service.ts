@@ -11,12 +11,11 @@ export interface RaceResult {
   readonly finishPosition: number | null;
   readonly pole: boolean;
   readonly fastestLap: boolean;
-  readonly kartNumber: number | null;
 }
 
 type RaceResultRow = Pick<
   Tables<'race_results'>,
-  'stage_id' | 'driver_id' | 'completed' | 'finish_position' | 'pole' | 'fastest_lap' | 'kart_number'
+  'stage_id' | 'driver_id' | 'completed' | 'finish_position' | 'pole' | 'fastest_lap'
 >;
 
 @Injectable({ providedIn: 'root' })
@@ -26,7 +25,7 @@ export class RaceResultService {
   fetchByChampionship(championshipId: number): Observable<Fetched<RaceResult[]>> {
     return readTable<RaceResultRow>(this.http, 'race_results', {
       championship_id: `eq.${String(championshipId)}`,
-      select: 'stage_id,driver_id,completed,finish_position,pole,fastest_lap,kart_number',
+      select: 'stage_id,driver_id,completed,finish_position,pole,fastest_lap',
       order: 'stage_id,driver_id',
     }).pipe(map(({ data, fetchedAt }) => ({ data: data.map(toRaceResult), fetchedAt })));
   }
@@ -40,6 +39,5 @@ export function toRaceResult(row: RaceResultRow): RaceResult {
     finishPosition: row.finish_position,
     pole: row.pole,
     fastestLap: row.fastest_lap,
-    kartNumber: row.kart_number,
   };
 }

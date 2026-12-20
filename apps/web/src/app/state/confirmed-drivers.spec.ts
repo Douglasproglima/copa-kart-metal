@@ -1,8 +1,8 @@
 import { confirmedDriversOf } from './confirmed-drivers';
 
 const drivers = [
-  { id: 1, name: 'Zeca', photoPath: null, drawOrder: null },
-  { id: 2, name: 'Beto', photoPath: null, drawOrder: null },
+  { id: 1, name: 'Zeca', drawOrder: null },
+  { id: 2, name: 'Beto', drawOrder: null },
 ];
 
 describe('confirmedDriversOf', () => {

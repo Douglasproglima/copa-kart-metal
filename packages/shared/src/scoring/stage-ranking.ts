@@ -1,10 +1,11 @@
 import { NOT_COMPLETED_RANK } from './constants';
 import { scoreStage } from './stage-score';
-import type { DriverInput, RaceResultInput, StageInput, StandingsInput } from './types';
+import type { DriverInput, RaceResultInput, StageInput, StageParticipation, StandingsInput } from './types';
 
 export interface StageRankingRow {
   readonly driverId: string;
   readonly name: string;
+  readonly participation: StageParticipation;
   readonly position: number | null;
   readonly points: number;
   readonly pole: boolean;
@@ -16,6 +17,7 @@ function toRow(driver: DriverInput, stage: StageInput, result: RaceResultInput |
   return {
     driverId: driver.id,
     name: driver.name,
+    participation: scored.participation,
     position: scored.position,
     points: scored.total,
     pole: scored.pole,

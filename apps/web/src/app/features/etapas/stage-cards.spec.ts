@@ -17,13 +17,12 @@ const stage = (id: number, overrides: Partial<Input['stages'][number]> = {}): In
 const driver = (id: number, name: string): Input['drivers'][number] => ({
   id,
   name,
-  photoPath: null,
   drawOrder: null,
 });
 
 const result = (stageId: number, driverId: number, position: number | null): Input['results'][number] =>
   position === null
-    ? { stageId, driverId, completed: false, finishPosition: null, pole: false, fastestLap: false, kartNumber: null }
+    ? { stageId, driverId, completed: false, finishPosition: null, pole: false, fastestLap: false }
     : {
         stageId,
         driverId,
@@ -31,7 +30,6 @@ const result = (stageId: number, driverId: number, position: number | null): Inp
         finishPosition: position,
         pole: false,
         fastestLap: false,
-        kartNumber: null,
       };
 
 describe('toStageCards', () => {

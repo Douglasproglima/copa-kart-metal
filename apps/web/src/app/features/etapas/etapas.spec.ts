@@ -13,7 +13,7 @@ const readySnapshot = (
   snapshot: {
     championship: { id: 2, name: 'Copa Exemplo' },
     stages,
-    drivers: [{ id: 1, name: 'Piloto 01', photoPath: null, drawOrder: null }],
+    drivers: [{ id: 1, name: 'Piloto 01', drawOrder: null }],
     results: [
       {
         stageId: 100,
@@ -22,7 +22,6 @@ const readySnapshot = (
         finishPosition: 1,
         pole: false,
         fastestLap: false,
-        kartNumber: null,
       },
     ],
     entries,

@@ -21,7 +21,7 @@ describe('DriverService', () => {
   it('asks for the drivers of the championship, with the apikey', () => {
     service.fetchByChampionship(2).subscribe();
     const request = http.expectOne(
-      `${environment.supabaseUrl}/rest/v1/drivers?championship_id=eq.2&select=id,nickname,first_name,photo_path,draw_order&order=id`,
+      `${environment.supabaseUrl}/rest/v1/drivers?championship_id=eq.2&select=id,nickname,first_name,draw_order&order=id`,
     );
     expect(request.request.headers.get('apikey')).toBe(environment.supabasePublishableKey);
     request.flush([]);
@@ -38,9 +38,9 @@ describe('DriverService', () => {
         { id: 12, nickname: null, first_name: 'Ana Paula', photo_path: null, draw_order: null },
       ]);
     expect(drivers).toEqual([
-      { id: 10, name: 'Gordinho (Carlos)', photoPath: null, drawOrder: 1 },
-      { id: 11, name: 'Trovão', photoPath: 'trovao.webp', drawOrder: null },
-      { id: 12, name: 'Ana Paula', photoPath: null, drawOrder: null },
+      { id: 10, name: 'Gordinho (Carlos)', drawOrder: 1 },
+      { id: 11, name: 'Trovão', drawOrder: null },
+      { id: 12, name: 'Ana Paula', drawOrder: null },
     ]);
   });
 
