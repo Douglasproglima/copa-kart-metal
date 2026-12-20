@@ -10,11 +10,11 @@ interface Spark {
 }
 
 const SPARKS: readonly Spark[] = [
-  { x: '-3.5rem', delay: '0s', alternate: false },
-  { x: '2rem', delay: '0.4s', alternate: true },
-  { x: '-1rem', delay: '0.8s', alternate: false },
-  { x: '3.5rem', delay: '1.2s', alternate: true },
-  { x: '0rem', delay: '1.6s', alternate: false },
+  { x: '-0.29', delay: '0s', alternate: false },
+  { x: '0.17', delay: '0.4s', alternate: true },
+  { x: '-0.08', delay: '0.8s', alternate: false },
+  { x: '0.29', delay: '1.2s', alternate: true },
+  { x: '0', delay: '1.6s', alternate: false },
 ];
 
 @Component({
@@ -28,7 +28,7 @@ export class Splash {
   readonly gone = output();
 
   protected readonly sparks = SPARKS;
-  protected readonly crestMask = 'url(brand/brasao.webp)';
+  protected readonly crestMask = 'url(brand/brasao-abertura.webp)';
 
   private readonly reducedMotion = inject(PrefersReducedMotion);
   private fallbackTimer: ReturnType<typeof setTimeout> | undefined;

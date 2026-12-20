@@ -27,6 +27,9 @@ const TABS: readonly TabOption[] = [
   { id: 'by-stage', label: 'Por etapa' },
 ];
 
+const PODIUM_PLACES = ['gold', 'silver', 'bronze'] as const;
+const WITHOUT_DATE = 'Data a definir';
+
 const POLE_LABEL = `Pole +${String(POLE_BONUS)}`;
 const FASTEST_LAP_LABEL = `Volta + rápida +${String(FASTEST_LAP_BONUS)}`;
 
@@ -91,9 +94,20 @@ export class Classificacao {
     return input === null || stageNumber === null ? [] : stageRanking(input, stageNumber);
   });
 
+  protected readonly lastFinishedStage = computed(() => {
+    const number = this.lastFinished();
+    return this.finishedStages().find((stage) => stage.stageNumber === number) ?? null;
+  });
+
   protected readonly nextStage = computed(() => {
-    const stage = this.store.nextStage();
-    return stage?.startsAt ? { ...stage, when: formatStageDate(stage.startsAt) } : null;
+    const state = this.store.state();
+    const upcoming =
+      state.status === 'ready' ? state.snapshot.stages.find((stage) => stage.status === 'upcoming') : undefined;
+    const stage = this.store.nextStage() ?? upcoming;
+    if (stage === undefined) {
+      return null;
+    }
+    return { ...stage, when: stage.startsAt ? formatStageDate(stage.startsAt) : WITHOUT_DATE };
   });
 
   constructor() {
@@ -106,6 +120,11 @@ export class Classificacao {
 
   protected stageLine(score: StageScore): string {
     return describeStageScore(score);
+  }
+
+  protected podiumClass(position: number | null): string {
+    const place = position === null ? undefined : PODIUM_PLACES.at(position - 1);
+    return place === undefined ? '' : `stage-row__position--${place}`;
   }
 
   protected toggle(driverId: string): void {

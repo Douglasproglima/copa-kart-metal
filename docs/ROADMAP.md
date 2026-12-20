@@ -71,8 +71,8 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] A3 · A versão `1.0.0` nos `package.json` (DD-056) · Desenvolvedor · #86 · 19/12/2026
 - [x] T2.9 · Os pilotos confirmados da próxima etapa, sujeitos a alteração (DD-061) · Desenvolvedor · #104 · 19/12/2026
 - [x] Release `v1.0.0`, com o ok do dono · Orquestrador · #109 · 20/12/2026
-- [ ] U11 · O brasão da abertura com 75% da largura da tela, e no desktop limitado pela altura, com a imagem refeita
-  para o tamanho novo (DD-060). Protótipo: https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR · Desenvolvedor
+- [x] U11 · O brasão da abertura com 75% da largura da tela, e no desktop limitado pela altura, com a imagem refeita
+  para o tamanho novo (DD-060). Protótipo: https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR · Desenvolvedor · #128 · 20/12/2026
 - [x] O teste instável do axe da Classificação, aba Por etapa, no iPhone · Desenvolvedor · #113 · 20/12/2026
 - [ ] Release `v1.0.1`, com o ok do dono · Orquestrador
 
@@ -111,8 +111,8 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 
 - [x] U8 e o selo abaixo de 320 px · O card da etapa mostra o número grande e, ao lado, "Etapa" ou "Final", sem o
   número repetido (DD-064). Abaixo de 320 px, o selo do peso deixa de cobrir o texto · Desenvolvedor · #117 · 20/12/2026
-- [ ] U5 e U6 · Na Classificação, a próxima corrida vira uma faixa de uma linha, a aba Por etapa ganha as cores do
-  pódio, e a Geral diz de qual etapa são os bônus (DD-064) · Desenvolvedor
+- [x] U5 e U6 · Na Classificação, a próxima corrida vira uma faixa de uma linha, a aba Por etapa ganha as cores do
+  pódio, e a Geral diz de qual etapa são os bônus (DD-064) · Desenvolvedor · #129 · 20/12/2026
 - [x] U2 · O pódio no Início, depois da primeira etapa concluída (DD-064) · Desenvolvedor · #122 · 20/12/2026
 - [ ] U3 · O selo "Descarte ativo" com uma frase simples e o link para a seção Descarte da tela Regras (DD-064 e
   DD-065) · Desenvolvedor

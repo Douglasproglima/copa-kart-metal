@@ -153,15 +153,29 @@ describe('Classificacao', () => {
     expect(root.querySelectorAll('ckm-discard-badge')).toHaveLength(1);
   });
 
-  it('shows the next race with its date in Sao Paulo time and its weight', async () => {
-    const card = (await openReady()).querySelector('.next');
-    expect(card?.textContent).toContain('Etapa 3 · 13/02 às 18:00');
-    expect(card?.textContent).toContain('Peso 1,2x');
+  it('shows the next race as one strip, with its date in Sao Paulo time and its weight', async () => {
+    const strip = (await openReady()).querySelector('.next');
+    expect(strip?.getAttribute('aria-label')).toBe('Próxima corrida');
+    expect(strip?.querySelector('.next__text')?.textContent.trim()).toBe('Próxima: Etapa 3 · 13/02 às 18:00');
+    expect(strip?.textContent).toContain('Peso 1,2x');
   });
 
-  it('shows no next race card when there is no dated upcoming stage', async () => {
+  it('says "Data a definir" in the strip for an upcoming stage without a date', async () => {
+    const undated = { ...NEXT_STAGE, startsAt: null };
+    const root = await open(readyState({ id: 2 }, [...FINISHED_STAGES, undated]), INPUT, null);
+    expect(root.querySelector('.next__text')?.textContent.trim()).toBe('Próxima: Etapa 3 · Data a definir');
+  });
+
+  it('shows no next race strip when there is no upcoming stage', async () => {
     const root = await open(readyState({ id: 2 }, FINISHED_STAGES), INPUT, null);
     expect(root.querySelector('.next')).toBeNull();
+  });
+
+  it('says which race the bonuses of the general tab come from, above the list', async () => {
+    const root = await openReady();
+    const note = root.querySelector('.bonus-source');
+    expect(note?.textContent.trim()).toBe('Os bônus são da última corrida, a Etapa 2.');
+    expect(note?.nextElementSibling?.classList.contains('list')).toBe(true);
   });
 
   it('opens the points of each stage in the same list, with the discarded stage marked, and closes it again', async () => {
@@ -231,5 +245,39 @@ describe('Classificacao', () => {
     expect(rows.map((row) => row.querySelector('.stage-row__name')?.textContent)).toEqual(['Ana', 'Beto', 'Caio']);
     expect(rows[1].textContent).toContain('Pole +2');
     expect(rows[2].textContent).toContain('Não completou');
+  });
+
+  it('gives the 1st, 2nd and 3rd of the by-stage tab the gold, silver and bronze badge, and the others a plain one', async () => {
+    const withFourth: StandingsInput = {
+      ...INPUT,
+      drivers: [...DRIVERS, { id: '4', name: 'Duda', drawOrder: null }],
+      results: [...INPUT.results, completed('4', '11', 4), completed('4', '10', 3)],
+    };
+    const root = await open(readyState({ id: 2 }, [...FINISHED_STAGES, NEXT_STAGE]), withFourth, NEXT_STAGE);
+    root.querySelector<HTMLButtonElement>('#tab-by-stage')?.click();
+    await fixture.whenStable();
+    const badges = Array.from(root.querySelectorAll('.stage-row__position'));
+    expect(badges.map((badge) => badge.textContent.trim())).toEqual(['1º', '2º', '3º', '4º']);
+    expect(badges.map((badge) => /stage-row__position--(\w+)/.exec(badge.className)?.[1] ?? null)).toEqual([
+      'gold',
+      'silver',
+      'bronze',
+      null,
+    ]);
+  });
+
+  it('leaves the badge out for the driver who did not complete the stage', async () => {
+    const root = await openReady();
+    root.querySelector<HTMLButtonElement>('#tab-by-stage')?.click();
+    await fixture.whenStable();
+    const select = root.querySelector<HTMLSelectElement>('select');
+    if (select) {
+      select.value = '1';
+      select.dispatchEvent(new Event('change'));
+    }
+    await fixture.whenStable();
+    const last = Array.from(root.querySelectorAll('.stage-row')).at(-1);
+    expect(last?.querySelector('.stage-row__position')?.textContent.trim()).toBe('');
+    expect(last?.querySelector('.stage-row__position')?.className).not.toMatch(/--(gold|silver|bronze)/);
   });
 });
