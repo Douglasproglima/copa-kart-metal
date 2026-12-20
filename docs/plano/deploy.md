@@ -627,15 +627,18 @@ A conta é do dono, no plano grátis, sem cartão. Sessão nenhuma vê a senha. 
 |---|---|
 | Title | `Copa Kart Metal keep-alive` |
 | URL | `https://xndueknsmytkbqqvrlqr.supabase.co/rest/v1/stages?select=id&limit=1` |
-| Horário | Personalizado, fuso UTC, horas 6 e 18, minuto 43 (3h43 e 15h43 em Brasília) |
+| Horário | Personalizado: horas 1 e 13, minuto 0, todo dia, com o fuso `America/Sao_Paulo` da conta (4h e 16h UTC) |
 | Method | `GET` |
 | Header | `apikey` com a chave publicável, a mesma do app e da variável `SUPABASE_PUBLISHABLE_KEY` |
-| Notificações | Quando falha, quando volta depois de uma falha, e quando a tarefa é desligada |
+| Notificações | Quando falha, já na primeira falha. Quando volta depois de uma falha. Quando a tarefa é desligada |
 
 - A leitura é a mesma do `keep-alive.yml`. A chave publicável já está no código do app publicado, então ela no
   cron-job.org não abre nada novo (seção "As escolhas do passo da leitura").
 - Não tem token do GitHub. O cron-job.org chama a produção direto, e não o `workflow_dispatch`.
-- O horário fica 6 h longe das rodadas do `keep-alive.yml`. Se o GitHub voltar, as quatro leituras se espalham no dia.
+- O horário fica pelo menos 3 h longe das rodadas do `keep-alive.yml`, às 0h43 e 12h43 UTC. Se o GitHub voltar, as
+  quatro leituras se espalham pelo dia. O minuto 0 não atrapalha: o atraso na virada da hora é do GitHub.
+- O teste da tarefa ("Test run") deu `200 OK` em 1,27 s, com o cabeçalho `Date: Sun, 20 Dec 2026 15:52:27 GMT`, num
+  print do dono.
 - O cron-job.org desliga sozinho a tarefa que falha mais de 25 vezes seguidas (FAQ do cron-job.org). Com duas leituras
   por dia, são uns 12 dias, e o e-mail de falha chega muito antes.
 - A prova da T1.4 é uma leitura agendada que aconteceu de verdade: o histórico do cron-job.org com a hora UTC e o
