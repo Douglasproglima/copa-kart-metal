@@ -74,6 +74,21 @@ Para toda mudança de PWA (manifesto, service worker, ícone, instalação, atua
 
 A PR traz um print de cada passo. Leitura de código, `curl` e teste unitário não provam o que o navegador faz.
 
+## O que rodar antes de abrir a PR
+
+Local, só o que a mudança toca (DD-106). A suíte inteira, nos projetos `android` e `iphone`, roda no CI antes do
+merge.
+
+- Sempre: `npm run lint`, `npm run format:check` e `npm run build`.
+- O unitário do pacote que mudou: `npm test -w packages/shared` ou `npm test -w apps/web`.
+- O e2e da tela ou do módulo que mudou, pelo arquivo: `npm run e2e -- apps/web/e2e/<tela>.spec.ts`. Mudança de CSS ou
+  de layout leva também o `horizontal-scroll.spec.ts` e o `fonte-grande.spec.ts`.
+- Mudança no banco: o `db:reset`, o `db:test` e o `db:types` sem diferença, como antes.
+- A comparação de prints pixel a pixel só quando a tarefa promete que a tela não muda e mexe em CSS ou template.
+
+A PR diz o que rodou local e deixa o resto para o CI. O vermelho do CI numa parte que não rodou local é dela: a
+tarefa só termina com o CI verde.
+
 ## Regras de verificação
 
 - **A prova num ambiente limpo é num worktree sem branch, nunca num `git clone` para uma pasta temporária.** Criar a

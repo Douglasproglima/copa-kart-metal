@@ -16,8 +16,8 @@ Audite a PR $ARGUMENTS. Desconfie do resumo de quem implementou e confira a evid
 
 ## 2. O CI
 
-- Todos os checks verdes na head anotada. Para um vermelho, leia o log (`gh run view <id> --log-failed`) antes de qualquer
-  conclusão.
+- O CI pode estar rodando enquanto você audita (DD-106). O merge automático só acontece com os checks verdes na head
+  anotada. Para um vermelho, leia o log (`gh run view <id> --log-failed`) antes de qualquer conclusão.
 - Correção de defeito: o run vermelho do teste antes do conserto existe e falha pelo motivo certo.
 
 ## 3. O diff contra as regras
@@ -30,7 +30,7 @@ Audite a PR $ARGUMENTS. Desconfie do resumo de quem implementou e confira a evid
 - Arquitetura (`.claude/rules/arquitetura.md`): a direção das dependências, e os dois desvios, o atalho e a abstração
   sem uso. O que o lint não pega, a revisão pega.
 - Testes que entregam valor: regra nova com teste, e nenhum teste de getter, snapshot ou mock do domínio.
-- O fechamento obrigatório (`.claude/rules/git-workflow.md`, DD-058): o ROADMAP, o doc que a mudança afeta, o README
+- O fechamento obrigatório (`.claude/rules/git-workflow.md`, DD-058): o doc que a mudança afeta, o README
   e os prints se a tela mudou, e a limpeza. A PR diz qual doc mudou, ou por que nenhum. O que falta é ajuste, não
   aprovação. O que é de outra sessão, peça a ela antes do merge, ou registre na fila.
 
@@ -49,12 +49,15 @@ Audite a PR $ARGUMENTS. Desconfie do resumo de quem implementou e confira a evid
 
 - **Ajuste:** mande ao Desenvolvedor a lista do que corrigir, com o motivo e a prova de cada item. Espere a head nova e
   refaça a partir do passo 1.
-- **Aprovado:** `gh pr merge <n> --squash --match-head-commit <head>`, para a `develop`. O que muda para o piloto ou
-  para o admin entra na lista da próxima release, que passa pelo dono.
+- **Aprovado:** `gh pr merge <n> --auto --squash --match-head-commit <head>`, para a `develop` (DD-106). O GitHub
+  mergeia quando os checks ficam verdes. Na release e no hotfix para a `main`, nunca o `--auto`.
+  O que muda para o piloto ou para o admin entra na lista da próxima release, que passa pelo dono.
 
 ## 6. Depois do merge
 
-- `gh pr view <n> --json state,mergedAt`. Só com `MERGED` siga.
+- `gh pr view <n> --json state,mergedAt`. Só com `MERGED` siga. Com o merge automático, espere o `MERGED`: se um
+  check ficou vermelho, o merge não aconteceu e a PR volta ao autor.
+- Marque o item da tarefa no `docs/ROADMAP.md`, com `[x]`, o número da PR e a data (DD-106).
 - Apague a branch remota, se ela ainda existir.
 - Remova o seu worktree de fora da pasta: primeiro as junctions do npm, depois `git worktree remove --force`, como diz o
   `.claude/rules/limpeza.md`. Se sobrar a pasta, apague-a você mesmo, como diz a seção "Quando sobra uma pasta". O
