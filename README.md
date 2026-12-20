@@ -21,7 +21,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/tela-inicial.png" alt="Tela inicial do app, com o cabeçalho Copa Kart Metal e o texto de apresentação" width="260">
+  <img src="docs/images/tela-inicio.png" alt="Tela Início, com a próxima corrida, a contagem regressiva e a lista dos pilotos confirmados aberta" width="200">
+  <img src="docs/images/tela-classificacao.png" alt="Tela Classificação, aba Geral, com a variação de posição e os bônus" width="200">
+  <img src="docs/images/etapas-390x844.png" alt="Tela Etapas, com o cartão de cada etapa" width="200">
+  <img src="docs/images/regras-390x844.png" alt="Tela Regras, com a tabela de pontos por peso" width="200">
 </p>
 
 ## O que é
@@ -32,15 +35,43 @@ navegador e foi feito para ser instalado na tela inicial do Android e do iPhone.
 O app só lê. Quem lança o resultado de cada etapa é o admin, pelo painel do Supabase. Não existe login nem tela de
 edição.
 
-O app mostra:
+O app tem quatro telas, na barra inferior:
 
-- as etapas do campeonato, com data, peso e situação;
-- o resultado de cada etapa;
-- a classificação geral dos pilotos;
-- as regras de pontuação.
+- **Início:** o nome do campeonato, a próxima corrida, com o peso, a contagem regressiva e os pilotos confirmados. Tocar em "N pilotos confirmados" abre a lista com os apelidos, e embaixo dela a hora da última mudança do admin.
+- **Classificação:** a classificação geral, com o descarte aplicado, e o resultado de cada etapa. Tocar num piloto abre, na
+  própria lista, a posição, os pontos e os bônus dele em cada etapa, com a etapa descartada riscada.
+- **Etapas:** a lista das etapas do campeonato, com data, peso e situação. O card da próxima etapa tem a mesma lista de confirmados.
+- **Regras:** os pontos por posição e o regulamento.
 
-Nesta fase o app mostra só a tela inicial. As quatro telas chegam nas próximas fases, antes da primeira corrida, marcada
-para 16/01/2027.
+Os pontos, o descarte e o desempate são calculados no próprio aparelho, a partir dos dados brutos do campeonato.
+
+Ao abrir, o app mostra o brasão numa animação em 3D, por pelo menos 4 s, e fica nela até os dados chegarem. Quem pede
+menos movimento no aparelho vê o brasão parado e entra direto.
+
+<p align="center">
+  <img src="docs/images/abertura-quadro-1.png" alt="Abertura do app, primeiro quadro: o brasão inclinado, com o brilho laranja" width="140">
+  <img src="docs/images/abertura-quadro-2.png" alt="Abertura do app, segundo quadro: o brasão com o feixe de luz e as faíscas" width="140">
+  <img src="docs/images/abertura-quadro-3.png" alt="Abertura do app, terceiro quadro: o brasão de frente, antes de sumir" width="140">
+</p>
+
+## Instalar no celular
+
+O app funciona no navegador e pode ficar na tela inicial, como um aplicativo.
+
+**Android, pelo Chrome**
+
+1. Abra o endereço do app.
+2. Toque em "Instalar" no aviso que o app mostra, ou no menu do Chrome (os três pontos) e em "Instalar app".
+3. Abra pelo ícone novo na tela inicial. O app abre sem a barra do navegador.
+
+**iPhone, pelo Safari**
+
+1. Abra o endereço do app no Safari. Outro navegador não instala.
+2. Toque em Compartilhar, na barra de baixo.
+3. Escolha "Adicionar à Tela de Início" e confirme.
+4. Abra pelo ícone novo na tela inicial.
+
+Sem internet, o app abre com a última classificação que ele carregou e avisa de quando ela é.
 
 ## Stack
 
@@ -66,13 +97,17 @@ npm run e2e
 O `npm run e2e` serve o build sob `/copa-kart-metal/`, como o GitHub Pages, e roda nos dois navegadores. Antes da
 primeira vez, instale-os com `npx playwright install chromium webkit`.
 
+Com o computador ocupado (outra compilação, o Docker, outras sessões), o teste de acessibilidade do iPhone pode estourar os
+30 s. Rode o e2e local com `npx playwright test --workers=2`. Para rodar duas vezes ao mesmo tempo, mude a porta do servidor:
+`E2E_PORT=4311 npm run e2e`.
+
 O banco local sobe com `npm run db:start` e precisa do Docker. O passo a passo está em
 [`.claude/rules/testes.md`](.claude/rules/testes.md).
 
 ## Guia do admin
 
 O admin lança tudo pelo Table Editor do painel do Supabase. O app só lê. Quatro tabelas importam:
-`championships`, `drivers`, `stages` e `race_results`.
+`championships`, `drivers`, `stages`, `race_results` e `stage_entries`.
 
 Para treinar sem tocar nos dados de verdade, suba o banco local com `npm run db:start` e abra o Studio em
 `http://127.0.0.1:15323`. Ele já vem com dois campeonatos de exemplo, com nomes fictícios.
@@ -91,8 +126,8 @@ Para treinar sem tocar nos dados de verdade, suba o banco local com `npm run db:
 
 ### 1. Criar o campeonato
 
-Na tabela `championships`, crie uma linha com o `name` (por exemplo, `Copa 2027`). O campeonato que o app mostra é o que
-tem `is_current` marcado. Só um campeonato pode ficar marcado. Para trocar, primeiro desmarque o anterior (`FALSE`) e depois marque o
+Na tabela `championships`, crie uma linha com o `name` (por exemplo, `Copa 2027`). O `name` é o título da tela Início. O
+campeonato que o app mostra é o que tem `is_current` marcado. Só um campeonato pode ficar marcado. Para trocar, primeiro desmarque o anterior (`FALSE`) e depois marque o
 novo (`TRUE`).
 
 Marque o campeonato novo como atual só quando ele já tiver os pilotos e as etapas cadastrados e você quiser que o app passe a
@@ -178,8 +213,14 @@ Dicas do formulário:
 
 De onde vem cada dado:
 
-- **Posição.** É a da folha, que já segue a ordem de chegada com as penalidades aplicadas. Se alguém de fora da Copa correu
-  junto, reordene as posições só entre os pilotos do campeonato: 1, 2, 3, sem buraco.
+- **Posição.** É a da folha, que já segue a ordem de chegada com as penalidades aplicadas. Se correu alguém de fora da Copa,
+  veja "Convidado", logo abaixo: as posições se renumeram só entre os pilotos do campeonato, sem buraco.
+- **Convidado.** Quem correu de fora da Copa não entra em `race_results` e não aparece no app. Lance só os pilotos da Copa,
+  com as posições renumeradas entre eles: quem chegou atrás do convidado sobe uma posição. Se o convidado fez a pole ou a
+  melhor volta, o bônus vai para o melhor piloto da Copa naquela sessão.
+- **Piloto novo no meio do ano.** Quem decide é o dono, caso a caso, na hora de lançar o resultado. Se a pessoa vai ser
+  piloto da Copa daqui em diante, cadastre-a antes em `drivers`. As etapas anteriores valem 0 para ela, sem lançar nada. Se
+  ela é convidada, siga o item "Convidado".
 - **NC e EX.** Não classificado e excluído são "não completou": `completed` desmarcado, sem posição. Fazem 0 ponto de
   posição.
 - **DC.** O desclassificado segue a folha: entra no último lugar entre os pilotos da Copa, com `completed` marcado, e faz
@@ -196,20 +237,47 @@ De onde vem cada dado:
 Só depois de lançar todas as linhas, mude o `status` da etapa para `finished`. Etapa `upcoming` ou `cancelled` não
 pontua, mesmo com resultado lançado.
 
-### 6. Cancelar uma etapa
+### 6. Confirmar os pilotos de uma etapa
+
+A lista que o piloto vê no card da próxima etapa vem da tabela `stage_entries`, uma linha por piloto e etapa:
+
+- `championship_id`, `stage_id` e `driver_id`: o campeonato, a etapa e o piloto. A etapa e o piloto têm de ser do mesmo campeonato, senão o banco recusa.
+- `confirmed`: começa em `TRUE`. Quem confirmou presença fica com `TRUE`.
+- Para tirar um piloto da lista, **não apague a linha**: mude o `confirmed` dele para `FALSE`. Assim a hora da última mudança também vale para quem saiu.
+- A hora que o app mostra, em "Atualizada em 15/01, 21h", é a da última linha que o admin mexeu naquela etapa, no horário de Brasília. Ela muda sozinha.
+- Etapa sem nenhuma linha confirmada não mostra a linha dos confirmados no card.
+
+O app só mostra a lista da próxima etapa, a primeira `upcoming` com data.
+
+<p align="center">
+  <img src="docs/images/etapas-confirmados-390x844.png" alt="Card da próxima etapa na tela Etapas, com a lista dos 21 pilotos confirmados aberta e a linha Lista sujeita a alteração" width="360">
+</p>
+
+### 7. Cancelar uma etapa
 
 Mude o `status` para `cancelled`. A etapa continua na lista, não pontua e não conta para o descarte.
 
-### 7. Registrar o sorteio
+### 8. Registrar o sorteio
 
 O sorteio de desempate só acontece quando dois ou mais pilotos empatam em tudo. Registre o resultado no `draw_order` de
 cada empatado: 1 fica na frente, 2 em seguida, e o número não se repete no campeonato. Enquanto algum dos empatados estiver
 sem número, a apuração os mantém na mesma posição.
 
-### 8. Se o projeto pausar
+### 9. Se o projeto pausar
 
 O plano grátis do Supabase pausa o projeto depois de dias sem uso. Para reativar, abra o painel, entre no projeto e use o
 botão de restaurar.
+
+## Limitações
+
+- O app só lê. O resultado de cada etapa é digitado à mão pelo admin, no painel do Supabase. Não há importação do site do
+  kartódromo.
+- Não há login, tela de edição, tema claro nem notificação.
+- Os dados são públicos. O app mostra só o apelido dos pilotos.
+- O plano grátis do Supabase pausa o projeto depois de dias sem uso. Enquanto ele está pausado, o app mostra a última
+  classificação guardada no aparelho, ou uma tela de erro, se nunca abriu antes.
+- Cada leitura traz até 1000 linhas por tabela. Um campeonato de 35 pilotos e 7 etapas usa uma fração disso.
+- A tela mostra o campeonato marcado como atual. Os outros campeonatos ficam no banco, mas o app não os lista.
 
 ## Como contribuir
 

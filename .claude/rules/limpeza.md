@@ -72,4 +72,5 @@ Continuam proibidos o `rm -rf`, o `Remove-Item -Recurse`, que pode seguir juncti
 - Criar o temporário num lugar só, o scratchpad da sessão, com um nome que diga de quem é e para quê.
 - Reaproveitar worktree, build e banco local em vez de criar outro.
 - Conferir o disco antes de uma rodada pesada: `df -h /c`.
-- A skill `/limpeza` faz a lista e a remoção no fim de cada tarefa.
+- A skill `/limpeza` faz a lista e a remoção no fim de cada tarefa. A `/fechar-tarefa` a chama e confere também as
+  branches, as PRs abertas e os docs (DD-059).

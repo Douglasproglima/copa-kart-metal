@@ -1,9 +1,9 @@
-@if (starting()) {
-  <ckm-splash />
+@if (!splashGone()) {
+  <ckm-splash [leaving]="!starting()" (gone)="splashGone.set(true)" />
 }
-<ckm-app-header />
+<ckm-app-header [context]="headerContext()" />
 @if (!connectivity.online()) {
-  <ckm-offline-banner />
+  <ckm-offline-banner [fetchedAt]="dataMoment()" />
 }
 @if (update.updateReady()) {
   <ckm-update-banner (refresh)="update.apply()" />

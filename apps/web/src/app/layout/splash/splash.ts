@@ -1,4 +1,21 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output } from '@angular/core';
+import { PrefersReducedMotion } from './prefers-reduced-motion';
+
+export const SPLASH_FADE_FALLBACK_MS = 1000;
+
+interface Spark {
+  readonly x: string;
+  readonly delay: string;
+  readonly alternate: boolean;
+}
+
+const SPARKS: readonly Spark[] = [
+  { x: '-3.5rem', delay: '0s', alternate: false },
+  { x: '2rem', delay: '0.4s', alternate: true },
+  { x: '-1rem', delay: '0.8s', alternate: false },
+  { x: '3.5rem', delay: '1.2s', alternate: true },
+  { x: '0rem', delay: '1.6s', alternate: false },
+];
 
 @Component({
   selector: 'ckm-splash',
@@ -6,4 +23,50 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './splash.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Splash {}
+export class Splash {
+  readonly leaving = input(false);
+  readonly gone = output();
+
+  protected readonly sparks = SPARKS;
+  protected readonly crestMask = 'url(brand/brasao.webp)';
+
+  private readonly reducedMotion = inject(PrefersReducedMotion);
+  private fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+  private announced = false;
+
+  constructor() {
+    effect(() => {
+      if (this.leaving()) {
+        this.startLeaving();
+      }
+    });
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.fallbackTimer);
+    });
+  }
+
+  protected onTransitionEnd(event: TransitionEvent): void {
+    if (event.propertyName === 'opacity' && this.leaving()) {
+      this.announceGone();
+    }
+  }
+
+  private startLeaving(): void {
+    if (this.reducedMotion.enabled) {
+      this.announceGone();
+      return;
+    }
+    this.fallbackTimer = setTimeout(() => {
+      this.announceGone();
+    }, SPLASH_FADE_FALLBACK_MS);
+  }
+
+  private announceGone(): void {
+    if (this.announced) {
+      return;
+    }
+    this.announced = true;
+    clearTimeout(this.fallbackTimer);
+    this.gone.emit();
+  }
+}

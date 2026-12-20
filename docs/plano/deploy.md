@@ -92,6 +92,34 @@ Os oito jobs, com os nomes que o Orquestrador liga nos rulesets:
 
 O `ci.yml` só entra depois da T0.2 mergeada. Sem a pasta `supabase/`, o `db-test` e o `db-types` não teriam o que rodar.
 
+### PR só de documentação
+
+Pedido do dono: a PR que só muda documentação não roda os oito jobs. O job `changes` roda primeiro e diz se a PR mexe
+em algo além de documentação. Os oito têm `needs: changes` e só pulam quando ele diz que não.
+
+- O `changes` faz `git diff --name-only HEAD^1 HEAD` no merge commit da PR, com `fetch-depth: 2`. O primeiro pai é a
+  ponta da base, então a lista é o que a PR traz. Sem action de terceiro.
+- Conta como documentação: `*.md` em qualquer pasta, `docs/**` e o `LICENSE`. Não conta nada de `.github/**` nem de
+  `.githooks/**`, nem qualquer `.json`, `.yml`, `.yaml` ou `.ts`, mesmo dentro de `docs/`. Qualquer outro arquivo
+  também roda os oito.
+- O `if` dos oito é `!cancelled() && needs.changes.outputs.code != 'false'`. Se o `changes` falhar, a saída fica vazia,
+  e os oito rodam. Sem o `!cancelled()`, um `changes` com falha pularia os oito, e pulado conta como verde.
+- Sem `paths-ignore` no `on:`. A documentação do GitHub diz que, com o workflow pulado por filtro de caminho, os
+  checks ficam "Pending" e travam a PR. Já o job pulado por `if`: "A job that is skipped will report its status as
+  "Success". It will not prevent a pull request from merging, even if it is a required check"
+  (`using-conditions-to-control-job-execution`).
+
+A prova rodou em duas PRs de teste, fechadas sem merge, contra a branch do CI, com um gatilho temporário para o diff
+ter só o arquivo de teste:
+
+| PR | O que mudou | Resultado |
+|---|---|---|
+| #68 (run 50543911110) | `docs/plano/achados.md` | "Runs the checks: false", os oito `skipped` |
+| #69 (run 50543915060) | `packages/shared/src/probe-ci-changes.ts` | "Runs the checks: true", os oito `success` |
+
+O merge liberado com os checks obrigatórios do ruleset só se vê numa PR contra a `develop`. A prova é a primeira PR só
+de documentação depois do merge, com o `mergeStateStatus` `CLEAN` e os oito `skipped`.
+
 ### O cache e o tempo
 
 O `npm ci` leva uns 8 minutos na máquina do dono, segundo o Orquestrador. No runner `ubuntu-24.04`, a T0.3 mediu, em
@@ -402,6 +430,43 @@ TLS, o storage, as duas peças tiradas do diff da produção e nenhuma migration
   liberada e o push. Depois, as duas versões no histórico, as quatro tabelas com RLS e o diff com todas as migrations
   vazio.
 
+### A rodada real: o esquema na produção
+
+Depois do merge da #63 (53d1edf), o push na `main` traria a migration nova e pararia no drift, sem o `repair`. O
+Orquestrador cancelou essa run (50540853820) antes da aprovação e disparou
+`gh workflow run deploy.yml --ref main -f repair_applied=20261219120000`, na run 50540925563.
+
+| Job | Início e fim (UTC) | Resultado |
+|---|---|---|
+| `build` | 21:18:18 a 21:18:46 | success |
+| `migrations` | 21:23:45 a 21:24:57, depois da aprovação do dono | success, em 1 min 12 s |
+| `pages` | 21:25:00 a 21:25:08 | success |
+| `smoke` | 21:25:10 a 21:25:15 | success |
+
+O log do `migrations`, em ordem:
+
+1. O `migration list` mostrou `20261219120000` e `20261219165712` com o `remote` vazio.
+2. "Version 20261219120000 is the oldest pending migration".
+3. A sombra aplicou a `20261219120000` e deu "No schema changes found".
+4. "Repaired migration history: [20261219120000] => applied".
+5. O dry-run listou só a `20261219165712_championship_schema.sql`.
+6. "No pending migration drops or deletes data".
+7. "Applying migration 20261219165712_championship_schema.sql..." e "Finished supabase db push."
+
+A conferência da produção, de fora, com a chave publicável, às 21:25 UTC:
+
+| O quê | Resultado |
+|---|---|
+| `GET` em `championships`, `drivers`, `stages` e `race_results` | 200 e `[]` |
+| O `Date` na resposta 200, com o `Origin` do Pages | Vem, e o `access-control-expose-headers` inclui `Date` |
+| `POST` anônimo em `championships` | 401, com o `42501` "permission denied for table championships" |
+| `GET` sem `apikey` | 401 |
+| Objeto inexistente no `driver-photos`, pela URL pública | "Object not found" (`NoSuchKey`). Um bucket inexistente dá `NoSuchBucket` |
+| Upload anônimo no `driver-photos` | Recusado: "new row violates row-level security policy" |
+
+A tabela `supabase_migrations.schema_migrations` não está na API pública. As duas versões no histórico vêm do log do
+job: o `repair` registrou a `20261219120000`, e o push aplicou a `20261219165712`. A tag `v0.2.1` está no 53d1edf.
+
 ### A primeira migration
 
 O plano da Fase 1 diz que ela não tem release, e que a `main` recebe a Fase 1 junto com a Fase 2. Com o caminho (b),
@@ -431,7 +496,8 @@ Por isso:
   metade disso. O plano roda **uma vez por dia**, com `cron: '17 9 * * *'` (9h17 UTC, 6h17 em Brasília). A folga cobre
   rodadas que o GitHub atrasa ou pula sob carga, que se concentram na virada da hora.
 - `workflow_dispatch` para rodar à mão.
-- `permissions: {}`, sem checkout e sem action. O job `read-production` tem dois passos:
+- `permissions: {}`, sem checkout e sem action. O job roda com `shell: bash`, que dá `pipefail`, como o `migrations`
+  depois do hotfix 2. O job `read-production` tem dois passos:
   - confere que as duas variáveis existem, com uma mensagem clara se faltar uma;
   - faz o `GET ${{ vars.SUPABASE_URL }}/rest/v1/championships?select=id&limit=1`, com a chave publicável no cabeçalho
     `apikey`, e falha se a resposta não for 200 com uma lista JSON. A documentação manda a chave publicável no
@@ -441,10 +507,21 @@ Por isso:
 - Rodada agendada vermelha manda aviso a quem mexeu por último no `cron`, que é a conta do dono. O keep-alive vira
   também o alarme do projeto pausado.
 - O agendamento roda na branch padrão, a `develop`. O arquivo vale assim que entra nela, sem esperar release.
-- A tabela `championships` só chega à produção na release `v0.2.0` (DD-045). Por isso a PR da T1.4 fica em rascunho e
-  entra logo depois dela, com as variáveis criadas. Antes disso, cada rodada daria vermelho.
-- Até lá, o projeto, criado em 19/12/2026 e sem requisição, deve pausar por volta de 26/12 (achado A-012). O dono o
-  reativa no painel antes da `v0.2.0`. A documentação diz que um projeto pausado pode ser restaurado durante 1 ano.
+- A tabela `championships` chegou à produção na run 50540925563, a da `v0.2.1`. Antes, cada rodada daria vermelho, e
+  por isso a PR da T1.4 esperou em rascunho.
+
+Medido na produção em 19/12/2026, com o mesmo `curl --fail` do job: a chave publicável dá 200 e `[]`, e uma chave
+errada dá 401, com o `curl` saindo em 22.
+
+A prova no runner (run 50543246934) rodou numa sonda temporária, que saiu da branch antes do merge. Ela roda os passos
+do `keep-alive.yml` tirados do próprio arquivo, com o shell que ele define e as variáveis do repositório:
+
+- com a chave publicável: os dois passos passam, e a rodada fica verde;
+- com uma chave errada: as 4 tentativas do `curl` dão 401, e o passo da leitura cai com exit 22. A rodada fica
+  vermelha, que é o alarme.
+
+O `workflow_dispatch` e o `schedule` só valem para o arquivo que está na branch padrão. Por isso, a rodada manual do
+próprio workflow e a primeira agendada se conferem depois do merge.
 
 ### Os 60 dias (achado A-007)
 
@@ -461,6 +538,120 @@ O que se faz:
    confere que o `keep-alive.yml` não está como `disabled_inactivity`. A conferência entra no `docs/ESTADO.md`. Se
    estiver desligado, o comando que liga de novo é o `gh workflow enable keep-alive.yml`.
 4. Se pausar mesmo assim, o dono reativa no painel, e o app mostra o cache enquanto isso (ADR-0005).
+
+## O roteiro nos celulares do dono (T2.7)
+
+Em 19/12/2026, antes da `v1.0.0`, o dono fez o roteiro do `.claude/rules/testes.md` nos celulares dele. Ele escolheu,
+com o Orquestrador, um túnel temporário da Cloudflare e os dados do seed do banco local. A produção não foi tocada.
+
+O que se montou, nada disso em commit:
+
+- Um worktree de prova, sem branch, no 1275f68. O build de prova pede `/rest/v1/` na própria origem
+  (`supabaseUrl: ''`), com a chave publicável local. O `dataGroup` ganhou o padrão relativo `/rest/v1/**`, para a
+  leitura entrar no cache. Assim, o build não depende do endereço do túnel, que muda a cada subida.
+- Um servidor de prova em Node, só em `127.0.0.1`. Ele serve o build em `/copa-kart-metal/`, como o Pages, e repassa ao
+  banco local só o `GET` em `/rest/v1/`, fora o `rpc/`. Ele troca o `apikey` pela chave publicável local e apaga o
+  `Authorization` do cliente. Qualquer outro método dá 405, e qualquer outro caminho dá 404.
+- O `cloudflared` 2026.12.2, do release oficial do GitHub da Cloudflare, com o SHA-256 conferido, rodando da pasta
+  temporária, sem instalar nada. O quick tunnel dá um endereço `*.trycloudflare.com` aleatório.
+
+O que se mediu antes de passar o endereço ao dono:
+
+- No navegador com o perfil Pixel 7:
+  - o Chrome não aponta erro de instalação;
+  - no modo avião, a classificação aparece com "Sem internet. Mostrando os dados de 19/12, 19:19.";
+  - o aviso "Nova versão disponível" aparece, e o "Atualizar" carrega a versão nova;
+  - o `POST` dá 405.
+- Pelo túnel, de fora: o app e o `GET` dão 200; o `POST` dá 405; o `/auth/v1/` e o `/storage/v1/` dão 404.
+- Um `Authorization: Bearer` forjado pelo túnel dá 200 com os dados anônimos. O mesmo token direto no banco local dá
+  401 (`PGRST301`). Isso prova que o servidor apaga o cabeçalho.
+
+Uma nota de método: com uma sessão CDP aberta antes do `setOffline` do Playwright, o aviso de sem internet não
+apareceu. Com a sessão CDP no fim, ou sem ela, ele aparece. O e2e do projeto não abre sessão CDP.
+
+O resultado:
+
+| Passo | Android | iPhone |
+|---|---|---|
+| 1 e 2. Instalar e abrir pelo ícone | Sem a barra do navegador | Conferido pelo dono, sem print |
+| 3. Modo avião | As quatro telas com "Sem internet. Mostrando os dados de 19/12, 19:28." | Conferido pelo dono, sem print |
+| 4. Versão nova | "Nova versão disponível" e o "Atualizar" | Conferido pelo dono, sem print |
+| 5. Do lançamento ao celular | Cerca de 5 s, medido pelo dono | |
+
+A versão nova foi um segundo build, que muda só o `appData` do `ngsw-config.json`. Ela entrou às 23:26:39 UTC, no mesmo
+endereço. No log do servidor, depois disso, vieram 6 pedidos do `ngsw.json`, 2 do `ngsw-worker.js`, o `index.html` e
+as quatro tabelas de novo.
+
+O passo 5 tem uma lacuna: o dono não disse se os 5 s foram com o app aberto ou fechado. O plano pede os dois. A
+medida que vai para o guia do admin se refaz depois da `v1.0.0`, no app publicado e com os dados da produção, na T3.2
+ou na T3.5.
+
+Os prints estão em `docs/images/`:
+
+| Tela | Arquivo |
+|---|---|
+| Início, sem internet | `t27-android-inicio.jpeg` |
+| Classificação Geral, sem internet | `t27-android-classificacao-geral.jpeg` |
+| Classificação Por etapa, sem internet | `t27-android-classificacao-por-etapa.jpeg` |
+| Etapas, sem internet | `t27-android-etapas.jpeg` |
+| Regras, a tabela, sem internet | `t27-android-regras.jpeg` |
+| Regras, o texto, sem internet | `t27-android-regras-texto.jpeg` |
+| Nova versão disponível | `t27-android-nova-versao.jpeg` |
+
+No fim, o túnel e o servidor foram parados pelo PID, e o worktree de prova saiu.
+
+## O check do fechamento
+
+O pedido do dono é que toda PR feche com a limpeza e os docs em dia (DD-058). O `.github/workflows/fechamento.yml` cobra
+isso no CI, com o job `fechamento`. Ele roda em toda PR, para qualquer base, release e hotfix incluídos. Roda de novo
+quando a PR é aberta, editada, recebe commit ou é reaberta. Por isso, corrigir o corpo da PR já basta para ele rodar de
+novo.
+
+Ele falha quando:
+
+1. a seção `## Fechamento` (ou `###`) do corpo falta, não tem item, ou tem item sem marcar que não termina com "não se
+   aplica: <motivo>";
+2. a PR muda `apps/` ou `packages/` sem mudar o `docs/ROADMAP.md`, e o corpo não tem "ROADMAP: não se aplica:
+   <motivo>". Vale para a `chore` e para a refeita do Dependabot;
+3. a PR muda `apps/web/src/app/features/`, `ui/` ou `layout/` sem mudar o `README.md` nem o `docs/images/`, e o corpo
+   não tem "README: não se aplica: <motivo>".
+
+O motivo não pode ser vazio. As três regras leem o corpo sem os comentários `<!-- -->`, porque o comentário do
+template cita a forma das dispensas e não pode valer como uma delas. Um item de exemplo dentro de comentário também não
+conta.
+
+A regra 1 lê o corpo igual ao hook que confere a criação da PR (`.claude/hooks/pr-fechamento.mjs`, DD-059):
+
+- o título é `##` ou `###`, e pode ter texto depois de "Fechamento";
+- a seção acaba no próximo título de nível 1 a 3;
+- o item começa com `-` ou com `*`;
+- "não se aplica" vale sem diferença de maiúscula, e com ou sem til.
+
+O que passa no hook passa na regra 1. As regras 2 e 3 olham o diff, que o hook não vê.
+
+### Por que `pull_request_target`
+
+- Com `pull_request`, a PR roda a versão do workflow que ela mesma traz. Uma PR poderia afrouxar o check e passar nele.
+- Com `pull_request_target`, vale sempre o workflow da base. O preço é que a PR que cria ou muda o check não roda a
+  versão nova. A prova dela vem com PRs de teste, depois do merge.
+- O `pull_request_target` roda com o token da base, então o job nunca faz checkout nem roda código da PR:
+  - o corpo chega por `env`, sem interpolar no script;
+  - a lista de arquivos vem da API, `GET /pulls/<n>/files?per_page=100` com `--paginate`, contando o nome antigo dos
+    renomeados;
+  - as permissões são só `contents: read` e `pull-requests: read`;
+  - nenhum texto do corpo vira comando de workflow, porque toda linha que o job escreve começa com texto fixo.
+
+### A prova antes do merge
+
+- Um harness roda o passo das regras como o runner: num contêiner `ubuntu:24.04`, com mawk 1.3.4, grep 3.11, bash 5.2
+  e perl 5.38, e `bash --noprofile --norc -eo pipefail`, `LANG=C.UTF-8` e sem as variáveis de agente.
+- 19 PRs de exemplo, vermelha e verde para cada regra e cada dispensa: 19 certas.
+  - um corpo com `$(touch ...)`, crase e `::error::` não executou nada;
+  - a dispensa só dentro do comentário não valeu.
+- 19 corpos rodados no hook e na regra 1: decisão igual em todos.
+- Depois que o hook e a regra 1 passaram a tirar os comentários (#97 e a PR seguinte): 27 corpos, decisão igual em
+  todos. Entram aí o item aberto dentro de comentário, a seção inteira dentro de comentário, o comentário que não
+  fecha, dois comentários na mesma linha, o motivo só dentro de comentário, e o template real cru e todo marcado.
 
 ## A saída de emergência do service worker
 

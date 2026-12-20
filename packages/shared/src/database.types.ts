@@ -125,6 +125,52 @@ export type Database = {
           },
         ];
       };
+      stage_entries: {
+        Row: {
+          championship_id: number;
+          confirmed: boolean;
+          created_at: string;
+          driver_id: number;
+          id: number;
+          stage_id: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          championship_id: number;
+          confirmed?: boolean;
+          created_at?: string;
+          driver_id: number;
+          id?: never;
+          stage_id: number;
+          updated_at?: string;
+        };
+        Update: {
+          championship_id?: number;
+          confirmed?: boolean;
+          created_at?: string;
+          driver_id?: number;
+          id?: never;
+          stage_id?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'stage_entries_driver_same_championship_fkey';
+            columns: ['driver_id', 'championship_id'];
+            isOneToOne: false;
+            referencedRelation: 'drivers';
+            referencedColumns: ['id', 'championship_id'];
+          },
+          {
+            foreignKeyName: 'stage_entries_stage_same_championship_fkey';
+            columns: ['stage_id', 'championship_id'];
+            isOneToOne: false;
+            referencedRelation: 'stages';
+            referencedColumns: ['id', 'championship_id'];
+          },
+        ];
+      };
       stages: {
         Row: {
           championship_id: number;

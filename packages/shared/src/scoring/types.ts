@@ -39,12 +39,21 @@ export interface StandingsInput {
   readonly results: readonly RaceResultInput[];
 }
 
-export interface StageScore {
+export type StageParticipation = 'completed' | 'not-completed' | 'absent';
+
+export interface ScoredStage {
   readonly stageNumber: number;
   readonly isFinal: boolean;
+  readonly participation: StageParticipation;
+  readonly position: number | null;
+  readonly pole: boolean;
+  readonly fastestLap: boolean;
   readonly positionPoints: number;
   readonly bonusPoints: number;
   readonly total: number;
+}
+
+export interface StageScore extends ScoredStage {
   readonly discarded: boolean;
 }
 

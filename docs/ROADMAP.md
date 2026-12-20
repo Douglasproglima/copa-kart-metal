@@ -32,9 +32,9 @@ Plano: `docs/plano/fase-0-esqueleto.md`.
 - [x] T0.3 · O CI e o Dependabot · DevOps · #28 · 19/12/2026
 - [x] T0.5 · A publicação no GitHub Pages · DevOps · #26 · 19/12/2026
 - [x] T0.6 · O README da Fase 0 e o `LICENSE` · Desenvolvedor · #37 · 19/12/2026
-- [ ] Criar o projeto de produção no Supabase · dono
-- [ ] Ligar os checks no ruleset e a fonte do Pages · Orquestrador
-- [ ] Release `v0.1.0`, com o ok do dono · Orquestrador
+- [x] Criar o projeto de produção no Supabase · dono · 19/12/2026
+- [x] Ligar os checks no ruleset e a fonte do Pages · Orquestrador · 19/12/2026
+- [x] Release `v0.1.0`, com o ok do dono · Orquestrador · #38 · 19/12/2026
 
 ## Fase 1: o banco, a apuração e a produção (meta 30/12/2026)
 
@@ -43,11 +43,11 @@ Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 - [x] T1.0 · As regras de arquitetura no lint e na cobertura · Desenvolvedor · #31 · 19/12/2026
 - [x] T1.1 · O esquema com campeonatos · Desenvolvedor · #39 · 19/12/2026
 - [x] T1.2 · A apuração em `packages/shared` · Desenvolvedor · #42 · 19/12/2026
-- [ ] O projeto de produção, o Environment `supabase-production` com o secret, e a integração nativa desconectada · dono
-- [ ] T1.3 · O job `migrations` e o banco de produção · DevOps
+- [x] O projeto de produção, o Environment `supabase-production` com o secret, e a integração nativa desconectada · dono · 19/12/2026
+- [x] T1.3 · O job `migrations` e o banco de produção · DevOps · #44, #55, #57 e #63 · 19/12/2026
 - [ ] T1.4 · O keep-alive · DevOps
 - [x] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor · #45 · 19/12/2026
-- [ ] Release `v0.2.0`, que leva o esquema à produção, com o ok do dono · Orquestrador
+- [x] Release `v0.2.0`, com o ok do dono, e o esquema na produção com a tag `v0.2.1` (#55, #57 e #63) · Orquestrador · #51 · 19/12/2026
 
 ## Fase 2: as quatro telas e a v1.0.0 (meta 08/01/2027)
 
@@ -56,13 +56,22 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] Plano da Fase 2 · Planejador · #11 · 19/12/2026
 - [x] O e2e do CI com o Supabase local · DevOps · #34 · 19/12/2026
 - [x] T2.1 · Os dados no app · Desenvolvedor · #41 e #48 · 19/12/2026
-- [ ] T2.2 · O casco do app, com o brasão e os avisos de PWA · Desenvolvedor
-- [ ] T2.5 · A tela Etapas · Desenvolvedor
-- [ ] T2.3 · A tela Início · Desenvolvedor
-- [ ] T2.4 · A tela Classificação · Desenvolvedor
-- [ ] T2.6 · A tela Regras · Desenvolvedor
-- [ ] T2.7 · O roteiro no Android e no iPhone de verdade · dono
+- [x] T2.2 · O casco do app, com o brasão e os avisos de PWA · Desenvolvedor · #47 #53 #62 · 19/12/2026
+- [x] T2.5 · A tela Etapas · Desenvolvedor · #65 · 19/12/2026
+- [x] T2.3 · A tela Início · Desenvolvedor · #56 · 19/12/2026
+- [x] T2.4 · A tela Classificação · Desenvolvedor · #52 · 19/12/2026
+- [x] T2.6 · A tela Regras · Desenvolvedor · #62 · 19/12/2026
+- [x] T2.7 · O roteiro no Android e no iPhone de verdade · dono · #81 · 19/12/2026
+- [x] A abertura animada e o ícone `any` com o brasão (DD-054), com o roteiro no aparelho, porque muda o manifesto ·
+  Desenvolvedor · #84 · 19/12/2026
 - [ ] T2.8 · O README da Fase 2 · Desenvolvedor
+- [x] U1 · O Início mostra o nome do campeonato cadastrado, e não um texto fixo (DD-056) · Desenvolvedor · #93 · 19/12/2026
+- [x] U4 · O detalhe do piloto mostra a posição e o bônus de cada etapa (DD-056) · Desenvolvedor · #91 · 19/12/2026
+- [x] U7 · O selo do peso fica cinza na etapa cancelada (DD-056) · Desenvolvedor · #100 · 19/12/2026
+- [x] A3 · A versão `1.0.0` nos `package.json` (DD-056) · Desenvolvedor · #86 · 19/12/2026
+- [ ] U11 · O brasão da abertura bem maior, com a imagem refeita para o tamanho novo (DD-060). Protótipo:
+  https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR · Desenvolvedor
+- [x] T2.9 · Os pilotos confirmados da próxima etapa, sujeitos a alteração (DD-061) · Desenvolvedor · #104 · 19/12/2026
 - [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
 
 ## Fase 3: a primeira etapa de verdade (16/01/2027)
@@ -86,6 +95,32 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
 - [ ] O ADR da importação: de onde vem o dado, onde a chave secreta roda e como o nome real vira apelido · Planejador
 - [ ] O plano da fase · Planejador
 
+## Fora das fases do app
+
+- [ ] Site de divulgação, no repositório `Douglasproglima/copa-kart-metal-site`, com o botão "Instalar" que leva ao
+  app (DD-055) · Site
+
+## Ajustes depois da v1.0
+
+- [ ] Abaixo de 320 px de largura (200% de zoom sobre 390 px dá 195 px), o selo do peso cobre o título do card da
+  etapa. Fica abaixo do piso de 320 px do ADR-0007. A medida da sessão auxiliar não achou defeito em 320 px nem em
+  1280 px a 200% · Desenvolvedor
+
+Da auditoria de UX e UI da `develop`, antes da `v1.0.0` (DD-056):
+
+- [ ] U2 · Um mini-pódio no Início, útil depois da Etapa 1 · Desenvolvedor
+- [ ] U3 · Explicar o "Descarte ativo" na própria tela, ou ligar o selo à seção da tela Regras · Desenvolvedor
+- [ ] U5 · O card "Próxima corrida" da Classificação ocupa espaço demais · Desenvolvedor
+- [ ] U6 · As cores do pódio na aba Por etapa, e "na última etapa" junto dos bônus da Geral · Desenvolvedor
+- [ ] U8 · O número grande e o título "Etapa N" repetem a mesma informação · Desenvolvedor
+- [ ] D2 · Tokens sem uso saem ou viram reserva anotada no `tokens.css`. Candidatos: `danger-strong`,
+  `duration-base`, `font-size-display`, `radius-lg`, `radius-full`, `shadow-amber-glow`, `text-muted` e `z-toast` ·
+  Desenvolvedor, com o Planejador no `design-system.md`
+- [ ] D3 e D4 · Tokens para o `letter-spacing: 0.06em`, que se repete, e para os tamanhos `1.5rem`, `12rem` e
+  `2.125rem` · Desenvolvedor, com o Planejador no `design-system.md`
+- [ ] D5 · O Stylelint também barra `rgb`, `rgba`, `hsl`, cor por nome e `font-size` em px · Desenvolvedor
+- [ ] T1 · Otimizar o `icon-maskable-512.png`, de 427 KB, com a margem de segurança do maskable · Desenvolvedor
+
 ## Mudanças no roadmap
 
 | Data | O que mudou | Por quê |
@@ -100,3 +135,7 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
 | 19/12/2026 | A seção "Depois da v1.0 (evoluções)" virou a Fase 4, Integração com o Kartódromo de Betim, começando por um estudo. | O dono confirmou que a integração é uma fase futura, depois da v1.0 (DD-034). |
 | 19/12/2026 | A T0.3, a T0.5, a T1.3 e a T1.4 passaram do Desenvolvedor para a sessão DevOps. | O dono abriu a sessão `DEVOPS-KART-METAL` para o deploy e a integração (DD-039). |
 | 19/12/2026 | A Fase 1 ganhou a release `v0.2.0`, e a T1.3 passou a entregar o job `migrations` do `deploy.yml`. | O dono aceitou o caminho do ADR-0011: o esquema vai à produção por release, com a aprovação dele no Environment (DD-043 e DD-045). |
+| 19/12/2026 | Entrou a seção "Ajustes depois da v1.0", com o selo do peso abaixo de 320 px. | A auditoria de acessibilidade antes da v1.0 achou o caso abaixo do piso do ADR-0007. |
+| 19/12/2026 | A Fase 2 ganhou a abertura animada antes da `v1.0.0`. | O dono decidiu que ela entra na `v1.0.0` (DD-054). |
+| 19/12/2026 | Entrou a seção "Fora das fases do app", com o site de divulgação. | O dono abriu a sessão do site, num repositório próprio (DD-055). |
+| 19/12/2026 | Entraram U1, U4, U7 e A3 antes da `v1.0.0`, e nove itens da auditoria de UX e UI em "Ajustes depois da v1.0". | O dono decidiu, com a auditoria na mão, o que entra na `v1.0.0` (DD-056). |

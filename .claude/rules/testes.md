@@ -57,6 +57,9 @@ worktree. Um `db:stop` de uma sessão derrubou o banco no meio da prova de outra
 - Acessibilidade com `@axe-core/playwright` em cada tela, em 390x844, no tema escuro, que é o único. Bloqueia contraste
   e violação `critical`. O resto entra na PR como aviso.
 - Cada tela também em 320 px de largura, sem rolagem horizontal.
+- O zoom de 200% se mede de três jeitos: 1280 px com zoom de 200%, a fonte padrão em 32 px pelo `Page.setFontSizes` do
+  CDP (só no Chromium), e 320 px. O `font-size` forçado no `html` não serve, porque as media queries em rem não
+  acompanham (`.claude/rules/design-system.md`).
 - `test-results/` e `playwright-report/` ficam no `.gitignore` e saem depois de lidos.
 
 ## O roteiro no aparelho de verdade
@@ -79,6 +82,9 @@ A PR traz um print de cada passo. Leitura de código, `curl` e teste unitário n
   `git worktree remove --force <caminho>`, como diz o `.claude/rules/limpeza.md`. Sem apagar as junctions, o `remove`
   deixa o `node_modules` no disco. Se sobrar a pasta, quem criou a apaga (DD-036). Um clone numa pasta temporária já
   deixou 491 MB presos.
+- **O que roda no GitHub Actions se prova no runner.** Ou num script que imita ele: sem as variáveis de agente do Claude
+  Code (`CLAUDECODE`, `AI_AGENT`) e com o shell que o YAML define. O Supabase CLI muda a saída quando detecta um agente,
+  e o passo sem `shell: bash` roda sem `pipefail`. Os dois hotfixes da `v0.2.0` vieram disso (ADR-0011, #55 e #57).
 - **Nenhum "passou" sem o comando rodado agora.** A PR cita o comando e a saída. Número dito de memória já saiu errado
   antes.
 - **Correção nasce do vermelho.** O teste da correção roda e falha antes do conserto, e a PR mostra o vermelho e o verde.

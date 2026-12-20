@@ -73,3 +73,11 @@ select
   completed and finish_position = stage_number as fastest_lap,
   case when driver_number = 5 then null else driver_number end as kart_number
 from ranked;
+
+insert into public.stage_entries (championship_id, stage_id, driver_id, confirmed)
+select stages.championship_id, stages.id, drivers.id, substring(drivers.nickname from '\d+')::integer <> 18
+from public.stages
+join public.championships on championships.id = stages.championship_id and championships.is_current
+join public.drivers on drivers.championship_id = stages.championship_id
+where stages.stage_number = 5
+  and substring(drivers.nickname from '\d+')::integer <= 22;

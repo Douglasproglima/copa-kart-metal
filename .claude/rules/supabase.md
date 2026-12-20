@@ -13,6 +13,9 @@
   `supabase/migrations/`.
 - O admin muda **dado** pelo painel (Table Editor). **Esquema** nunca muda pelo painel. Se mudou, `npx supabase db diff`
   captura a diferença numa migration antes de qualquer outra coisa.
+- O mesmo vale para o que o próprio Supabase cria por fora, como a RLS automática da criação do projeto. A peça entra
+  por migration, igual à produção, e a produção a marca como aplicada com a aprovação do dono (DD-051). Apagar a peça
+  na produção ou abrir exceção na trava de drift não são caminhos.
 - `supabase/seed.sql` tem pilotos e etapas fictícios. Nome de amigo de verdade não entra no repositório, porque ele é
   público.
 
@@ -23,7 +26,8 @@
   pelo painel, que entra com um papel que ignora a RLS.
 - **View criada com `security_invoker = true`.** Sem isso, a view roda com o dono dela e passa por cima da RLS das tabelas
   que lê.
-- Função com `security definer` só com motivo escrito no ADR.
+- Função com `security definer` só com motivo escrito no ADR. A única hoje é a `rls_auto_enable()`, que veio do
+  Supabase (ADR-0011, DD-051).
 
 ## Os testes do banco
 

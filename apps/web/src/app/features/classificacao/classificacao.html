@@ -1,0 +1,109 @@
+<h1 class="title">Classificação</h1>
+
+@let state = store.state();
+@if (state.status === 'loading') {
+  <ckm-skeleton [lines]="6" />
+} @else if (state.status === 'error') {
+  <ckm-error-state [reason]="state.error === 'paused' ? 'paused' : 'unknown'" (retry)="store.load()" />
+} @else if (state.snapshot.championship === null) {
+  <ckm-empty-state
+    heading="Ainda sem campeonato"
+    text="Assim que o campeonato começar, a classificação aparece aqui."
+  />
+} @else if (standings(); as general) {
+  <ckm-segmented-tabs label="Tipo de classificação" [tabs]="tabs" [(selected)]="selectedTab" />
+
+  @if (nextStage(); as next) {
+    <section class="next ckm-steel-card" aria-label="Próxima corrida">
+      <div>
+        <p class="next__label">Próxima corrida</p>
+        <p class="next__title">{{ next.title }} · {{ next.when }}</p>
+      </div>
+      <ckm-weight-badge [weightTenths]="next.weightTenths" [isFinal]="next.isFinal" />
+    </section>
+  }
+
+  @if (isTab('general')) {
+    <div role="tabpanel" id="panel-general" aria-labelledby="tab-general">
+      @if (general.discardActive) {
+        <p class="discard"><ckm-discard-badge /></p>
+      }
+      <ol class="list">
+        @for (row of general.rows; track row.driverId) {
+          <li>
+            <ckm-ranking-row
+              [position]="row.position"
+              [tied]="row.tied"
+              [change]="row.change"
+              [nickname]="row.nickname"
+              [points]="row.total"
+              [bonuses]="bonusesOf(row)"
+              [expanded]="expandedDriverId() === row.driverId"
+              (toggled)="toggle(row.driverId)"
+            >
+              <ul class="stage-points">
+                @for (score of row.stageScores; track score.stageNumber) {
+                  <li class="stage-points__line" [class.stage-points__discarded]="score.discarded">
+                    <span class="stage-points__text">{{ stageLine(score) }}</span>
+                    @if (score.pole) {
+                      <span class="stage-points__bonus">{{ poleLabel }}</span>
+                    }
+                    @if (score.fastestLap) {
+                      <span class="stage-points__bonus">{{ fastestLapLabel }}</span>
+                    }
+                    @if (score.discarded) {
+                      <span class="stage-points__tag">(descartada)</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </ckm-ranking-row>
+          </li>
+        }
+      </ol>
+    </div>
+  } @else {
+    <div role="tabpanel" id="panel-by-stage" aria-labelledby="tab-by-stage">
+      <label class="stage-choice">
+        <span class="stage-choice__label">Etapa</span>
+        <select
+          #stageSelect
+          class="stage-choice__select"
+          [value]="stageNumber()"
+          (change)="chooseStage(stageSelect.value)"
+        >
+          @for (stage of finishedStages(); track stage.id) {
+            <option [value]="stage.stageNumber" [selected]="stage.stageNumber === stageNumber()">
+              {{ stage.title }}
+            </option>
+          }
+        </select>
+      </label>
+      <ol class="list">
+        @for (row of stageRows(); track row.driverId) {
+          <li class="stage-row ckm-steel-card">
+            <span class="stage-row__position ckm-num">{{ row.position === null ? '' : row.position + 'º' }}</span>
+            <span class="stage-row__identity">
+              <span class="stage-row__nickname">{{ row.nickname }}</span>
+              @if (row.position === null) {
+                <span class="stage-row__missing">Não completou</span>
+              }
+              @if (row.pole) {
+                <span class="stage-row__bonus">{{ poleLabel }}</span>
+              }
+              @if (row.fastestLap) {
+                <span class="stage-row__bonus">{{ fastestLapLabel }}</span>
+              }
+            </span>
+            <span class="stage-row__points ckm-num">{{ row.points }} <span class="stage-row__unit">pts</span></span>
+          </li>
+        }
+      </ol>
+    </div>
+  }
+} @else {
+  <ckm-empty-state
+    heading="A classificação chega com a primeira etapa"
+    text="Depois da primeira corrida, os pontos dos pilotos aparecem aqui."
+  />
+}
