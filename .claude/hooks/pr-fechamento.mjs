@@ -5,6 +5,7 @@ const FECHAMENTO_HEADING = /(?:^|["'])[ \t]*#{2,3}[ \t]+Fechamento\b.*$/im;
 const NEXT_HEADING = /^#{1,3}\s/m;
 const CHECKBOX_ITEM = /^\s*[-*]\s+\[([ xX])\]/;
 const NOT_APPLICABLE = /n[ãa]o se aplica:\s*\S/i;
+const HTML_COMMENT = /<!--[\s\S]*?-->/g;
 const PR_CREATE = /(?:^|[;&|(\n]|\$\()\s*gh\s+pr\s+create\b/;
 const BODY_FILE = /(?:--body-file|-F)(?:\s+|=)(?:"([^"]*)"|'([^']*)'|(\S+))/;
 const INLINE_BODY = /(?:--body|-b)(?:\s|=)/;
@@ -70,7 +71,7 @@ if (typeof toolInput.command === 'string') {
   body = toolInput.body ?? '';
 }
 
-const section = fechamentoSection(body);
+const section = fechamentoSection(body.replace(HTML_COMMENT, ''));
 if (section === undefined) deny('O corpo da PR não tem a seção "Fechamento".');
 const problems = problemsIn(section);
 if (problems.length > 0) deny(`O fechamento está incompleto: ${problems.join('; ')}.`);
