@@ -32,7 +32,7 @@ export class RaceResultService {
   }
 }
 
-function toRaceResult(row: RaceResultRow): RaceResult {
+export function toRaceResult(row: RaceResultRow): RaceResult {
   return {
     stageId: row.stage_id,
     driverId: row.driver_id,

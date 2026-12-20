@@ -12,7 +12,7 @@ export interface Driver {
   readonly drawOrder: number | null;
 }
 
-type DriverRow = Pick<Tables<'drivers'>, 'id' | 'nickname' | 'first_name' | 'photo_path' | 'draw_order'>;
+export type DriverRow = Pick<Tables<'drivers'>, 'id' | 'nickname' | 'first_name' | 'photo_path' | 'draw_order'>;
 
 @Injectable({ providedIn: 'root' })
 export class DriverService {
@@ -37,7 +37,7 @@ function toNameParts({ nickname, first_name: firstName }: DriverRow): DriverName
   throw new Error('The driver has neither a nickname nor a first name');
 }
 
-function toDriver(row: DriverRow): Driver {
+export function toDriver(row: DriverRow): Driver {
   return {
     id: row.id,
     name: driverName(toNameParts(row)),
