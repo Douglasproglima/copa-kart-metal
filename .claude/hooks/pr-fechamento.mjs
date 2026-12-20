@@ -5,7 +5,7 @@ const FECHAMENTO_HEADING = /(?:^|["'])[ \t]*#{2,3}[ \t]+Fechamento\b.*$/im;
 const NEXT_HEADING = /^#{1,3}\s/m;
 const CHECKBOX_ITEM = /^\s*[-*]\s+\[([ xX])\]/;
 const NOT_APPLICABLE = /n[ãa]o se aplica:\s*\S/i;
-const PR_CREATE = /\bgh\s+pr\s+create\b/;
+const PR_CREATE = /(?:^|[;&|(\n]|\$\()\s*gh\s+pr\s+create\b/;
 const BODY_FILE = /(?:--body-file|-F)(?:\s+|=)(?:"([^"]*)"|'([^']*)'|(\S+))/;
 const INLINE_BODY = /(?:--body|-b)(?:\s|=)/;
 
@@ -35,7 +35,9 @@ function bodyFromShellCommand(command, cwd) {
     try {
       return readFileSync(fullPath, 'utf8');
     } catch {
-      deny(`O hook não conseguiu ler o --body-file "${path}".`);
+      deny(
+        `O hook não conseguiu ler o --body-file "${path}". Ele roda antes do comando: escreva o arquivo numa chamada anterior.`,
+      );
     }
   }
   if (INLINE_BODY.test(command)) return command;
