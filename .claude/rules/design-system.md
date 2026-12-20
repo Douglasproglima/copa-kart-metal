@@ -213,8 +213,8 @@ Entrou com o V1 (#181, DD-076). A lógica mora no casco, em `apps/web/src/app/la
 - `name`: o nome do piloto, como sai do `driverName` de `packages/shared/src/format/` (DD-067). "Apelido (Nome)",
   ou só o apelido, ou só o primeiro nome. Nunca o sobrenome. Nome longo quebra a linha, sem cortar.
 - `points`: inteiro, com o sufixo "pts".
-- `bonuses`: "Pole +2" e "Volta + rápida +2", em `--ckm-accent` (DD-029). Na Geral, são os da última etapa concluída
-  (DD-031).
+- `bonuses`: "Pole +2" e "Volta mais rápida +2", em `--ckm-accent` (DD-029, com o texto do U12, DD-065). Na Geral,
+  são os da última etapa concluída (DD-031).
 - Selo: "empate". O "Descarte ativo" não vai na linha (DD-030).
 - Na `standings`, tocar na linha abre, na própria lista, os pontos do piloto em cada etapa, com a descartada riscada
   (DD-032). A tela diz se está aberta pela entrada `expanded` e ouve o toque pela saída `toggled`.

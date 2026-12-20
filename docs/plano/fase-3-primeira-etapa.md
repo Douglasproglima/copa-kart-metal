@@ -7,8 +7,8 @@ diferente.
 Começa com a release `v1.0.0` na `main` (Fase 2), prevista para 08/01/2027. O dia 16/01 não depende do app: se ele não
 estiver pronto, vale o plano B, no fim deste arquivo.
 
-Em 20/12/2026, a `v1.0.0` já saiu (#109), e a produção está na `v1.2.0` (#191). A T3.1 está feita. A próxima é a
-T3.2.
+Em 20/12/2026, a `v1.0.0` já saiu (#109), e a produção está na `v1.2.0` (#191). A T3.1 e a T3.2 estão feitas, a
+T3.2 com a ressalva do fim da seção dela. A próxima é a T3.3.
 
 Quase tudo aqui é trabalho fora do código, do dono e do Orquestrador. A única mudança de código prevista é um hotfix, se
 a etapa de verdade mostrar um defeito.
@@ -89,7 +89,7 @@ Os passos, cada um com o passo do guia que ele treina:
 
 O que o app tem de mostrar no passo 6:
 
-- na Classificação, aba Geral, os pontos da coluna "Pontos esperados" do Anexo A, com "Volta + rápida +2" no
+- na Classificação, aba Geral, os pontos da coluna "Pontos esperados" do Anexo A, com "Volta mais rápida +2" no
   Piloto A e "Pole +2" no Piloto F;
 - na aba Por etapa, a mesma ordem, e o Piloto G sem posição, com "Não terminou";
 - no Início, o card "Pódio até agora", com "Depois da Etapa 1": o Piloto C no 1º, o Piloto A no 2º e o Piloto F no
@@ -101,6 +101,20 @@ Pronto quando:
   etapa mostram o que diz a lista acima;
 - o dono mediu quanto tempo levou para lançar a folha;
 - o relatório lista cada passo do guia que travou. O Orquestrador leva ao Desenvolvedor o que precisar mudar no README
+  antes de 16/01.
+
+Feita em 20/12/2026, com uma ressalva. Quem lançou foi o Orquestrador, e não o dono, a pedido dele, que estava fora
+de casa.
+
+- O lançamento foi pelo SQL, na ordem do roteiro. O app foi conferido no Chromium, em 390x844.
+- Bateu tudo o que a lista acima pede: a contagem em 0/0/0 antes do lançamento, os pontos do Anexo A com os dois
+  bônus, o Piloto G com "Não terminou", o pódio "Depois da Etapa 1" e a Etapa 2 como a próxima. A tela Etapas
+  mostrou "Vencedor: Piloto C".
+- O banco recusou o que o guia diz que ele recusa: o segundo campeonato atual, a volta mais rápida de quem não
+  completou, a posição repetida, a segunda pole e a posição de quem não completou.
+- O `npm start` estava quebrado no ng serve e foi corrigido na #195.
+- A ressalva: ninguém usou o Studio. O tempo do dono e os passos do guia que travam não foram medidos. O guia do
+  Studio continua treinado só pelos prints do README. Se o dono quiser, ele repete os passos 1 a 5 pelo Studio
   antes de 16/01.
 
 ## T3.3 · A divulgação
@@ -231,7 +245,7 @@ melhor entre os pilotos da Copa é do Piloto F: a pole é do Piloto F (DD-040).
 
 O que se lança e o que o app tem de mostrar, com peso 1,0:
 
-| Piloto | Posição na Copa | Completou | Pole | Volta + rápida | Base | Pontos esperados |
+| Piloto | Posição na Copa | Completou | Pole | Volta mais rápida | Base | Pontos esperados |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Piloto C | 1 | sim | | | 35 | 35 |
 | Piloto A | 2 | sim | | sim | 32 | 34 |
@@ -247,6 +261,6 @@ O que se lança e o que o app tem de mostrar, com peso 1,0:
 Uma linha por piloto da Copa. Pontos = base da posição × peso, arredondado com o 0,5 para cima, mais os bônus
 (`docs/plano/regulamento.md`). Na Etapa 1, de peso 1,0, os pontos são a base mais os bônus.
 
-| Piloto | Posição na Copa | Base | × peso | Pole (+2) | Volta + rápida (+2) | Pontos | No app | Confere |
+| Piloto | Posição na Copa | Base | × peso | Pole (+2) | Volta mais rápida (+2) | Pontos | No app | Confere |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | | | | | | | | | |

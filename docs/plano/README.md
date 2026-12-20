@@ -26,7 +26,7 @@ O prazo do dono: as quatro telas no ar antes de 10/01/2027. A Etapa 1 é em 16/0
 | 0 | [O esqueleto publicado](fase-0-esqueleto.md): monorepo, CI, Supabase local, tela vazia no GitHub Pages, release `v0.1.0` | 23/12/2026 | Feita, com a `v0.1.0` (#38) |
 | 1 | [O banco, a apuração e a produção](fase-1-banco-e-apuracao.md): campeonatos, apuração em `packages/shared`, banco de produção e keep-alive | 30/12/2026 | Feita, com a `v0.2.0` (#51) |
 | 2 | [As quatro telas e a v1.0.0](fase-2-telas.md): os dados no app, o casco, as quatro telas, o PWA nos aparelhos e a release `v1.0.0` | 08/01/2027 | Publicada na `v1.0.0` (#109). Falta a T2.8, o README da fase |
-| 3 | [A primeira etapa de verdade](fase-3-primeira-etapa.md): o cadastro, o ensaio, a divulgação, o dia da corrida, a conferência e o plano B | 16/01/2027 | Em andamento: a T3.1 está feita, e a próxima é a T3.2 |
+| 3 | [A primeira etapa de verdade](fase-3-primeira-etapa.md): o cadastro, o ensaio, a divulgação, o dia da corrida, a conferência e o plano B | 16/01/2027 | Em andamento: a T3.1 e a T3.2 estão feitas, e a próxima é a T3.3 |
 | 4 | Integração com o Kartódromo de Betim, começando por um estudo (DD-034) | depois da v1.0 | A estudar |
 | v1.1.0 | [Os ajustes da auditoria de UX](v1.1.0-ajustes.md): o pódio no Início, a Classificação, o descarte explicado, o card da etapa, os tokens e os textos simples | | Publicada (#158) |
 | v1.2.0 | [Os efeitos visuais e o resto da segunda auditoria](v1.2.0.md): os efeitos votados pelo dono no protótipo, e os achados A-028 a A-048 | | Publicada (#191) |
