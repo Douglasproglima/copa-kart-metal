@@ -45,7 +45,7 @@ Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 - [x] T1.2 · A apuração em `packages/shared` · Desenvolvedor · #42 · 19/12/2026
 - [x] O projeto de produção, o Environment `supabase-production` com o secret, e a integração nativa desconectada · dono · 19/12/2026
 - [x] T1.3 · O job `migrations` e o banco de produção · DevOps · #44, #55, #57 e #63 · 19/12/2026
-- [ ] T1.4 · O keep-alive · DevOps
+- [x] T1.4 · O keep-alive · DevOps · #151 e #172 · 20/12/2026. A primeira rodada agendada, run 50656925677, verde e com HTTP 200
 - [x] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor · #45 · 19/12/2026
 - [x] Release `v0.2.0`, com o ok do dono, e o esquema na produção com a tag `v0.2.1` (#55, #57 e #63) · Orquestrador · #51 · 19/12/2026
 

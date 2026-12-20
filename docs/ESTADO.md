@@ -14,8 +14,9 @@ Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é s
 - **Banco de produção:** a migration do `first_name` aplicada pela release (run 50647993576, com o clique do dono). O
   campeonato de 2027 tem 30 pilotos com o apelido e ainda sem o primeiro nome, as 7 etapas no Kartódromo de Betim, com
   a Etapa 1 em 16/01/2027 às 18:00, e os 28 confirmados da Etapa 1.
-- **Keep-alive:** o cron-job.org lê a produção às 4h e às 16h UTC (DD-072). O schedule do GitHub não cria nenhuma run
-  neste repositório nem no do site (sonda #139). O `keep-alive.yml` fica esperando ele voltar.
+- **Keep-alive:** o cron-job.org lê a produção às 4h e às 16h UTC (DD-072). O schedule do GitHub voltou a criar run,
+  com atraso de horas: a primeira do `keep-alive.yml` saiu às 17h29 UTC de 20/12, verde (run 50656925677), e fechou a
+  T1.4. Ele é a segunda leitura. A sonda saiu na #172.
 - **Última release:** `v1.1.0`, no merge commit 5caacb5 da `main` (#158), com a tag e o Release. A `v1.0.1` foi
   absorvida por ela. A `v1.0.0` está no b7c741e.
 - **Site de divulgação:** no ar em https://douglasproglima.github.io/copa-kart-metal-site/ (DD-055), com a `main`
@@ -44,15 +45,17 @@ Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é s
 
 | Tarefa | Sessão | PR |
 |---|---|---|
-| O design-system do Q5, com o pódio com empate e o erro de dado | Planejador | #159 |
-| O protótipo dos efeitos visuais da `v1.2.0`, E1 a E6, à espera do voto do dono | Planejador | não se aplica |
-| Os prints da `v1.1.0` no site de divulgação | Site | a abrir |
+| U13, o pódio com empate na opção D (DD-075) | Desenvolvedor | #171 |
+| O protótipo dos efeitos visuais da `v1.2.0`, E1 a E6, à espera do voto do dono. O fogo dos olhos saiu | Planejador | não se aplica |
+
+Já na `develop` para a `v1.2.0`: o R1 (#165), o R2 com a data num formato só (#163, DD-074) e os nomes reais fora do
+repositório (#164, #166, A-045).
 
 ## O caminho até a v1.2.0
 
-1. O voto do dono no protótipo dos efeitos.
-2. A DD e o plano da `v1.2.0`, com os achados de severidade baixa da segunda auditoria.
-3. As tarefas divididas entre os dois Desenvolvedores, uma beta e a release.
+1. O voto do dono nos efeitos E1 (escapamentos) a E6.
+2. A DD dos efeitos e as tarefas divididas entre os dois Desenvolvedores.
+3. Uma beta e a release.
 
 ## Bloqueios
 
@@ -60,9 +63,8 @@ Nenhum.
 
 ## O que espera o dono
 
-- Lançar o primeiro nome dos 30 pilotos pelo Table Editor e rodar o Pages do site depois.
-- Votar no protótipo dos efeitos da `v1.2.0` (E1 a E6).
-- O print do histórico do cron-job.org com o 200, que fecha a T1.4.
+- Rodar o script dos primeiros nomes no SQL Editor de produção e o Pages do site depois.
+- Votar nos efeitos da `v1.2.0`: E1 (escapamentos) a E6.
 - Marcar no painel os dois confirmados que faltam na Etapa 1, quando o grupo fechar.
 - Até 11/01/2027: o horário da tomada de tempo e a volta mais rápida do DC (Fase 3, "A confirmar").
 
@@ -77,6 +79,7 @@ Nenhum.
 - DD-055: a sessão `SITE-COPA-KART-METAL` cuida do site de divulgação, num repositório próprio.
 - DD-056: a triagem da auditoria de UX. DD-057: a abertura de 4 s. DD-058: o fechamento obrigatório.
 - DD-063 a DD-073: a `v1.1.0`, os textos simples, o nome do piloto, a cópia à mão, o cron-job.org e o Q5.
+- DD-074: a data com a hora num formato só. DD-075: o pódio com empate em etiqueta e lista.
 - DD-106 e DD-107: o fluxo mais rápido.
 - DD-060: o brasão maior. DD-061: os pilotos confirmados por etapa, sujeitos a alteração. DD-062: toda mudança de tela
   passa por um protótipo que o dono aprova.
@@ -104,5 +107,5 @@ Nenhum.
 | Variáveis do repositório | `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` |
 | Projeto de produção | ref `xndueknsmytkbqqvrlqr`, plano Free, sem a integração nativa do GitHub (DD-044) |
 | Banco local | Portas 15320 a 15323, compartilhado entre as sessões |
-| Keep-alive | O cron-job.org, às 4h e às 16h UTC (DD-072), com aviso de falha ao dono. O `keep-alive.yml` do GitHub fica no repositório, sem rodar |
+| Keep-alive | O cron-job.org, às 4h e às 16h UTC (DD-072), com aviso de falha ao dono. O `keep-alive.yml` do GitHub é a segunda leitura, e o schedule roda com atraso de horas |
 | Merge automático | Ligado no repositório (DD-106), usado só na `develop` |
