@@ -1,10 +1,9 @@
+import { FIRST_PLACE } from '@copa-kart-metal/shared';
 import type { ChampionshipSnapshot } from '../../state/championship-store';
 import { confirmedDriversOf } from '../../state/confirmed-drivers';
 import { toStageCardView, type StageCardView } from '../../ui/stage-card/stage-card';
 
 type Snapshot = Pick<ChampionshipSnapshot, 'stages' | 'drivers' | 'results' | 'entries'>;
-
-const WINNING_POSITION = 1;
 
 export function toStageCards(snapshot: Snapshot, nextStageId?: number): StageCardView[] {
   const { stages, drivers, results } = snapshot;
@@ -12,7 +11,7 @@ export function toStageCards(snapshot: Snapshot, nextStageId?: number): StageCar
   const nameByDriverId = new Map(drivers.map((driver) => [driver.id, driver.name]));
   const winnerByStageId = new Map(
     results
-      .filter((result) => result.completed && result.finishPosition === WINNING_POSITION)
+      .filter((result) => result.completed && result.finishPosition === FIRST_PLACE)
       .map((result) => [result.stageId, nameByDriverId.get(result.driverId) ?? null]),
   );
   return ordered.map((stage) =>

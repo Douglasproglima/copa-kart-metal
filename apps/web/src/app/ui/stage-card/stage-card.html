@@ -1,6 +1,6 @@
 <article
   class="card ckm-steel-card"
-  [class.ckm-steel-card--active]="highlighted()"
+  [class.ckm-steel-card--active]="stage().isNext"
   [class.card--cancelled]="stage().status === 'cancelled'"
 >
   <span class="card__number ckm-num" aria-hidden="true">{{ stage().number }}</span>

@@ -1,7 +1,7 @@
-import { stagePoints } from '@copa-kart-metal/shared';
+import { stagePoints, type StageStatus } from '@copa-kart-metal/shared';
 
 export interface WeightedStage {
-  readonly status: string;
+  readonly status: StageStatus;
   readonly weightTenths: number;
   readonly isFinal: boolean;
 }

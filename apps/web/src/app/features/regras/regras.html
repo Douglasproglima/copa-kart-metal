@@ -79,7 +79,7 @@
   <p>
     Cada posição tem uma pontuação base. Na etapa, a base é multiplicada pelo peso da etapa. Se der número quebrado,
     arredonda: de meio ponto para cima sobe, abaixo de meio ponto desce. Por exemplo, 52,5 vira 53. A tabela acima já
-    mostra a conta feita. Quem termina a corrida ganha pelo menos 1 ponto.
+    mostra a conta feita. Quem termina a corrida ganha pelo menos {{ minimumBasePoints }}.
   </p>
   <p>
     Quem falta ou não termina a corrida não ganha pontos de posição. Quem é desclassificado fica em último entre os
@@ -90,8 +90,8 @@
 <section class="rule" aria-labelledby="bonus-title">
   <h2 id="bonus-title" class="section-title">Bônus</h2>
   <ul>
-    <li>Pole position, a melhor volta na tomada de tempo: +{{ poleBonus }} pontos, mesmo sem terminar a corrida.</li>
-    <li>Volta mais rápida da corrida: +{{ fastestLapBonus }} pontos, só para quem termina a corrida.</li>
+    <li>Pole position, a melhor volta na tomada de tempo: +{{ poleBonus }}, mesmo sem terminar a corrida.</li>
+    <li>Volta mais rápida da corrida: +{{ fastestLapBonus }}, só para quem termina a corrida.</li>
     <li>Dá para ganhar os dois bônus na mesma corrida. O bônus não é multiplicado pelo peso da etapa.</li>
   </ul>
 </section>
@@ -110,8 +110,8 @@
     </li>
     <li>Etapa cancelada não entra na conta.</li>
     <li>
-      O descarte só começa depois de {{ minimumFinishedStages }} etapas feitas, sem contar a Final. Antes disso, todas
-      as etapas somam.
+      O descarte só começa depois de {{ minimumFinishedStages }}, sem contar a Final. Antes disso, todas as etapas
+      somam.
     </li>
   </ul>
 </section>
