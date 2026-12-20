@@ -15,11 +15,12 @@ describe('ErrorState', () => {
     expect(element().textContent).toContain('Confira a conexão');
   });
 
-  it('says in plain words that the server is sleeping when the project is paused', async () => {
+  it('says in plain words that the data are down when the project is paused', async () => {
     fixture.componentRef.setInput('reason', 'paused');
     await fixture.whenStable();
-    expect(element().textContent).toContain('O servidor está dormindo');
-    expect(element().textContent).toContain('Tente de novo em instantes');
+    expect(element().querySelector('h2')?.textContent).toBe('Os dados do campeonato estão fora do ar agora.');
+    expect(element().querySelector('p')?.textContent).toBe('Tente de novo mais tarde.');
+    expect(element().textContent).not.toContain('dormindo');
   });
 
   it('emits retry when the button is pressed', () => {

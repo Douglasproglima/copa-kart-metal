@@ -8,6 +8,7 @@ const readySnapshot = (
   entries: ChampionshipSnapshot['entries'] = [],
 ): ChampionshipState => ({
   status: 'ready',
+  source: 'supabase',
   updatedAt: new Date(),
   snapshot: {
     championship: { id: 2, name: 'Copa Exemplo' },
@@ -74,7 +75,7 @@ describe('Etapas', () => {
 
   it('says the server is sleeping when the project is paused, and loads again on retry', async () => {
     await show({ status: 'error', error: 'paused' });
-    expect(text()).toContain('O servidor está dormindo');
+    expect(text()).toContain('Os dados do campeonato estão fora do ar agora');
     element().querySelector('button')?.click();
     expect(load).toHaveBeenCalledOnce();
   });
@@ -93,6 +94,7 @@ describe('Etapas', () => {
   it('shows the empty state when there is no current championship', async () => {
     await show({
       status: 'ready',
+      source: 'supabase',
       updatedAt: new Date(),
       snapshot: { championship: null, stages: [], drivers: [], results: [], entries: [] },
     });

@@ -37,7 +37,7 @@ export class StageService {
   }
 }
 
-function toStage(row: StageRow): Stage {
+export function toStage(row: StageRow): Stage {
   return {
     id: row.id,
     stageNumber: row.stage_number,

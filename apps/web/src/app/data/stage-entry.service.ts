@@ -26,7 +26,7 @@ export class StageEntryService {
   }
 }
 
-function toStageEntry(row: StageEntryRow): StageEntry {
+export function toStageEntry(row: StageEntryRow): StageEntry {
   return {
     stageId: row.stage_id,
     driverId: row.driver_id,

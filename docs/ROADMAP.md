@@ -125,7 +125,7 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 - [ ] S1 · O site publica, duas vezes por dia, uma cópia das tabelas públicas junto com as páginas dele (ADR-0012) ·
   Site
 - [x] P1 · O piloto com apelido e primeiro nome, na tela como "Apelido (Nome)" (DD-067) · Desenvolvedor · #130 · 20/12/2026
-- [ ] F1 · Com o Supabase fora do ar, o app mostra a cópia e diz de quando ela é (ADR-0012, DD-066) · Desenvolvedor
+- [x] F1 · Com o Supabase fora do ar, o app mostra a cópia e diz de quando ela é (ADR-0012, DD-066) · Desenvolvedor · #136 · 20/12/2026
 - [x] T2 · O `npm run icons` (`scripts/generate-icons.mjs`) não desfaz a #125. Hoje ele regrava o
   `icon-maskable-512.png` em RGB, com 427 KB. Ou o script grava o PNG indexado, ou ele deixa de regravar o maskable.
   Pronto quando, numa árvore limpa, o `npm run icons` não deixa o arquivo acima de 100 KB · Desenvolvedor · #132 · 20/12/2026

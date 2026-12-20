@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { computeStandings, type Standings, type StandingsInput } from '@copa-kart-metal/shared';
-import { catchError, forkJoin, map, Observable, of, Subscription, switchMap } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, Subscription, switchMap, throwError } from 'rxjs';
+import { ChampionshipCopyService } from '../data/championship-copy.service';
 import { Championship, ChampionshipService } from '../data/championship.service';
 import { DriverService } from '../data/driver.service';
 import { RaceResultService } from '../data/race-result.service';
@@ -19,11 +20,19 @@ export type LoadError = 'network' | 'paused' | 'server';
 export type ChampionshipState =
   | { readonly status: 'loading' }
   | { readonly status: 'error'; readonly error: LoadError }
-  | { readonly status: 'ready'; readonly snapshot: ChampionshipSnapshot; readonly updatedAt: Date };
+  | {
+      readonly status: 'ready';
+      readonly snapshot: ChampionshipSnapshot;
+      readonly updatedAt: Date;
+      readonly source: DataSource;
+    };
+
+export type DataSource = 'supabase' | 'copy';
 
 interface LoadedSnapshot {
   readonly snapshot: ChampionshipSnapshot;
   readonly updatedAt: Date;
+  readonly source: DataSource;
 }
 
 const LOADING: ChampionshipState = { status: 'loading' };
@@ -52,6 +61,7 @@ export class ChampionshipStore {
   private readonly stages = inject(StageService);
   private readonly results = inject(RaceResultService);
   private readonly entries = inject(StageEntryService);
+  private readonly copy = inject(ChampionshipCopyService);
 
   private readonly currentState = signal<ChampionshipState>(LOADING);
   private loading: Subscription | undefined;
@@ -90,14 +100,23 @@ export class ChampionshipStore {
     this.started = true;
     this.loading?.unsubscribe();
     this.currentState.set(LOADING);
-    this.loading = this.fetchSnapshot().subscribe({
-      next: ({ snapshot, updatedAt }) => {
-        this.currentState.set({ status: 'ready', snapshot, updatedAt });
-      },
-      error: (error: unknown) => {
-        this.currentState.set({ status: 'error', error: toLoadError(error) });
-      },
-    });
+    this.loading = this.fetchSnapshot()
+      .pipe(catchError((error: unknown) => this.readTheCopy(error)))
+      .subscribe({
+        next: ({ snapshot, updatedAt, source }) => {
+          this.currentState.set({ status: 'ready', snapshot, updatedAt, source });
+        },
+        error: (error: unknown) => {
+          this.currentState.set({ status: 'error', error: toLoadError(error) });
+        },
+      });
+  }
+
+  private readTheCopy(databaseError: unknown): Observable<LoadedSnapshot> {
+    return this.copy.fetch().pipe(
+      map(({ generatedAt, ...data }) => ({ snapshot: data, updatedAt: generatedAt, source: 'copy' as const })),
+      catchError(() => throwError(() => databaseError)),
+    );
   }
 
   private fetchSnapshot(): Observable<LoadedSnapshot> {
@@ -108,6 +127,7 @@ export class ChampionshipStore {
           return of({
             snapshot: { championship, stages: [], drivers: [], results: [], entries: [] },
             updatedAt: current.fetchedAt,
+            source: 'supabase' as const,
           });
         }
         return forkJoin({
@@ -127,6 +147,7 @@ export class ChampionshipStore {
             updatedAt: oldest(
               [current, stages, drivers, results, entries].flatMap((fetched) => fetched?.fetchedAt ?? []),
             ),
+            source: 'supabase' as const,
           })),
         );
       }),
