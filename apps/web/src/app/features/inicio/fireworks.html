@@ -1,0 +1,17 @@
+@for (burst of bursts; track burst.left) {
+  <span
+    class="burst"
+    [style.left]="burst.left"
+    [style.top]="burst.top"
+    [style.animation-delay.ms]="startMilliseconds + burst.delayMilliseconds"
+  >
+    @for (particle of burst.particles; track $index) {
+      <i
+        class="particle particle--{{ particle.color }}"
+        [style.--particle-angle]="particle.angle"
+        [style.--particle-distance]="particle.distance"
+        [style.animation-delay.ms]="startMilliseconds + burst.delayMilliseconds"
+      ></i>
+    }
+  </span>
+}

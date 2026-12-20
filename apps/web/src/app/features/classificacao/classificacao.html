@@ -25,8 +25,8 @@
     </section>
   }
 
-  @if (isTab('general')) {
-    <div role="tabpanel" id="panel-general" aria-labelledby="tab-general">
+  @if (isTab(tabIds.general)) {
+    <div role="tabpanel" [id]="panelElementId(tabIds.general)" [attr.aria-labelledby]="tabElementId(tabIds.general)">
       @if (general.discardActive) {
         <p class="discard"><ckm-discard-badge /></p>
       }
@@ -34,8 +34,8 @@
         <p class="bonus-source">Os bônus são da última corrida, a {{ latest.title }}.</p>
       }
       <ol class="list">
-        @for (row of general.rows; track row.driverId) {
-          <li>
+        @for (row of general.rows; track row.driverId; let position = $index) {
+          <li [style.--ckm-row-index]="position">
             <ckm-ranking-row
               [position]="row.position"
               [tied]="row.tied"
@@ -50,11 +50,8 @@
                 @for (score of row.stageScores; track score.stageNumber) {
                   <li class="stage-points__line" [class.stage-points__discarded]="score.discarded">
                     <span class="stage-points__text">{{ stageLine(score) }}</span>
-                    @if (score.pole) {
-                      <span class="stage-points__bonus">{{ poleLabel }}</span>
-                    }
-                    @if (score.fastestLap) {
-                      <span class="stage-points__bonus">{{ fastestLapLabel }}</span>
+                    @for (label of bonusesOfScore(score); track label) {
+                      <span class="stage-points__bonus">{{ label }}</span>
                     }
                     @if (score.discarded) {
                       <span class="stage-points__tag">(descartada, não soma)</span>
@@ -68,7 +65,7 @@
       </ol>
     </div>
   } @else {
-    <div role="tabpanel" id="panel-by-stage" aria-labelledby="tab-by-stage">
+    <div role="tabpanel" [id]="panelElementId(tabIds.byStage)" [attr.aria-labelledby]="tabElementId(tabIds.byStage)">
       <ckm-stage-ranking-tab
         [stages]="finishedStages()"
         [chosenStageNumber]="shownStageNumber()"

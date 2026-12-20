@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import type { LoadError } from '@copa-kart-metal/shared';
 import { Button } from '../button/button';
 
-export type ErrorReason = 'network' | 'server' | 'paused' | 'invalid-data';
-
-const messages: Record<ErrorReason, { heading: string; text: string }> = {
+const messagesByReason: Record<LoadError, { heading: string; text: string }> = {
   paused: {
     heading: 'Os dados do campeonato estão fora do ar agora.',
     text: 'Tente de novo mais tarde.',
@@ -30,7 +29,7 @@ const messages: Record<ErrorReason, { heading: string; text: string }> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ErrorState {
-  readonly reason = input.required<ErrorReason>();
+  readonly reason = input.required<LoadError>();
   readonly retry = output();
-  protected readonly message = computed(() => messages[this.reason()]);
+  protected readonly message = computed(() => messagesByReason[this.reason()]);
 }

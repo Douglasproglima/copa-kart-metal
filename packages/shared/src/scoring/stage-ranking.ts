@@ -1,4 +1,5 @@
 import { NOT_COMPLETED_RANK } from './constants';
+import { compareNames } from './name-order';
 import { scoreStage } from './stage-score';
 import type { DriverInput, RaceResultInput, StageInput, StageParticipation, StandingsInput } from './types';
 
@@ -29,7 +30,7 @@ function completedFirst(first: StageRankingRow, second: StageRankingRow): number
   return (
     (first.position ?? NOT_COMPLETED_RANK) - (second.position ?? NOT_COMPLETED_RANK) ||
     second.points - first.points ||
-    first.name.localeCompare(second.name, 'pt-BR')
+    compareNames(first.name, second.name)
   );
 }
 

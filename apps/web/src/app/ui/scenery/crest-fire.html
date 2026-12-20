@@ -1,0 +1,60 @@
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient
+      [attr.id]="outerFlameId"
+      cx="0"
+      cy="0"
+      r="1"
+      gradientTransform="translate(0.5 0.8) scale(0.48 0.58)"
+    >
+      <stop offset="0" stop-color="#fffbe6" />
+      <stop offset=".1" stop-color="#fffbe6" />
+      <stop offset=".22" stop-color="#ffd34d" />
+      <stop offset=".4" stop-color="#ff9a1f" />
+      <stop offset=".58" stop-color="#ff5a1f" />
+      <stop offset=".74" stop-color="#ff3c0a" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient
+      [attr.id]="coreFlameId"
+      cx="0"
+      cy="0"
+      r="1"
+      gradientTransform="translate(0.5 0.82) scale(0.45 0.55)"
+    >
+      <stop offset="0" stop-color="#fff" />
+      <stop offset=".14" stop-color="#fff" />
+      <stop offset=".3" stop-color="#fff1a8" />
+      <stop offset=".52" stop-color="#ffc23a" />
+      <stop offset=".72" stop-color="#ff961e" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+</svg>
+@for (flame of flames; track $index) {
+  <svg
+    class="flame"
+    viewBox="0 0 100 100"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    focusable="false"
+    [style.--flame-x]="flame.x + '%'"
+    [style.--flame-y]="flame.y + '%'"
+    [style.--flame-width]="flame.width + '%'"
+    [style.--flame-height]="flame.height + '%'"
+    [style.--flame-angle]="flame.angle + 'deg'"
+    [style.--flame-cycle]="flame.cycleSeconds + 's'"
+    [style.--flame-delay]="flame.delaySeconds + 's'"
+  >
+    <rect width="100" height="100" [attr.fill]="'url(#' + (flame.core ? coreFlameId : outerFlameId) + ')'" />
+  </svg>
+}
+@for (spark of sparks; track $index) {
+  <span
+    class="spark"
+    aria-hidden="true"
+    [style.--spark-x]="spark.x + '%'"
+    [style.--spark-y]="spark.y + '%'"
+    [style.--spark-cycle]="spark.cycleSeconds + 's'"
+    [style.--spark-delay]="spark.delaySeconds + 's'"
+    [style.--spark-drift]="spark.drift"
+  ></span>
+}

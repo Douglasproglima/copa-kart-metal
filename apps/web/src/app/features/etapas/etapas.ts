@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import type { LoadError } from '@copa-kart-metal/shared';
 import { ChampionshipStore } from '../../state/championship-store';
 import { EmptyState } from '../../ui/empty-state/empty-state';
-import { ErrorReason, ErrorState } from '../../ui/error-state/error-state';
+import { ErrorState } from '../../ui/error-state/error-state';
 import { Skeleton } from '../../ui/skeleton/skeleton';
 import { StageCard, StageCardView } from '../../ui/stage-card/stage-card';
 import { toStageCards } from './stage-cards';
 
 type StagesView =
   | { readonly kind: 'loading' }
-  | { readonly kind: 'error'; readonly reason: ErrorReason }
+  | { readonly kind: 'error'; readonly reason: LoadError }
   | { readonly kind: 'no-championship' }
   | { readonly kind: 'no-stages' }
   | { readonly kind: 'stages'; readonly cards: readonly StageCardView[] };

@@ -45,7 +45,7 @@ Plano: `docs/plano/fase-1-banco-e-apuracao.md`, que entra com a D2b.
 - [x] T1.2 · A apuração em `packages/shared` · Desenvolvedor · #42 · 19/12/2026
 - [x] O projeto de produção, o Environment `supabase-production` com o secret, e a integração nativa desconectada · dono · 19/12/2026
 - [x] T1.3 · O job `migrations` e o banco de produção · DevOps · #44, #55, #57 e #63 · 19/12/2026
-- [ ] T1.4 · O keep-alive · DevOps
+- [x] T1.4 · O keep-alive · DevOps · #151 e #172 · 20/12/2026. A primeira rodada agendada, run 50656925677, verde e com HTTP 200
 - [x] T1.5 · O README da Fase 1, com o guia do admin · Desenvolvedor · #45 · 19/12/2026
 - [x] Release `v0.2.0`, com o ok do dono, e o esquema na produção com a tag `v0.2.1` (#55, #57 e #63) · Orquestrador · #51 · 19/12/2026
 
@@ -142,7 +142,27 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 - [x] Q5b · "Campeões do campeonato" sempre no fim, com ou sem Final, e o pódio com um degrau por posição e o
   selo "empate" (DD-073) · Desenvolvedor · #154 · 20/12/2026
 - [x] Q4 · As Etapas, o card da etapa, a contagem e as Regras sem número mágico nem plural à mão · Desenvolvedor · #146 · 20/12/2026
-- [ ] Release `v1.1.0`, com o ok do dono · Orquestrador
+- [x] Release `v1.1.0`, com o ok do dono · Orquestrador · #158 · 20/12/2026
+
+## v1.2.0: os efeitos visuais e o resto da segunda auditoria
+
+Plano: `docs/plano/v1.2.0.md`. Os efeitos esperam o voto do dono no protótipo. O formato de "dia e hora" do R2 é
+"16/01 às 18:00" (DD-074).
+
+- [x] R1 · O domínio, os dados, a store, o Início e a Classificação sem o que a segunda auditoria achou (A-028, A-030,
+  A-031, A-033, A-036 a A-040, A-043 e A-044) · Desenvolvedor · #165 · 20/12/2026
+- [x] R2 · Um formato só de "dia e hora", as Etapas, as Regras e o CSS sem o que a segunda auditoria achou (A-029,
+  A-031, A-032, A-034, A-035, A-041 a A-044) · Desenvolvedor · #163 · 20/12/2026
+- [x] U13 · O pódio com empate e com a fonte grande: cada nome numa etiqueta e, com o card estreito, a lista
+  (A-046, A-047 e DD-075) · Desenvolvedor · #171 · 20/12/2026
+- [x] V1 · O contraste, a sombra, a inclinação ao tocar e a troca de tela (E5, E4 e E3, DD-076) · Desenvolvedor ·
+  #181 e #183 · 20/12/2026
+- [x] V2 · O fogo nos escapamentos e a pista na abertura (E1 e E6a, DD-076) · Auxiliar · #178 · 20/12/2026
+- [x] V3 · Os fogos dos campeões, os degraus subindo e a pista no Início (E2a, E2b e E6b, DD-076) · Auxiliar,
+  depois do U13, do V1 e do V2 · #180 · 20/12/2026
+- [ ] V4 · O brasão com o fogo na faixa do Início, no lugar do capacete, do troféu e da bandeira (mudança do E6b,
+  DD-078) · Auxiliar
+- [ ] Release `v1.2.0`, com o ok do dono · Orquestrador
 
 ## Mudanças no roadmap
 

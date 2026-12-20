@@ -10,6 +10,48 @@ const crestShareOfWidth = 0.75;
 const crestShareOfHeight = 0.6;
 const formerCrestCapInPixels = 22 * 16;
 const largeSystemFontInPixels = 32;
+const smallestSafeFlashCycleInMilliseconds = 1000 / 3;
+const fireDelayInMilliseconds = 600;
+const allowedMotionProperties = ['transform', 'opacity', 'offset', 'easing', 'composite', 'computedOffset'];
+const effectAnimationNames = [
+  'scenery-road',
+  'scenery-float',
+  'scenery-shade',
+  'splash-float',
+  'shade-shrink',
+
+  'flame-lick',
+  'spark-rise',
+  'fire-in',
+];
+
+interface AnimationReport {
+  readonly name: string;
+  readonly properties: string[];
+  readonly cycleInMilliseconds: number;
+  readonly delayInMilliseconds: number;
+  readonly alternates: boolean;
+}
+
+async function effectAnimations(page: Page): Promise<AnimationReport[]> {
+  return page.evaluate((names) => {
+    return document
+      .getAnimations()
+      .filter((animation): animation is CSSAnimation => animation instanceof CSSAnimation)
+      .filter((animation) => names.some((name) => animation.animationName.endsWith(name)))
+      .map((animation) => {
+        const effect = animation.effect as KeyframeEffect;
+        const timing = effect.getTiming();
+        return {
+          name: animation.animationName,
+          properties: [...new Set(effect.getKeyframes().flatMap((keyframe) => Object.keys(keyframe)))],
+          cycleInMilliseconds: Number(timing.duration),
+          delayInMilliseconds: Number(timing.delay),
+          alternates: timing.direction === 'alternate',
+        };
+      });
+  }, effectAnimationNames);
+}
 
 async function crestLayoutSize(page: Page): Promise<{ width: number; height: number }> {
   await expect(page.locator('.splash__crest-box')).toBeVisible();
@@ -52,8 +94,58 @@ test.describe('abertura animada', () => {
     expect(transform).toMatch(/^matrix3d\(/);
     await expect(page.locator('.splash__shine')).toBeVisible();
     await expect(page.locator('.splash__spark').first()).toBeAttached();
-    const perspective = await page.locator('.splash').evaluate((splash) => getComputedStyle(splash).perspective);
+    const perspective = await page.locator('.splash__scene').evaluate((scene) => getComputedStyle(scene).perspective);
     expect(perspective).not.toBe('none');
+  });
+
+  test('moves the fire, the track, the objects and the crest float only by transform and opacity', async ({ page }) => {
+    await page.goto('inicio', { waitUntil: 'commit' });
+    await expect(page.locator('.splash__stage')).toBeVisible();
+    await page.waitForTimeout(800);
+    const animations = await effectAnimations(page);
+    const names = new Set(animations.map((animation) => animation.name.replace(/^.*?(?=[a-z]+-[a-z]+$)/, '')));
+    expect([...names].sort()).toEqual([...effectAnimationNames].sort());
+    const forbidden = animations.flatMap((animation) =>
+      animation.properties.filter((property) => !allowedMotionProperties.includes(property)),
+    );
+    expect(forbidden).toEqual([]);
+  });
+
+  test('flashes at most 3 times a second: the shortest cycle of every effect is above a third of a second', async ({
+    page,
+  }) => {
+    await page.goto('inicio', { waitUntil: 'commit' });
+    await expect(page.locator('.splash__stage')).toBeVisible();
+    await page.waitForTimeout(800);
+    const animations = await effectAnimations(page);
+    const cycles = animations.map((animation) => animation.cycleInMilliseconds * (animation.alternates ? 2 : 1));
+    expect(Math.min(...cycles)).toBeGreaterThanOrEqual(smallestSafeFlashCycleInMilliseconds);
+  });
+
+  test('lights the fire 0.6 s after the crest, and shows the four objects and the track', async ({ page }) => {
+    await page.goto('inicio', { waitUntil: 'commit' });
+    await expect(page.locator('.splash__stage')).toBeVisible();
+    await page.waitForTimeout(800);
+    const fireIn = (await effectAnimations(page)).filter((animation) => animation.name.endsWith('fire-in'));
+    expect(fireIn.map((animation) => animation.delayInMilliseconds)).toEqual([fireDelayInMilliseconds]);
+    await expect(page.locator('.splash .flame')).toHaveCount(8);
+    await expect(page.locator('.splash ckm-scenery-object .object')).toHaveCount(4);
+    await expect(page.locator('.splash ckm-scenery-floor .track')).toBeVisible();
+  });
+
+  test('keeps the four objects inside the screen at 320px, with no horizontal scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('inicio', { waitUntil: 'commit' });
+    await expect(page.locator('.splash__stage')).toBeVisible();
+    await page.waitForTimeout(800);
+    const boxes = await page
+      .locator('.splash .object')
+      .evaluateAll((objects) => objects.map((object) => object.getBoundingClientRect().toJSON() as DOMRect));
+    expect(boxes).toHaveLength(4);
+    expect(boxes.every((box) => box.left >= 0 && box.right <= 320 && box.bottom <= 640)).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    ).toBe(true);
   });
 
   test('has no contrast or critical accessibility violations while it is up', async ({ page }) => {
@@ -154,6 +246,24 @@ test.describe('abertura para quem pede menos movimento', () => {
     await page.goto('inicio', { waitUntil: 'commit' });
     const { width } = await crestLayoutSize(page);
     expect(Math.abs(width - phoneViewport.width * crestShareOfWidth)).toBeLessThanOrEqual(1);
+  });
+
+  test('shows the flames, the objects and the track drawn and still', async ({ page }) => {
+    await page.setViewportSize(phoneViewport);
+    await page.route('**/chunk-*.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    await page.goto('inicio', { waitUntil: 'commit' });
+    await expect(page.getByRole('status', { name: 'Carregando' })).toBeVisible();
+    await expect(page.locator('.splash .flame')).toHaveCount(8);
+    await expect(page.locator('.splash .flame').first()).toBeVisible();
+    await expect(page.locator('.splash .object')).toHaveCount(4);
+    await expect(page.locator('.splash .track')).toBeVisible();
+    expect(await effectAnimations(page)).toEqual([]);
+    await expect(page.locator('.splash .spark').first()).toBeHidden();
+    const fireOpacity = await page.locator('.splash ckm-crest-fire').evaluate((fire) => getComputedStyle(fire).opacity);
+    expect(fireOpacity).toBe('1');
   });
 
   test('has no beam and no sparks to show', async ({ page }) => {

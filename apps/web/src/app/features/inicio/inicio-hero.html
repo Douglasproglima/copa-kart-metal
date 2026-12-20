@@ -1,0 +1,13 @@
+<div class="world" aria-hidden="true">
+  <ckm-scenery-floor />
+</div>
+<div class="stage" aria-hidden="true">
+  <div class="crest-box" [style.aspect-ratio]="crestRatio">
+    <img class="crest" [src]="crestPath" [attr.width]="crestWidth" [attr.height]="crestHeight" alt="" />
+    @if (fireLit()) {
+      <ckm-crest-fire />
+    }
+  </div>
+  <ckm-crest-shade />
+</div>
+<h1 class="title">{{ title() }}</h1>

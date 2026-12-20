@@ -14,8 +14,8 @@ const COPY_FILE = {
     { id: 2, name: 'Copa Exemplo 2027', is_current: true, ...timestamps },
   ],
   drivers: [
-    { id: 11, championship_id: 2, nickname: 'Luz', photo_path: null, draw_order: null, ...timestamps },
-    { id: 10, championship_id: 2, nickname: 'Gordinho', photo_path: null, draw_order: 1, ...timestamps },
+    { id: 11, championship_id: 2, nickname: 'Relâmpago', photo_path: null, draw_order: null, ...timestamps },
+    { id: 10, championship_id: 2, nickname: 'Dinamite', photo_path: null, draw_order: 1, ...timestamps },
     {
       id: 12,
       championship_id: 2,
@@ -136,13 +136,13 @@ describe('ChampionshipCopyService', () => {
       next: (copy) => (result.copy = copy),
       error: (error: unknown) => (result.failure = error),
     });
-    http.expectOne(environment.snapshotUrl).flush(body);
+    http.expectOne(environment.copyUrl).flush(body);
     return result;
   }
 
   it('reads the file at the URL of the environment, with no apikey, which only the database asks for', () => {
     service.fetch().subscribe();
-    const request = http.expectOne(environment.snapshotUrl);
+    const request = http.expectOne(environment.copyUrl);
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.has('apikey')).toBe(false);
     request.flush(COPY_FILE);
@@ -191,7 +191,7 @@ describe('ChampionshipCopyService', () => {
 
   it('writes the driver name the same way the screens do, also when the file has no first_name column yet', () => {
     const { copy } = read(COPY_FILE);
-    expect(copy?.drivers.map((driver) => driver.name)).toEqual(['Gordinho', 'Luz', 'Ana Paula']);
+    expect(copy?.drivers.map((driver) => driver.name)).toEqual(['Dinamite', 'Relâmpago', 'Ana Paula']);
   });
 
   it('has no championship and no list when no championship is the current one', () => {
@@ -230,7 +230,7 @@ describe('ChampionshipCopyService', () => {
   it('fails when the file does not come', () => {
     let failure: unknown;
     service.fetch().subscribe({ error: (error: unknown) => (failure = error) });
-    http.expectOne(environment.snapshotUrl).flush('not found', { status: 404, statusText: 'Not Found' });
+    http.expectOne(environment.copyUrl).flush('not found', { status: 404, statusText: 'Not Found' });
     expect(failure).toBeDefined();
   });
 });

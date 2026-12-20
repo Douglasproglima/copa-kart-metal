@@ -1,3 +1,5 @@
+import { compareNames } from '../scoring/name-order';
+
 export interface StageEntryInput {
   readonly stageId: string;
   readonly driverId: string;
@@ -15,8 +17,6 @@ export interface ConfirmedDrivers {
   readonly updatedAt: Date;
 }
 
-const nameOrder = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
-
 export function confirmedDriversOfStage(
   stageId: string,
   entries: readonly StageEntryInput[],
@@ -30,7 +30,7 @@ export function confirmedDriversOfStage(
   const names = stageEntries
     .filter((entry) => entry.confirmed)
     .flatMap((entry) => nameByDriverId.get(entry.driverId) ?? [])
-    .sort(nameOrder.compare);
+    .sort(compareNames);
   const lastChange = Math.max(...stageEntries.map((entry) => entry.updatedAt.getTime()));
   return { names, updatedAt: new Date(lastChange) };
 }

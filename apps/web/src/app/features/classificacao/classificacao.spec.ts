@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import type { StandingsInput } from '@copa-kart-metal/shared';
+import { pickFeaturedStage, standingsWithChange, type StandingsInput } from '@copa-kart-metal/shared';
 import { provideRouter } from '@angular/router';
 import { ChampionshipStore } from '../../state/championship-store';
 import { Classificacao } from './classificacao';
@@ -78,13 +78,12 @@ describe('Classificacao', () => {
   async function open(state: StoreState, input: StandingsInput | null, next: StoreStage | null): Promise<HTMLElement> {
     const stages = state.status === 'ready' ? state.snapshot.stages : [];
     const finished = stages.filter((stage) => stage.status === 'finished');
-    const undated =
-      next === null ? stages.find((stage) => stage.status === 'upcoming' && stage.startsAt === null) : null;
     const store = {
       state: signal(state),
       standingsInput: signal(input),
       nextStage: signal(next),
-      undatedStage: signal(undated ?? null),
+      featuredStage: signal(pickFeaturedStage(stages)),
+      standingsWithChange: signal(input !== null && finished.length > 0 ? standingsWithChange(input) : null),
       lastFinishedStage: signal(finished.sort((first, second) => second.stageNumber - first.stageNumber).at(0) ?? null),
       load,
       ensureLoaded,

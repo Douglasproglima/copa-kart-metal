@@ -1,13 +1,20 @@
-<div class="tabs" role="tablist" [attr.aria-label]="label()">
+<div
+  class="tabs"
+  role="tablist"
+  [attr.aria-label]="label()"
+  [style.--ckm-tab-count]="tabs().length"
+  [style.--ckm-tab-index]="selectedIndex()"
+>
+  <span class="indicator" aria-hidden="true"></span>
   @for (tab of tabs(); track tab.id) {
     <button
       type="button"
       role="tab"
       class="tab"
       [class.tab--selected]="tab.id === selected()"
-      [id]="'tab-' + tab.id"
+      [id]="tabElementId(tab.id)"
       [attr.aria-selected]="tab.id === selected()"
-      [attr.aria-controls]="'panel-' + tab.id"
+      [attr.aria-controls]="panelElementId(tab.id)"
       (click)="selected.set(tab.id)"
     >
       {{ tab.label }}

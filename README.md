@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/tela-inicio.png" alt="Tela Início, com a próxima corrida, a contagem regressiva, os pilotos confirmados e o pódio até agora" width="200">
+  <img src="docs/images/tela-inicio.png" alt="Tela Início, com o brasão com fogo sobre a pista, a próxima corrida, a contagem regressiva, os pilotos confirmados e o pódio até agora" width="200">
   <img src="docs/images/tela-classificacao.png" alt="Tela Classificação, aba Geral, com a variação de posição e os bônus" width="200">
   <img src="docs/images/etapas-390x844.png" alt="Tela Etapas, com o cartão de cada etapa" width="200">
   <img src="docs/images/regras-390x844.png" alt="Tela Regras, com a tabela de pontos por peso" width="200">
@@ -37,25 +37,26 @@ edição.
 
 O app tem quatro telas, na barra inferior:
 
-- **Início:** o nome do campeonato, a próxima corrida, com o peso, a contagem regressiva e os pilotos confirmados, e, depois da primeira etapa concluída, o pódio até agora, com um degrau por posição, que vira "Campeões do campeonato" quando não há mais etapa marcada. Quem empata fica no mesmo degrau, com o selo "empate". Tocar em "N pilotos confirmados" abre a lista com o nome de cada piloto, e embaixo dela a hora da última mudança do admin.
+- **Início:** o nome do campeonato, numa faixa com o brasão flutuando sobre a pista quadriculada, com fogo nos escapamentos, a próxima corrida, com o peso, a contagem regressiva e os pilotos confirmados, e, depois da primeira etapa concluída, o pódio até agora, com um degrau por posição, que vira "Campeões do campeonato" quando não há mais etapa marcada. Quem empata fica no mesmo degrau, com o selo "empate". Os degraus sobem um depois do outro, e no fim do campeonato estouram fogos sobre o pódio. Com "reduzir movimento" no aparelho, tudo fica parado. Tocar em "N pilotos confirmados" abre a lista com o nome de cada piloto, e embaixo dela a hora da última mudança do admin.
 - **Classificação:** a próxima corrida numa faixa de uma linha, a classificação geral, com o descarte aplicado e explicado em uma frase, com o link para as Regras, e o resultado de cada etapa, com o ouro, a prata e o bronze do pódio. A Geral diz de qual etapa são os bônus. Tocar num piloto abre, na
   própria lista, a posição, os pontos e os bônus dele em cada etapa, com a etapa descartada riscada.
 - **Etapas:** a lista das etapas do campeonato, com data, peso e situação. O card da próxima etapa tem a mesma lista de confirmados.
 - **Regras:** os pontos por posição e o regulamento.
 
 <p align="center">
-  <img src="docs/images/podio-empate-390x844.png" alt="Card do pódio no Início, com dois pilotos empatados no 2º degrau, um nome por linha e o selo empate" width="360">
+  <img src="docs/images/podio-empate-390x844.png" alt="Card do pódio no Início, com dois pilotos empatados no 2º degrau, cada nome numa etiqueta, e o selo empate" width="360">
 </p>
 
 Os pontos, o descarte e o desempate são calculados no próprio aparelho, a partir dos dados brutos do campeonato.
 
-Ao abrir, o app mostra o brasão numa animação em 3D, por pelo menos 4 s, e fica nela até os dados chegarem. Quem pede
-menos movimento no aparelho vê o brasão parado e entra direto.
+Ao abrir, o app mostra o brasão numa animação em 3D, por pelo menos 4 s, e fica nela até os dados chegarem. O brasão
+flutua sobre a pista quadriculada, com a sombra no chão, e o capacete, o pneu, a bandeira e o troféu flutuam nos cantos.
+Fogo sai dos quatro escapamentos do brasão. Quem pede menos movimento no aparelho vê tudo parado e entra direto.
 
 <p align="center">
-  <img src="docs/images/abertura-quadro-1.png" alt="Abertura do app, primeiro quadro: o brasão inclinado, com o brilho laranja" width="140">
-  <img src="docs/images/abertura-quadro-2.png" alt="Abertura do app, segundo quadro: o brasão com o feixe de luz e as faíscas" width="140">
-  <img src="docs/images/abertura-quadro-3.png" alt="Abertura do app, terceiro quadro: o brasão de frente, antes de sumir" width="140">
+  <img src="docs/images/abertura-quadro-1.png" alt="Abertura do app, primeiro quadro: o brasão inclinado sobre a pista, com os quatro objetos nos cantos" width="140">
+  <img src="docs/images/abertura-quadro-2.png" alt="Abertura do app, segundo quadro: o brasão com o fogo saindo dos escapamentos" width="140">
+  <img src="docs/images/abertura-quadro-3.png" alt="Abertura do app, terceiro quadro: o brasão flutuando, antes de sumir" width="140">
 </p>
 
 ## Instalar no celular
@@ -265,7 +266,7 @@ A lista que o piloto vê no card da próxima etapa vem da tabela `stage_entries`
 - `championship_id`, `stage_id` e `driver_id`: o campeonato, a etapa e o piloto. A etapa e o piloto têm de ser do mesmo campeonato, senão o banco recusa.
 - `confirmed`: começa em `TRUE`. Quem confirmou presença fica com `TRUE`.
 - Para tirar um piloto da lista, **não apague a linha**: mude o `confirmed` dele para `FALSE`. Assim a hora da última mudança também vale para quem saiu.
-- A hora que o app mostra, em "Atualizada em 15/01, 21h", é a da última linha que o admin mexeu naquela etapa, no horário de Brasília. Ela muda sozinha.
+- A hora que o app mostra, em "Atualizada em 15/01 às 21:00", é a da última linha que o admin mexeu naquela etapa, no horário de Brasília. Ela muda sozinha.
 - Etapa sem nenhuma linha confirmada não mostra a linha dos confirmados no card.
 
 O app só mostra a lista da próxima etapa, a primeira `upcoming` com data.
@@ -291,7 +292,7 @@ botão de restaurar.
 
 Enquanto o projeto está pausado, o app lê uma cópia dos dados, publicada junto com o site a cada vez que o admin roda o
 Pages do site (passo 5), em `https://douglasproglima.github.io/copa-kart-metal-site/dados/snapshot.json`. Ele mostra o
-aviso "Mostrando os dados de 19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia. O
+aviso "Mostrando os dados de 19/12 às 09:00. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia. O
 que o admin lança depois dessa hora só aparece quando o projeto voltar. Se o admin esqueceu de rodar o Pages depois do
 último lançamento, a cópia mostra o dado de antes dele. Se nem o projeto nem a cópia responderem, o app mostra uma tela
 de erro.

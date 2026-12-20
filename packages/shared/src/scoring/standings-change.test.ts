@@ -1,4 +1,5 @@
 import { completed, driver, stage } from './builders.test-support';
+import { computeStandings } from './standings';
 import { standingsWithChange } from './standings-change';
 
 describe('standingsWithChange', () => {
@@ -65,5 +66,21 @@ describe('standingsWithChange', () => {
       results: [completed('A', 1, 1), completed('A', 2, 1)],
     });
     expect(standings.discardActive).toBe(true);
+  });
+
+  it('gives the same result with the current standings passed in as it gives when it computes them itself', () => {
+    const input = {
+      stages: [stage(1), stage(2)],
+      drivers,
+      results: [
+        completed('A', 1, 1),
+        completed('B', 1, 2),
+        completed('C', 1, 3),
+        completed('C', 2, 1),
+        completed('A', 2, 2),
+        completed('B', 2, 3),
+      ],
+    };
+    expect(standingsWithChange(input, computeStandings(input))).toEqual(standingsWithChange(input));
   });
 });

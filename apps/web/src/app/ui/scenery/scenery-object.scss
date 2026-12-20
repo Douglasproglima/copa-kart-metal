@@ -1,0 +1,61 @@
+$shade-width-share: 0.8;
+$shade-height-share: 0.16;
+$shade-left-share: 0.1;
+$shade-smallest-scale: 0.72;
+$shade-faintest-opacity: 0.45;
+$shade-opacity: 0.9;
+
+:host {
+  display: contents;
+}
+
+.object {
+  position: absolute;
+  left: var(--ckm-scenery-left);
+  top: var(--ckm-scenery-top);
+  width: var(--ckm-scenery-size);
+  transform: translate3d(0, 0, 0) rotate(var(--ckm-scenery-tilt-from));
+}
+
+.object svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.shade {
+  position: absolute;
+  left: calc(var(--ckm-scenery-left) + var(--ckm-scenery-size) * #{$shade-left-share});
+  top: var(--ckm-scenery-floor-top);
+  width: calc(var(--ckm-scenery-size) * #{$shade-width-share});
+  height: calc(var(--ckm-scenery-size) * #{$shade-height-share});
+  border-radius: var(--ckm-radius-full);
+  background: radial-gradient(closest-side, var(--ckm-bg-canvas), transparent);
+  opacity: $shade-opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .object {
+    animation: scenery-float var(--ckm-scenery-duration) ease-in-out var(--ckm-scenery-delay) infinite alternate;
+    animation-play-state: var(--ckm-scenery-play-state, running);
+  }
+
+  .shade {
+    animation: scenery-shade var(--ckm-scenery-duration) ease-in-out var(--ckm-scenery-delay) infinite alternate;
+    animation-play-state: var(--ckm-scenery-play-state, running);
+  }
+}
+
+@keyframes scenery-float {
+  to {
+    transform: translate3d(var(--ckm-scenery-drift-x), var(--ckm-scenery-drift-y), 0) rotate(var(--ckm-scenery-tilt-to));
+  }
+}
+
+@keyframes scenery-shade {
+  to {
+    transform: scale($shade-smallest-scale);
+    opacity: $shade-faintest-opacity;
+  }
+}

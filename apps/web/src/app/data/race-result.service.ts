@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { Tables } from '@copa-kart-metal/shared/src/database.types';
 import { Fetched, readTable } from './supabase-rest';
+import { orderQueryOf } from './table-order';
 
 export interface RaceResult {
   readonly stageId: number;
@@ -26,7 +27,7 @@ export class RaceResultService {
     return readTable<RaceResultRow>(this.http, 'race_results', {
       championship_id: `eq.${String(championshipId)}`,
       select: 'stage_id,driver_id,completed,finish_position,pole,fastest_lap',
-      order: 'stage_id,driver_id',
+      order: orderQueryOf('race_results'),
     }).pipe(map(({ data, fetchedAt }) => ({ data: data.map(toRaceResult), fetchedAt })));
   }
 }

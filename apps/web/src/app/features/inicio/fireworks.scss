@@ -1,0 +1,74 @@
+$burst-fall: 1rem;
+$particle-length: 1rem;
+$particle-thickness: 0.1875rem;
+$particle-shortest-scale: 0.3;
+$particle-visible-until: 70%;
+
+:host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: burst-fall var(--ckm-fireworks-fall-duration) ease-in both;
+}
+
+.particle {
+  position: absolute;
+  left: calc($particle-length / -2);
+  top: calc($particle-thickness / -2);
+  width: $particle-length;
+  height: $particle-thickness;
+  border-radius: var(--ckm-radius-sm);
+  opacity: 0;
+  animation: particle-fly var(--ckm-fireworks-particle-duration) var(--ckm-fireworks-ease) both;
+}
+
+.particle--0 {
+  background-color: var(--ckm-podium-gold);
+}
+
+.particle--1 {
+  background-color: var(--ckm-primary);
+}
+
+.particle--2 {
+  background-color: var(--ckm-text-primary);
+}
+
+.particle--3 {
+  background-color: var(--ckm-podium-silver);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    display: none;
+  }
+}
+
+@keyframes burst-fall {
+  to {
+    transform: translateY($burst-fall);
+  }
+}
+
+@keyframes particle-fly {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--particle-angle)) translateX(0) scaleX($particle-shortest-scale);
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotate(var(--particle-angle)) translateX(var(--particle-distance)) scaleX(1);
+  }
+}

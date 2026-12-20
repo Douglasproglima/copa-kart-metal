@@ -3,7 +3,6 @@ import {
   describeStageScore,
   formatStageDate,
   stageRanking,
-  standingsWithChange,
   type StageScore,
   type StandingRowWithChange,
 } from '@copa-kart-metal/shared';
@@ -12,17 +11,19 @@ import { DiscardBadge } from '../../ui/discard-badge/discard-badge';
 import { EmptyState } from '../../ui/empty-state/empty-state';
 import { ErrorState } from '../../ui/error-state/error-state';
 import { RankingRow } from '../../ui/ranking-row/ranking-row';
-import { SegmentedTabs, type TabOption } from '../../ui/segmented-tabs/segmented-tabs';
+import { panelElementId, SegmentedTabs, tabElementId, type TabOption } from '../../ui/segmented-tabs/segmented-tabs';
 import { Skeleton } from '../../ui/skeleton/skeleton';
 import { WeightBadge } from '../../ui/weight-badge/weight-badge';
-import { bonusLabels, FASTEST_LAP_LABEL, POLE_LABEL } from './bonus-labels';
+import { bonusLabels } from './bonus-labels';
 import { StageRankingTab } from './stage-ranking-tab';
 
-type ClassificationTab = 'general' | 'by-stage';
+const TAB_IDS = { general: 'general', byStage: 'by-stage' } as const;
+
+type ClassificationTab = (typeof TAB_IDS)[keyof typeof TAB_IDS];
 
 const TABS: readonly (TabOption & { readonly id: ClassificationTab })[] = [
-  { id: 'general', label: 'Geral' },
-  { id: 'by-stage', label: 'Por etapa' },
+  { id: TAB_IDS.general, label: 'Geral' },
+  { id: TAB_IDS.byStage, label: 'Por etapa' },
 ];
 
 function isClassificationTab(value: string): value is ClassificationTab {
@@ -39,18 +40,16 @@ function isClassificationTab(value: string): value is ClassificationTab {
 export class Classificacao {
   protected readonly store = inject(ChampionshipStore);
   protected readonly tabs = TABS;
-  protected readonly poleLabel = POLE_LABEL;
-  protected readonly fastestLapLabel = FASTEST_LAP_LABEL;
-  protected readonly selectedTab = signal<ClassificationTab>('general');
+  protected readonly tabIds = TAB_IDS;
+  protected readonly tabElementId = tabElementId;
+  protected readonly panelElementId = panelElementId;
+  protected readonly selectedTab = signal<ClassificationTab>(TAB_IDS.general);
   protected readonly expandedDriverId = signal<string | null>(null);
   protected readonly chosenStageNumber = signal<number | null>(null);
 
   protected readonly lastFinishedStage = this.store.lastFinishedStage;
 
-  protected readonly standings = computed(() => {
-    const input = this.store.standingsInput();
-    return this.lastFinishedStage() === null || input === null ? null : standingsWithChange(input);
-  });
+  protected readonly standings = this.store.standingsWithChange;
 
   protected readonly latestBonuses = computed(() => {
     const input = this.store.standingsInput();
@@ -77,8 +76,8 @@ export class Classificacao {
   });
 
   protected readonly nextRace = computed(() => {
-    const stage = this.store.nextStage() ?? this.store.undatedStage();
-    return stage === null ? null : { ...stage, when: formatStageDate(stage.startsAt) };
+    const stage = this.store.featuredStage()?.stage;
+    return stage === undefined ? null : { ...stage, when: formatStageDate(stage.startsAt) };
   });
 
   constructor() {
@@ -91,6 +90,10 @@ export class Classificacao {
 
   protected stageLine(score: StageScore): string {
     return describeStageScore(score);
+  }
+
+  protected bonusesOfScore(score: StageScore): readonly string[] {
+    return bonusLabels(score);
   }
 
   protected toggle(driverId: string): void {

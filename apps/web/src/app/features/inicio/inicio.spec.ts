@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { pickFeaturedStage } from '@copa-kart-metal/shared';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ChampionshipStore } from '../../state/championship-store';
@@ -73,12 +74,10 @@ describe('Inicio', () => {
   ): Promise<HTMLElement> {
     const stages = state.status === 'ready' ? state.snapshot.stages : [];
     const finished = stages.filter((stage) => stage.status === 'finished');
-    const undated =
-      next === null ? stages.find((stage) => stage.status === 'upcoming' && stage.startsAt === null) : null;
     const store = {
       state: signal(state),
       nextStage: signal(next),
-      undatedStage: signal(undated ?? null),
+      featuredStage: signal(pickFeaturedStage(stages)),
       lastFinishedStage: signal(finished.sort((first, second) => second.stageNumber - first.stageNumber).at(0) ?? null),
       standings: signal({ rows: options.rows ?? [], discardActive: options.discardActive ?? false }),
       load,
@@ -258,7 +257,7 @@ describe('Inicio', () => {
         'Ana',
         'Zeca',
       ]);
-      expect(root.textContent.replace(/\s+/g, ' ')).toContain('A lista pode mudar. Atualizada em 15/01, às 21h.');
+      expect(root.textContent.replace(/\s+/g, ' ')).toContain('A lista pode mudar. Atualizada em 15/01 às 21:00.');
     });
 
     it('leaves the confirmed line out when the stage has no entries', async () => {
@@ -284,7 +283,11 @@ describe('Inicio', () => {
     const podium = (root: HTMLElement) => root.querySelector('.podium');
     const steps = (root: HTMLElement) =>
       [...root.querySelectorAll('.podium__step')].map((step) =>
-        [...step.children].map((part) => part.textContent).join(' '),
+        [...step.children]
+          .map((part) =>
+            part.tagName === 'UL' ? [...part.children].map((item) => item.textContent).join(' ') : part.textContent,
+          )
+          .join(' '),
       );
 
     it('shows the first three of the standings, in the order 1st, 2nd and 3rd, with points and position', async () => {
@@ -365,6 +368,18 @@ describe('Inicio', () => {
         expect(steps(root)).toEqual(['Ana 58 pts 1º', 'Beto Caio 51 pts empate 2º']);
       });
 
+      it('writes the names of each step as a list, so the screen reader says how many drivers tied', async () => {
+        const root = await openWith([row(1, 'Ana', 58), row(2, 'Beto', 51), row(2, 'Caio', 51)]);
+        expect(stepAt(root, 1)?.querySelectorAll('ul.podium__names > li.podium__name')).toHaveLength(1);
+        expect(stepAt(root, 2)?.querySelectorAll('ul.podium__names > li.podium__name')).toHaveLength(2);
+      });
+
+      it('marks only the step with a tie, so only its names get the label', async () => {
+        const root = await openWith([row(1, 'Ana', 58), row(2, 'Beto', 51), row(2, 'Caio', 51)]);
+        expect(stepAt(root, 2)?.classList.contains('podium__step--tied')).toBe(true);
+        expect(stepAt(root, 1)?.classList.contains('podium__step--tied')).toBe(false);
+      });
+
       it('shows the "empate" tag only on a step with two names or more', async () => {
         const root = await openWith([row(1, 'Ana', 58), row(2, 'Beto', 51), row(2, 'Caio', 51)]);
         expect(root.querySelectorAll('.podium__tie')).toHaveLength(1);
@@ -419,7 +434,9 @@ describe('Inicio', () => {
 
     it('sits below the next stage and above the discard badge, and does not glow', async () => {
       const root = await open(ready([FINISHED, NEXT]), NEXT, { rows, discardActive: true });
-      const order = [...root.children].map((child) => child.className.split(' ')[0] || child.tagName.toLowerCase());
+      const order = [...root.children].map((child) =>
+        child.tagName === 'CKM-PODIUM-CARD' ? 'podium' : child.className.split(' ')[0] || child.tagName.toLowerCase(),
+      );
       expect(order.indexOf('next')).toBeLessThan(order.indexOf('podium'));
       expect(order.indexOf('podium')).toBeLessThan(order.indexOf('discard'));
       expect(podium(root)?.classList.contains('ckm-steel-card--active')).toBe(false);

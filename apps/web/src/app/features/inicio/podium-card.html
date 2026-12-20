@@ -1,0 +1,27 @@
+<section class="podium ckm-steel-card" [class.podium--playing]="playing()" aria-labelledby="podium-heading">
+  @if (podium().champions && playing()) {
+    <ckm-fireworks />
+  }
+  <div class="podium__title">
+    <h2 id="podium-heading" class="podium__heading">{{ podium().heading }}</h2>
+    @if (podium().afterStageTitle !== null) {
+      <p class="podium__after">Depois da {{ podium().afterStageTitle }}</p>
+    }
+  </div>
+  <ol class="podium__steps">
+    @for (step of podium().steps; track step.position) {
+      <li class="podium__step podium__step--{{ step.position }}" [class.podium__step--tied]="step.tied">
+        <ul class="podium__names">
+          @for (name of step.names; track name) {
+            <li class="podium__name">{{ name }}</li>
+          }
+        </ul>
+        <span class="podium__points ckm-num">{{ step.total }} <span class="podium__unit">pts</span></span>
+        @if (step.tied) {
+          <span class="podium__tie">empate</span>
+        }
+        <span class="podium__base ckm-num">{{ step.position }}º</span>
+      </li>
+    }
+  </ol>
+</section>

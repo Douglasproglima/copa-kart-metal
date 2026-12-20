@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import {
   choosePlural,
-  formatListUpdatedAt,
+  formatDateTime,
   formatStageDate,
   type ConfirmedDrivers,
   type StageStatus,
@@ -9,7 +9,7 @@ import {
 import { WeightBadge } from '../weight-badge/weight-badge';
 
 export interface StageCardView {
-  readonly number: number;
+  readonly stageNumber: number;
   readonly startsAt: Date | null;
   readonly location: string | null;
   readonly weightTenths: number;
@@ -34,11 +34,11 @@ export function toStageCardView(
   situation: {
     readonly isNext: boolean;
     readonly winnerName: string | null;
-    readonly confirmed?: ConfirmedDrivers | null;
+    readonly confirmed: ConfirmedDrivers | null;
   },
 ): StageCardView {
   return {
-    number: stage.stageNumber,
+    stageNumber: stage.stageNumber,
     startsAt: stage.startsAt,
     location: stage.location,
     weightTenths: stage.weightTenths,
@@ -46,7 +46,7 @@ export function toStageCardView(
     status: stage.status,
     isNext: situation.isNext,
     winnerName: situation.winnerName,
-    confirmed: situation.confirmed ?? null,
+    confirmed: situation.confirmed,
   };
 }
 
@@ -63,18 +63,18 @@ export class StageCard {
 
   protected readonly titleWord = computed(() => (this.stage().isFinal ? 'Final' : 'Etapa'));
   protected readonly accessibleTitle = computed(() => {
-    const { isFinal, number } = this.stage();
-    return isFinal ? `Final, etapa ${String(number)}` : `Etapa ${String(number)}`;
+    const { isFinal, stageNumber } = this.stage();
+    return isFinal ? `Final, etapa ${String(stageNumber)}` : `Etapa ${String(stageNumber)}`;
   });
   protected readonly listOpen = signal(false);
   protected readonly confirmedCount = computed(() => this.stage().confirmed?.names.length ?? 0);
   protected readonly confirmedLabel = computed(() =>
     choosePlural(this.confirmedCount(), 'piloto confirmado', 'pilotos confirmados'),
   );
-  protected readonly confirmedListId = computed(() => `confirmed-list-${String(this.stage().number)}`);
+  protected readonly confirmedListId = computed(() => `confirmed-list-${String(this.stage().stageNumber)}`);
   protected readonly confirmedUpdatedAt = computed(() => {
     const confirmed = this.stage().confirmed;
-    return confirmed === null ? '' : formatListUpdatedAt(confirmed.updatedAt);
+    return confirmed === null ? '' : formatDateTime(confirmed.updatedAt);
   });
   protected toggleList(): void {
     this.listOpen.update((open) => !open);

@@ -1,9 +1,9 @@
 :root {
-  --ckm-bg-canvas: #121417;
-  --ckm-bg-surface: #1e2228;
-  --ckm-bg-elevated: #2a2e34;
+  --ckm-bg-canvas: #0a0b0d;
+  --ckm-bg-surface: #20252c;
+  --ckm-bg-elevated: #2e343c;
 
-  --ckm-border-steel: #3a3f45;
+  --ckm-border-steel: #4a5058;
   --ckm-border-rivet: #525860;
   --ckm-border-input: #6b7280;
   --ckm-border-glow: var(--ckm-primary);
@@ -15,8 +15,8 @@
   --ckm-accent: #ffb020;
   --ckm-on-accent: #121417;
 
-  --ckm-text-primary: #e6e8eb;
-  --ckm-text-secondary: #a0a6ae;
+  --ckm-text-primary: #f4f6f8;
+  --ckm-text-secondary: #b8bec6;
   --ckm-text-muted: #8b929b;
 
   --ckm-success: #22c55e;
@@ -53,7 +53,8 @@
   --ckm-radius-md: 8px;
   --ckm-radius-full: 9999px;
 
-  --ckm-shadow-steel-card: 0 4px 20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --ckm-shadow-steel-card:
+    0 10px 28px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   --ckm-shadow-fire-glow: 0 0 16px rgba(255, 90, 31, 0.45);
 
   --ckm-focus-ring-color: var(--ckm-accent);
@@ -80,13 +81,45 @@
   --ckm-icon-size: 1.5rem;
   --ckm-illustration-size: 12rem;
   --ckm-position-badge-size: 2.125rem;
+  --ckm-ranking-change-width: 3rem;
+  --ckm-ranking-stage-position-width: 2.5rem;
+  --ckm-skeleton-duration: 1400ms;
+  --ckm-scenery-road-duration: 1400ms;
+  --ckm-crest-float-duration: 4600ms;
+  --ckm-crest-fire-delay: 600ms;
+  --ckm-crest-fire-fade-duration: 500ms;
+  --ckm-podium-rise-duration: 450ms;
+  --ckm-podium-rise-ease: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  --ckm-podium-step-delay: 150ms;
+  --ckm-podium-text-delay: 600ms;
+  --ckm-fireworks-particle-duration: 800ms;
+  --ckm-fireworks-fall-duration: 1300ms;
+  --ckm-fireworks-ease: cubic-bezier(0.12, 0.7, 0.3, 1);
   --ckm-nav-label-min: 12px;
   --ckm-nav-label-max: 16px;
   --ckm-nav-height: 4rem;
   --ckm-safe-top: env(safe-area-inset-top, 0px);
   --ckm-safe-bottom: env(safe-area-inset-bottom, 0px);
 
-  --ckm-bg-checkered: repeating-conic-gradient(#171a1f 0% 25%, #121417 0% 50%) 50% / 24px 24px;
+  --ckm-bg-checkered: repeating-conic-gradient(#121418 0% 25%, #0a0b0d 0% 50%) 50% / 24px 24px;
+
+  --ckm-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ckm-slide-distance: 24px;
+  --ckm-slide-leave-duration: 180ms;
+  --ckm-slide-enter-duration: 220ms;
+  --ckm-card-enter-duration: 380ms;
+  --ckm-card-enter-step: 70ms;
+  --ckm-card-enter-delay: 60ms;
+  --ckm-card-enter-depth: 22px;
+  --ckm-card-enter-tilt: 12deg;
+  --ckm-card-enter-perspective: 800px;
+  --ckm-row-enter-duration: 280ms;
+  --ckm-row-enter-step: 45ms;
+  --ckm-row-enter-distance: 14px;
+  --ckm-tab-slide-duration: 200ms;
+  --ckm-tilt-press-duration: 90ms;
+  --ckm-tilt-release-duration: 160ms;
+  --ckm-tilt-perspective: 600px;
 
   --ckm-splash-perspective: 60rem;
   --ckm-splash-tilt-x: 8deg;
@@ -106,6 +139,12 @@
   --ckm-splash-shine-gradient: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.7) 50%, transparent 65%);
   --ckm-splash-spark-size: 0.25rem;
   --ckm-splash-spark-rise: 0.833;
+  --ckm-splash-spark-min-share: 0.02;
+  --ckm-splash-spark-origin: 30%;
+  --ckm-splash-enter-depth: -20rem;
+  --ckm-splash-enter-tilt-x-factor: 4;
+  --ckm-splash-enter-tilt-y-factor: 3;
+  --ckm-splash-swing-back-factor: 0.5;
 }
 
 html {

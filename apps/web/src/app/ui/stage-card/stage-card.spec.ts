@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StageCard, StageCardView, toStageCardView } from './stage-card';
 
 const baseStage: StageCardView = {
-  number: 3,
+  stageNumber: 3,
   startsAt: new Date('2027-01-16T21:00:00Z'),
   location: 'Kartódromo Exemplo',
   weightTenths: 12,
@@ -47,7 +47,7 @@ describe('StageCard', () => {
       isFinal: false,
       status: 'upcoming' as const,
     };
-    const view = toStageCardView(stageFromTheDatabase, { isNext: false, winnerName: null });
+    const view = toStageCardView(stageFromTheDatabase, { isNext: false, winnerName: null, confirmed: null });
     expect(view).not.toHaveProperty('title');
     await render(view);
     expect(text()).not.toContain('Grande Prêmio');
@@ -60,15 +60,15 @@ describe('StageCard', () => {
   });
 
   it('writes Final instead of Etapa on the Final, and the screen reader hears the number too', async () => {
-    await render({ number: 7, isFinal: true });
+    await render({ stageNumber: 7, isFinal: true });
     expect(headingWord()).toBe('Final');
     expect(heading()?.getAttribute('aria-label')).toBe('Final, etapa 7');
   });
 
   it('takes the word from is_final and the number from the stage number, not from the position or the total', async () => {
-    await render({ number: 9, isFinal: true });
+    await render({ stageNumber: 9, isFinal: true });
     expect(heading()?.getAttribute('aria-label')).toBe('Final, etapa 9');
-    fixture.componentRef.setInput('stage', { ...baseStage, number: 7, isFinal: false });
+    fixture.componentRef.setInput('stage', { ...baseStage, stageNumber: 7, isFinal: false });
     await fixture.whenStable();
     expect(headingWord()).toBe('Etapa');
     expect(heading()?.getAttribute('aria-label')).toBe('Etapa 7');
@@ -211,7 +211,7 @@ describe('StageCard', () => {
         'Beto',
         'Zeca',
       ]);
-      expect(text()).toContain('A lista pode mudar. Atualizada em 15/01, às 21h.');
+      expect(text()).toContain('A lista pode mudar. Atualizada em 15/01 às 21:00.');
       toggle()?.click();
       await fixture.whenStable();
       expect(toggle()?.getAttribute('aria-expanded')).toBe('false');

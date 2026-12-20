@@ -1,28 +1,26 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
-  choosePlural,
-  describeDiscardedStages,
+  countOf,
+  describeDiscardPurpose,
   FASTEST_LAP_BONUS,
+  type LoadError,
   MINIMUM_BASE_POINTS,
   MINIMUM_FINISHED_STAGES_FOR_DISCARD,
   POLE_BONUS,
 } from '@copa-kart-metal/shared';
 import { ChampionshipStore } from '../../state/championship-store';
 import { EmptyState } from '../../ui/empty-state/empty-state';
-import { ErrorReason, ErrorState } from '../../ui/error-state/error-state';
+import { DISCARD_TITLE_ID } from '../../ui/discard-badge/discard-badge';
+import { ErrorState } from '../../ui/error-state/error-state';
 import { Skeleton } from '../../ui/skeleton/skeleton';
 import { WeightBadge } from '../../ui/weight-badge/weight-badge';
 import { buildPointsTable, PointsTable } from './points-table';
 
 const MAX_COLUMNS_IN_TABLE = 5;
 
-function countOf(count: number, singular: string, plural: string): string {
-  return `${String(count)} ${choosePlural(count, singular, plural)}`;
-}
-
 type RulesView =
   | { readonly kind: 'loading' }
-  | { readonly kind: 'error'; readonly reason: ErrorReason }
+  | { readonly kind: 'error'; readonly reason: LoadError }
   | { readonly kind: 'empty' }
   | { readonly kind: 'table'; readonly table: PointsTable }
   | { readonly kind: 'lists'; readonly table: PointsTable };
@@ -45,7 +43,8 @@ export class Regras {
     'etapa feita',
     'etapas feitas',
   );
-  protected readonly discardedStages = describeDiscardedStages();
+  protected readonly discardTitleId = DISCARD_TITLE_ID;
+  protected readonly discardPurpose = describeDiscardPurpose();
 
   protected readonly view = computed<RulesView>(() => {
     const state = this.store.state();

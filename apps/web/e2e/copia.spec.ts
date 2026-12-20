@@ -13,7 +13,7 @@ import { localSupabaseRestUrl, serveTables } from './support/supabase-rest';
 
 const phoneViewport = { width: 390, height: 844 };
 const failures: readonly DatabaseFailure[] = [540, 503, 'network'];
-const copyNotice = 'Mostrando os dados de 19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.';
+const copyNotice = 'Mostrando os dados de 19/12 às 09:00. Os mais novos aparecem assim que o sistema voltar.';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -30,7 +30,7 @@ test.describe('com o Supabase fora do ar, o app mostra a cópia', () => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(copyChampionshipName);
       await expect(page.getByRole('status').filter({ hasText: 'Mostrando os dados de' })).toHaveText(copyNotice);
       await expect(page.locator('.next')).toContainText('Kartódromo da Cópia');
-      await expect(page.locator('.podium__name')).toHaveText(['Gordinho (Carlos)', 'Luz', 'Ana Paula']);
+      await expect(page.locator('.podium__name')).toHaveText(['Dinamite (Carlos)', 'Relâmpago', 'Ana Paula']);
     });
   }
 
@@ -40,11 +40,11 @@ test.describe('com o Supabase fora do ar, o app mostra a cópia', () => {
     await failTheDatabase(page, 540);
     await serveTheCopy(page);
     await page.goto('classificacao');
-    await expect(page.locator('ckm-ranking-row .name')).toHaveText(['Gordinho (Carlos)', 'Luz', 'Ana Paula']);
+    await expect(page.locator('ckm-ranking-row .name')).toHaveText(['Dinamite (Carlos)', 'Relâmpago', 'Ana Paula']);
     await expect(page.getByRole('status').filter({ hasText: 'Mostrando os dados de' })).toBeVisible();
     await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Etapas' }).click();
     await expect(page.locator('ckm-stage-card')).toHaveCount(2);
-    await expect(page.locator('ckm-stage-card').first()).toContainText('Vencedor: Gordinho (Carlos)');
+    await expect(page.locator('ckm-stage-card').first()).toContainText('Vencedor: Dinamite (Carlos)');
     await expect(page.getByRole('status').filter({ hasText: 'Mostrando os dados de' })).toBeVisible();
   });
 

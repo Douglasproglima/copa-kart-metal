@@ -7,7 +7,7 @@ const saoPauloFormat = new Intl.DateTimeFormat('pt-BR', {
   hourCycle: 'h23',
 });
 
-export interface SaoPauloParts {
+interface SaoPauloParts {
   readonly day: string;
   readonly month: string;
   readonly hour: string;
@@ -17,12 +17,4 @@ export interface SaoPauloParts {
 export function saoPauloParts(date: Date): SaoPauloParts {
   const parts = Object.fromEntries(saoPauloFormat.formatToParts(date).map((part) => [part.type, part.value]));
   return { day: parts['day'], month: parts['month'], hour: parts['hour'], minute: parts['minute'] };
-}
-
-function isWholeHour({ minute }: Pick<SaoPauloParts, 'minute'>): boolean {
-  return minute === '00';
-}
-
-export function formatHourOfDay(parts: Pick<SaoPauloParts, 'hour' | 'minute'>): string {
-  return `${String(Number(parts.hour))}h${isWholeHour(parts) ? '' : parts.minute}`;
 }

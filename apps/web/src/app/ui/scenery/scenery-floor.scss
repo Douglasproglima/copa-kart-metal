@@ -1,0 +1,38 @@
+$square-size: 3.5rem;
+$tilt: 58deg;
+$fade-solid-share: 35%;
+
+:host {
+  position: absolute;
+  left: -60%;
+  right: -60%;
+  bottom: 0;
+  height: var(--ckm-scenery-floor-height, 42%);
+  overflow: hidden;
+  perspective: var(--ckm-scenery-floor-perspective, 20rem);
+  perspective-origin: 50% 0;
+  mask-image: linear-gradient(to top, var(--ckm-bg-canvas) $fade-solid-share, transparent);
+  -webkit-mask-image: linear-gradient(to top, var(--ckm-bg-canvas) $fade-solid-share, transparent);
+}
+
+.track {
+  position: absolute;
+  inset: -160% 0 0;
+  transform-origin: 50% 100%;
+  transform: rotateX($tilt);
+  background-image: repeating-conic-gradient(var(--ckm-bg-elevated) 0 25%, var(--ckm-bg-canvas) 0 50%);
+  background-size: $square-size $square-size;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    animation: scenery-road var(--ckm-scenery-road-duration) linear infinite;
+    animation-play-state: var(--ckm-scenery-play-state, running);
+  }
+}
+
+@keyframes scenery-road {
+  to {
+    transform: rotateX($tilt) translateY($square-size * 2);
+  }
+}

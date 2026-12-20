@@ -4,6 +4,7 @@ import { map, Observable } from 'rxjs';
 import { Tables } from '@copa-kart-metal/shared/src/database.types';
 import { InvalidDataError } from './invalid-data-error';
 import { Fetched, readTable } from './supabase-rest';
+import { orderQueryOf } from './table-order';
 
 export interface StageEntry {
   readonly stageId: number;
@@ -22,7 +23,7 @@ export class StageEntryService {
     return readTable<StageEntryRow>(this.http, 'stage_entries', {
       championship_id: `eq.${String(championshipId)}`,
       select: 'stage_id,driver_id,confirmed,updated_at',
-      order: 'stage_id,driver_id',
+      order: orderQueryOf('stage_entries'),
     }).pipe(map(({ data, fetchedAt }) => ({ data: data.map(toStageEntry), fetchedAt })));
   }
 }

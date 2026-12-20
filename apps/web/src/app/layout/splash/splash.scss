@@ -1,3 +1,5 @@
+$crest-float-rise: -0.875rem;
+
 .splash {
   position: fixed;
   inset: 0;
@@ -12,6 +14,25 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--ckm-splash-fade-duration) var(--ckm-ease-out);
+}
+
+.splash__world,
+.splash__scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.splash__objects {
+  position: absolute;
+  inset: 0;
+  max-width: var(--ckm-container-max);
+  margin-inline: auto;
+}
+
+.splash__scene {
+  display: grid;
+  place-items: center;
 }
 
 .splash__stage {
@@ -42,7 +63,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .splash {
+  .splash__scene {
     perspective: var(--ckm-splash-perspective);
   }
 
@@ -51,6 +72,10 @@
     animation:
       splash-enter var(--ckm-splash-enter-duration) var(--ckm-ease-out) both,
       splash-tilt var(--ckm-splash-tilt-duration) ease-in-out var(--ckm-splash-enter-duration) infinite alternate;
+  }
+
+  .splash__crest-box {
+    animation: splash-float var(--ckm-crest-float-duration) ease-in-out infinite alternate;
   }
 
   .splash__crest {
@@ -80,10 +105,10 @@
   .splash__spark {
     display: block;
     position: absolute;
-    bottom: 30%;
+    bottom: var(--ckm-splash-spark-origin);
     left: calc(50% + var(--ckm-splash-crest-width) * var(--spark-x));
-    width: max(var(--ckm-splash-spark-size), calc(var(--ckm-splash-crest-width) * 0.02));
-    height: max(var(--ckm-splash-spark-size), calc(var(--ckm-splash-crest-width) * 0.02));
+    width: max(var(--ckm-splash-spark-size), calc(var(--ckm-splash-crest-width) * var(--ckm-splash-spark-min-share)));
+    height: max(var(--ckm-splash-spark-size), calc(var(--ckm-splash-crest-width) * var(--ckm-splash-spark-min-share)));
     border-radius: var(--ckm-radius-full);
     background-color: var(--ckm-primary);
     opacity: 0;
@@ -95,11 +120,18 @@
   }
 }
 
+@keyframes splash-float {
+  to {
+    transform: translateY($crest-float-rise);
+  }
+}
+
 @keyframes splash-enter {
   from {
     opacity: 0;
-    transform: translateZ(-20rem) rotateX(calc(var(--ckm-splash-tilt-x) * 4))
-      rotateY(calc(var(--ckm-splash-tilt-y) * -3));
+    transform: translateZ(var(--ckm-splash-enter-depth))
+      rotateX(calc(var(--ckm-splash-tilt-x) * var(--ckm-splash-enter-tilt-x-factor)))
+      rotateY(calc(var(--ckm-splash-tilt-y) * var(--ckm-splash-enter-tilt-y-factor) * -1));
   }
 
   to {
@@ -114,7 +146,8 @@
   }
 
   to {
-    transform: rotateX(calc(var(--ckm-splash-tilt-x) * -0.5)) rotateY(var(--ckm-splash-tilt-y));
+    transform: rotateX(calc(var(--ckm-splash-tilt-x) * var(--ckm-splash-swing-back-factor) * -1))
+      rotateY(var(--ckm-splash-tilt-y));
   }
 }
 

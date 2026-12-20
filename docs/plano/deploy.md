@@ -520,9 +520,9 @@ Por isso:
 - O keep-alive é best-effort. Ele diminui a chance de pausa e avisa quando a leitura falha, mas não substitui um
   monitoramento: o GitHub pode atrasar ou perder uma rodada agendada, e nenhuma página do Supabase define o que conta
   como atividade.
-- Desde 20/12/2026, quem lê a produção de verdade é o cron-job.org (DD-072). O schedule do GitHub não criou nenhuma
-  run neste repositório, e o `keep-alive.yml` fica esperando ele voltar. As seções "Por que duas leituras" e "O
-  cron-job.org" contam.
+- Desde 20/12/2026, a leitura principal é a do cron-job.org (DD-072). O schedule do GitHub só criou a primeira run
+  do `keep-alive.yml` às 17h29 UTC de 20/12, verde e com HTTP 200, e com atraso de horas. O `keep-alive.yml` fica
+  como a segunda leitura. As seções "A sonda do schedule" e "O cron-job.org" contam.
 
 ### As escolhas do passo da leitura
 
@@ -582,15 +582,21 @@ um agendador de fora ficou de fora. A sonda abaixo mudou a decisão.
 
 ### A sonda do schedule
 
-A rodada das 12h43 UTC também não existiu. Para saber se o defeito era do `keep-alive.yml` ou do agendamento, a #139
-pôs na `develop` o `sonda-schedule.yml`: um job só com `echo`, sem segredo e sem leitura, com `cron: '*/5 * * * *'`.
-Ela entrou às 13h54min52s UTC (4d392fa).
+A rodada das 12h43 UTC também não aparecia uma hora depois. Para saber se o defeito era do `keep-alive.yml` ou do
+agendamento, a #139 pôs na `develop` o `sonda-schedule.yml`: um job só com `echo`, sem segredo e sem leitura, com
+`cron: '*/5 * * * *'`. Ela entrou às 13h54min52s UTC (4d392fa).
 
 | Hora UTC | `actions/runs?event=schedule` | O esperado |
 |---|---|---|
 | 14h11 | `total_count` 0 | umas 3 runs |
 | 14h25 | `total_count` 0 | umas 6 runs |
 | 14h56 | `total_count` 0 | umas 12 runs |
+| 17h33 | `total_count` 1: a run 50656925677, do `keep-alive.yml`, e nenhuma da sonda | umas 43 runs da sonda |
+
+A run 50656925677 é de `schedule`, na `develop`. Ela foi criada às 17h29min30s UTC e ficou verde. O log diz
+`stages read at 2026-12-20T17:29:36Z: HTTP 200`. A vaga do `cron` mais próxima antes dela é a das 12h43 UTC, 4h46
+antes. O GitHub não diz de qual vaga uma run veio. O schedule voltou a criar run, mas com atraso de horas, e a sonda
+de 5 em 5 minutos nunca rodou. Com a pergunta respondida, a sonda saiu da `develop`.
 
 O que se conferiu às 14h25 UTC:
 - o `actions/permissions` dá `enabled: true`;
@@ -641,8 +647,9 @@ A conta é do dono, no plano grátis, sem cartão. Sessão nenhuma vê a senha. 
   print do dono.
 - O cron-job.org desliga sozinho a tarefa que falha mais de 25 vezes seguidas (FAQ do cron-job.org). Com duas leituras
   por dia, são uns 12 dias, e o e-mail de falha chega muito antes.
-- A prova da T1.4 é uma leitura agendada que aconteceu de verdade: o histórico do cron-job.org com a hora UTC e o
-  HTTP 200, num print do dono.
+- O critério da T1.4 no plano da Fase 1 é "A primeira rodada agendada aparece verde". Quem o cumpre é a run
+  50656925677 do `keep-alive.yml` (seção "A sonda do schedule"). O histórico do cron-job.org, num print do dono, prova
+  a leitura principal.
 
 ### O alerta por e-mail
 
@@ -981,7 +988,8 @@ Na conversa com a sessão DevOps, em 19/12/2026. O Planejador registra cada pont
 2. A integração nativa sai. O próprio dono a desliga ("Disable integration") e remove o app do Supabase do repositório.
 3. Uma release `v0.2.0` no fim da Fase 1 leva o esquema à produção pelo `deploy.yml`.
 4. O keep-alive roda uma vez por dia. Em 20/12/2026, depois da rodada perdida, o dono trocou para o grátis reforçado:
-   duas leituras por dia, só no GitHub (seção "Por que duas leituras").
+   duas leituras por dia, só no GitHub (seção "Por que duas leituras"). No mesmo dia, depois da sonda, trocou para o
+   cron-job.org, com o GitHub de segunda leitura (DD-072).
 5. A trava é a conversa mais o clique. O dono dá o ok da release na conversa. Quando a release traz migration nova, ele
    também aprova no Environment, no GitHub. A release só com mudança no app publica sem o clique. A regra do
    `.claude/rules/supabase.md` muda com o ADR-0011 aceito.

@@ -1,4 +1,5 @@
 .tabs {
+  position: relative;
   display: flex;
   gap: var(--ckm-space-1);
   padding: var(--ckm-space-1);
@@ -7,7 +8,20 @@
   background-color: var(--ckm-bg-surface);
 }
 
+.indicator {
+  position: absolute;
+  top: var(--ckm-space-1);
+  bottom: var(--ckm-space-1);
+  left: var(--ckm-space-1);
+  width: calc((100% - 2 * var(--ckm-space-1) - (var(--ckm-tab-count) - 1) * var(--ckm-space-1)) / var(--ckm-tab-count));
+  border-radius: var(--ckm-radius-sm);
+  background-color: var(--ckm-primary);
+  transform: translateX(calc(var(--ckm-tab-index) * (100% + var(--ckm-space-1))));
+  transition: transform var(--ckm-tab-slide-duration) var(--ckm-motion-ease);
+}
+
 .tab {
+  position: relative;
   flex: 1;
   min-height: var(--ckm-touch-min);
   border: 0;
@@ -20,10 +34,8 @@
   text-transform: uppercase;
   letter-spacing: var(--ckm-letter-spacing-label);
   cursor: pointer;
-  transition: background-color var(--ckm-duration-fast) var(--ckm-ease-out);
 }
 
 .tab--selected {
-  background-color: var(--ckm-primary);
   color: var(--ckm-on-primary);
 }

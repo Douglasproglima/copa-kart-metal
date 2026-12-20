@@ -34,12 +34,12 @@ describe('DriverService', () => {
     http
       .expectOne(() => true)
       .flush([
-        { id: 10, nickname: 'Gordinho', first_name: 'Carlos', photo_path: null, draw_order: 1 },
+        { id: 10, nickname: 'Dinamite', first_name: 'Carlos', photo_path: null, draw_order: 1 },
         { id: 11, nickname: 'Trovão', first_name: null, photo_path: 'trovao.webp', draw_order: null },
         { id: 12, nickname: null, first_name: 'Ana Paula', photo_path: null, draw_order: null },
       ]);
     expect(drivers).toEqual([
-      { id: 10, name: 'Gordinho (Carlos)', drawOrder: 1 },
+      { id: 10, name: 'Dinamite (Carlos)', drawOrder: 1 },
       { id: 11, name: 'Trovão', drawOrder: null },
       { id: 12, name: 'Ana Paula', drawOrder: null },
     ]);
