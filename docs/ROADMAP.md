@@ -126,6 +126,12 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
   Site
 - [ ] P1 · O piloto com apelido e primeiro nome, na tela como "Apelido (Nome)" (DD-067) · Desenvolvedor
 - [ ] F1 · Com o Supabase fora do ar, o app mostra a cópia e diz de quando ela é (ADR-0012, DD-066) · Desenvolvedor
+- [ ] T2 · O `npm run icons` (`scripts/generate-icons.mjs`) não desfaz a #125. Hoje ele regrava o
+  `icon-maskable-512.png` em RGB, com 427 KB. Ou o script grava o PNG indexado, ou ele deixa de regravar o maskable.
+  Pronto quando, numa árvore limpa, o `npm run icons` não deixa o arquivo acima de 100 KB · Desenvolvedor
+- [ ] O roteiro do ícone maskable no Android, na beta da `v1.1.0`, antes da release: instalar pelo Chrome e ver o
+  ícone inteiro, sem corte, na tela inicial e na abertura do sistema, com print (`.claude/rules/testes.md`) ·
+  Orquestrador, com o celular do dono
 - [ ] Release `v1.1.0`, com o ok do dono · Orquestrador
 
 ## Mudanças no roadmap
@@ -151,3 +157,4 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 | 20/12/2026 | A `v1.1.0` ganhou plano, o U8 juntou-se ao selo abaixo de 320 px, e entraram a tabela de textos e o U12. | O dono aprovou os protótipos (DD-064) e pediu os textos em português simples (DD-065). |
 | 20/12/2026 | Entraram o S1 e o F1 na `v1.1.0`. | O dono quer que o app mostre os dados com o banco pausado, com a cópia no repositório do site (DD-066, ADR-0012). |
 | 20/12/2026 | Entrou o P1 na `v1.1.0`, antes do F1. | O dono quer o primeiro nome do piloto ao lado do apelido (DD-067). |
+| 20/12/2026 | Entraram na `v1.1.0` o T2, do `npm run icons`, e o roteiro do ícone maskable no Android. | O script desfazia a otimização da #125, e mudança de ícone do PWA se prova no aparelho. |
