@@ -426,6 +426,7 @@ test.describe('o pódio do Início com empate', () => {
     await serveTables(page, withATieForThird);
     await page.setViewportSize(narrowestViewport);
     await page.goto('inicio');
+    await expect(page.locator('.podium__base')).toHaveCount(3);
     const bases = await page
       .locator('.podium__base')
       .evaluateAll((items) =>
