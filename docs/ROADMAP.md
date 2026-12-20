@@ -71,8 +71,8 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] A3 · A versão `1.0.0` nos `package.json` (DD-056) · Desenvolvedor · #86 · 19/12/2026
 - [x] T2.9 · Os pilotos confirmados da próxima etapa, sujeitos a alteração (DD-061) · Desenvolvedor · #104 · 19/12/2026
 - [x] Release `v1.0.0`, com o ok do dono · Orquestrador · #109 · 20/12/2026
-- [ ] U11 · O brasão da abertura com 75% da largura da tela, e no desktop limitado pela altura, com a imagem refeita
-  para o tamanho novo (DD-060). Protótipo: https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR · Desenvolvedor
+- [x] U11 · O brasão da abertura com 75% da largura da tela, e no desktop limitado pela altura, com a imagem refeita
+  para o tamanho novo (DD-060). Protótipo: https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR · Desenvolvedor · #128 · 20/12/2026
 - [x] O teste instável do axe da Classificação, aba Por etapa, no iPhone · Desenvolvedor · #113 · 20/12/2026
 - [ ] Release `v1.0.1`, com o ok do dono · Orquestrador
 
