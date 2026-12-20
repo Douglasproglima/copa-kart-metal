@@ -165,6 +165,14 @@ mostra, passa pelo Planejador antes.
   `ckm-weight-badge` laranja, sem `--active` e sem brilho (DD-052).
 - A etapa concluída mostra o vencedor. A cancelada mostra o selo "Cancelada" e não mostra vencedor (DD-014).
 - Etapa sem data mostra "Data a definir".
+- A lista dos pilotos confirmados aparece só no card da próxima etapa (DD-061). Sem confirmado, o card não tem a
+  lista.
+  - Um `<button>` de 48 px (`var(--ckm-touch-min)`) com `aria-expanded` e `aria-controls` abre e fecha a lista. Ela
+    começa fechada, por decisão do dono depois do protótipo.
+  - No botão, o número de confirmados fica em `--ckm-accent`.
+  - Os apelidos ficam em duas colunas.
+  - Abaixo da lista, "Lista sujeita a alteração. Atualizada em <data>, <hora>h.", em `--ckm-text-secondary` e no
+    tamanho `sm`.
 
 ## Marca e ícones
 
