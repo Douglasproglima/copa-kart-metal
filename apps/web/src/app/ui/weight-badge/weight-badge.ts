@@ -13,5 +13,6 @@ export class WeightBadge {
   readonly weightTenths = input.required<number>();
   readonly isFinal = input(false);
   readonly stacked = input(false);
+  readonly cancelled = input(false);
   protected readonly value = computed(() => `${weightFormat.format(this.weightTenths() / WEIGHT_STEPS_PER_UNIT)}x`);
 }

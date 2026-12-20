@@ -21,6 +21,11 @@
   color: var(--ckm-on-primary);
 }
 
+.badge--cancelled {
+  background-color: var(--ckm-border-rivet);
+  color: var(--ckm-text-primary);
+}
+
 .badge--stacked {
   display: inline-flex;
   flex-direction: column;
