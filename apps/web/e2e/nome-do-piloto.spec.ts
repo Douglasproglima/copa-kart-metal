@@ -8,7 +8,7 @@ const largeSystemFontInPixels = 32;
 
 const bothNames = 'Piloto 05 (Carlos)';
 const onlyFirstName = 'Ana Paula';
-const longName = 'Trovão Cabeludo (Clêniwton)';
+const longName = 'Trovão Cabeludo (Wellington)';
 const onlyNickname = 'Piloto 01';
 
 async function useLargeSystemFont(page: Page): Promise<void> {
@@ -96,7 +96,11 @@ test.describe('o nome do piloto, com dados fabricados e a tela estreita', () => 
   const tables = {
     championships: [{ id: 1, name: 'Copa do teste' }],
     stages: [stage(1, 'finished', null), stage(2, 'upcoming', '2099-04-24T21:00:00+00:00')],
-    drivers: [driver(1, 'Trovão Cabeludo', 'Clêniwton'), driver(2, null, 'Ana Paula'), driver(3, 'Gordinho', 'Carlos')],
+    drivers: [
+      driver(1, 'Trovão Cabeludo', 'Wellington'),
+      driver(2, null, 'Ana Paula'),
+      driver(3, 'Dinamite', 'Carlos'),
+    ],
     race_results: [result(1, 1), result(2, 2), result(3, 3)],
     stage_entries: [],
   };
@@ -107,7 +111,7 @@ test.describe('o nome do piloto, com dados fabricados e a tela estreita', () => 
     await serveTables(page, tables);
     await page.setViewportSize(narrowestViewport);
     await page.goto('inicio');
-    await expect(page.locator('.podium__name')).toHaveText([longName, onlyFirstName, 'Gordinho (Carlos)']);
+    await expect(page.locator('.podium__name')).toHaveText([longName, onlyFirstName, 'Dinamite (Carlos)']);
     await expectNoHorizontalScroll(page);
     await expectInsideTheScreen(page.locator('.podium__name'), narrowestViewport.width);
     await page.screenshot({ path: testInfo.outputPath(`podio-nomes-320-${testInfo.project.name}.png`) });

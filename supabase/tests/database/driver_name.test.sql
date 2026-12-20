@@ -82,7 +82,7 @@ select lives_ok(
   'another championship accepts the same first name with no nickname'
 );
 select lives_ok(
-  $$ insert into public.drivers (championship_id, nickname, first_name) values (1, 'Gordinho', 'Carlos') $$,
+  $$ insert into public.drivers (championship_id, nickname, first_name) values (1, 'Dinamite', 'Carlos') $$,
   'a driver with a nickname can share the first name with the others'
 );
 select throws_matching(
@@ -93,7 +93,7 @@ select throws_matching(
 
 set local role anon;
 select is(
-  (select first_name from public.drivers where nickname = 'Gordinho'),
+  (select first_name from public.drivers where nickname = 'Dinamite'),
   'Carlos',
   'anon reads the first name'
 );

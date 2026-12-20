@@ -2,11 +2,11 @@ import { driverName } from './driver-name';
 
 describe('driverName', () => {
   it('writes the nickname and the first name in parentheses, with a space before it', () => {
-    expect(driverName({ nickname: 'Gordinho', firstName: 'Carlos' })).toBe('Gordinho (Carlos)');
+    expect(driverName({ nickname: 'Dinamite', firstName: 'Carlos' })).toBe('Dinamite (Carlos)');
   });
 
   it('writes only the nickname when the driver has no first name', () => {
-    expect(driverName({ nickname: 'Gordinho', firstName: null })).toBe('Gordinho');
+    expect(driverName({ nickname: 'Dinamite', firstName: null })).toBe('Dinamite');
   });
 
   it('writes only the first name when the driver has no nickname', () => {

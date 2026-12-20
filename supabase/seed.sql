@@ -93,6 +93,6 @@ from public.championships
 where drivers.championship_id = championships.id and championships.is_current and drivers.nickname = 'Piloto 09';
 
 update public.drivers
-set nickname = 'Trovão Cabeludo', first_name = 'Clêniwton'
+set nickname = 'Trovão Cabeludo', first_name = 'Wellington'
 from public.championships
 where drivers.championship_id = championships.id and championships.is_current and drivers.nickname = 'Piloto 12';

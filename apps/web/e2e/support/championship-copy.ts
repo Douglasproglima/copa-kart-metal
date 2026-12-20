@@ -44,7 +44,7 @@ export function exampleCopyFile(): object {
   return {
     generatedAt: copyGeneratedAt,
     championships: [{ id: 1, name: copyChampionshipName, is_current: true, ...timestamps }],
-    drivers: [driver(1, 'Gordinho', 'Carlos'), driver(2, 'Luz', null), driver(3, null, 'Ana Paula')],
+    drivers: [driver(1, 'Dinamite', 'Carlos'), driver(2, 'Relâmpago', null), driver(3, null, 'Ana Paula')],
     stages: [stage(1, 'finished', null), stage(2, 'upcoming', '2099-04-24T21:00:00+00:00')],
     race_results: [result(1, 1, 1), result(2, 2, 2), result(3, 3, 3)],
     stage_entries: [],
