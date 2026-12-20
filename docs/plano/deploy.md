@@ -590,8 +590,20 @@ completed." A API do GitHub não mostra essa configuração. Quem confere é o d
 - na seção Actions, "Email" marcado e "Only notify for failed workflows";
 - em "Default notifications email", o endereço que ele lê.
 
-A prova, sem rodar o keep-alive à mão: uma sonda temporária, com `on: push` numa branch de prova, que falha de
-propósito. Quem disparou é a conta do dono, e o e-mail de falha tem que chegar a ele. A sonda e a branch saem depois.
+É configuração da conta, e não do repositório: nenhum arquivo daqui a liga, e ela vale para todo repositório do dono.
+Em 20/12/2026, o print do dono mostrou a linha System, Actions em "Don't notify". Até ele trocar, nenhuma rodada
+vermelha mandava e-mail.
+
+A prova, sem rodar o keep-alive à mão, em 20/12/2026:
+
+1. O dono trocou a linha Actions para "Email. (Failed workflows only)", com o print da tela salva.
+2. Uma sonda temporária, com `on: push` numa branch de prova, falhou de propósito na run 50623090150, disparada pela
+   conta Douglasproglima, às 12h08 UTC.
+3. O e-mail "Sonda do alerta: All jobs have failed" chegou ao Gmail do dono às 12h12 UTC, com o print dele.
+4. A branch, a run e a sonda saíram depois.
+
+A sonda prova o canal: a configuração da conta e o e-mail que ela usa. A rodada agendada manda para a mesma conta pela
+regra da documentação citada acima.
 
 ### Os 60 dias (achado A-007)
 
