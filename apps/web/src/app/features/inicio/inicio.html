@@ -34,6 +34,22 @@
     </section>
   }
 
+  @if (podium(); as podium) {
+    <section class="podium ckm-steel-card" aria-labelledby="podium-heading">
+      <h2 id="podium-heading" class="podium__heading">Pódio até agora</h2>
+      <p class="podium__after">Depois da {{ podium.afterStageTitle }}</p>
+      <ol class="podium__steps">
+        @for (step of podium.steps; track step.driverId) {
+          <li class="podium__step podium__step--{{ step.position }}">
+            <span class="podium__name">{{ step.nickname }}</span>
+            <span class="podium__points ckm-num">{{ step.total }} pts</span>
+            <span class="podium__base ckm-num">{{ step.position }}º</span>
+          </li>
+        }
+      </ol>
+    </section>
+  }
+
   @if (discardActive()) {
     <p class="discard"><ckm-discard-badge /></p>
   }
