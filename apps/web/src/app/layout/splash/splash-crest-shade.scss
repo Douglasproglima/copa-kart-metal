@@ -1,0 +1,24 @@
+$float-duration: 4600ms;
+$smallest-scale: 0.72;
+$faintest-opacity: 0.45;
+
+:host {
+  position: absolute;
+  inset: auto 20% -4%;
+  height: 8%;
+  border-radius: var(--ckm-radius-full);
+  background: radial-gradient(closest-side, var(--ckm-bg-canvas), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host {
+    animation: shade-shrink $float-duration ease-in-out infinite alternate;
+  }
+}
+
+@keyframes shade-shrink {
+  to {
+    transform: scale($smallest-scale);
+    opacity: $faintest-opacity;
+  }
+}

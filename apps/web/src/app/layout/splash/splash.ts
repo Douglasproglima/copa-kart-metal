@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output } from '@angular/core';
+import { SceneryFloor } from '../../ui/scenery/scenery-floor';
+import { SceneryKind, SceneryObject, SceneryPlacement } from '../../ui/scenery/scenery-object';
 import { PrefersReducedMotion } from './prefers-reduced-motion';
+import { SplashCrestShade } from './splash-crest-shade';
+import { SplashFire } from './splash-fire';
 
 export const SPLASH_FADE_FALLBACK_MS = 1000;
 
@@ -21,8 +25,77 @@ const SPARKS: readonly Spark[] = [
   { x: '0', delay: '1.6s', alternate: false },
 ];
 
+interface SplashObject {
+  readonly kind: SceneryKind;
+  readonly placement: SceneryPlacement;
+}
+
+const SPLASH_OBJECTS: readonly SplashObject[] = [
+  {
+    kind: 'tire',
+    placement: {
+      left: '4%',
+      top: '74%',
+      size: '4.375rem',
+      floorTop: '85%',
+      duration: '4.2s',
+      delay: '-1s',
+      driftX: '0.375rem',
+      driftY: '-0.875rem',
+      tiltFrom: '-8deg',
+      tiltTo: '6deg',
+    },
+  },
+  {
+    kind: 'helmet',
+    placement: {
+      left: '74%',
+      top: '76%',
+      size: '5.25rem',
+      floorTop: '87%',
+      duration: '3.8s',
+      delay: '-2.2s',
+      driftX: '-0.375rem',
+      driftY: '-1rem',
+      tiltFrom: '6deg',
+      tiltTo: '-5deg',
+    },
+  },
+  {
+    kind: 'flag',
+    placement: {
+      left: '6%',
+      top: '8%',
+      size: '4.75rem',
+      floorTop: '30%',
+      duration: '5s',
+      delay: '-0.6s',
+      driftX: '0.5rem',
+      driftY: '-0.75rem',
+      tiltFrom: '-6deg',
+      tiltTo: '4deg',
+    },
+  },
+  {
+    kind: 'trophy',
+    placement: {
+      left: '78%',
+      top: '9%',
+      size: '3.625rem',
+      floorTop: '28%',
+      duration: '4.6s',
+      delay: '-3s',
+      driftX: '-0.3125rem',
+      driftY: '-0.875rem',
+      tiltFrom: '5deg',
+      tiltTo: '-4deg',
+    },
+  },
+];
+
 @Component({
   selector: 'ckm-splash',
+  imports: [SceneryFloor, SceneryObject, SplashCrestShade, SplashFire],
   templateUrl: './splash.html',
   styleUrl: './splash.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +105,7 @@ export class Splash {
   readonly gone = output();
 
   protected readonly sparks = SPARKS;
+  protected readonly objects = SPLASH_OBJECTS;
   protected readonly crestPath = CREST_PATH;
   protected readonly crestWidth = CREST_WIDTH;
   protected readonly crestHeight = CREST_HEIGHT;
