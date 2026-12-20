@@ -77,6 +77,29 @@ test.describe('tela Início, com o seed', () => {
     expect(podiumNames).toEqual(standingsNames.slice(0, 3));
   });
 
+  test('writes the podium points like the standings does: big number in the heading font, small pts beside it', async ({
+    page,
+  }) => {
+    const style = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((element) => {
+          const computed = getComputedStyle(element);
+          return { family: computed.fontFamily, weight: computed.fontWeight, size: parseFloat(computed.fontSize) };
+        });
+    const podiumPoints = await style('.podium__points');
+    const podiumUnit = await style('.podium__unit');
+    expect(podiumPoints.family).toContain('Oswald');
+    expect(podiumPoints.weight).toBe('700');
+    expect(podiumUnit.size).toBeLessThan(podiumPoints.size);
+    await page.goto('classificacao');
+    await expect(page.locator('ckm-ranking-row').first()).toBeVisible();
+    const rowPoints = await style('ckm-ranking-row .points');
+    expect(podiumPoints.size).toBe(rowPoints.size);
+    expect(podiumPoints.family).toBe(rowPoints.family);
+  });
+
   test('puts the podium below the next stage and above the discard badge, with a single glow on the screen', async ({
     page,
   }) => {
