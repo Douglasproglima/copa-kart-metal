@@ -197,19 +197,28 @@ ordem alfabética é a do texto da tela.
   quando nenhuma etapa está `upcoming` e pelo menos uma está `finished`, pelo `isChampionshipOver` de
   `packages/shared/src/stages/`. A mesma função troca o card da próxima etapa por "O campeonato terminou".
 - Um degrau por posição, e não por piloto (DD-073). Os degraus saem do `podiumSteps` de `packages/shared/src/stages/`:
-  - entram todos os pilotos com posição de 1 a 3, sem corte. Os empatados ficam no mesmo degrau, um nome por linha,
-    em ordem alfabética do texto da tela;
+  - entram todos os pilotos com posição de 1 a 3, sem corte. Os empatados ficam no mesmo degrau, em ordem
+    alfabética do texto da tela;
   - a coluna sai da posição: o 1º no meio, o 2º à esquerda e o 3º à direita. A posição que o empate pula deixa a
     coluna vazia, e o 1º fica sempre no meio;
   - não há limite de nomes. O card cresce para baixo, nunca para o lado.
 - Em cada degrau, de cima para baixo:
-  - o nome de cada piloto em Oswald 700 `base`, que quebra a linha e nunca corta;
+  - os nomes numa lista (`<ul>`), para o leitor de tela dizer quantos empataram. Cada nome em Oswald 700 `base`,
+    que quebra a linha e nunca corta. No degrau com empate, cada nome fica numa etiqueta com fundo
+    `--ckm-bg-elevated` e raio `sm`, para dois nomes não se lerem como um só (DD-075, A-046);
   - os pontos em Oswald 700 `xl`, `--ckm-text-primary` e `.ckm-num`, com o "pts" em Roboto Condensed 400 `sm` e
     `--ckm-text-secondary`. Aparecem uma vez, porque quem empatou tem os mesmos pontos;
   - o selo "empate", só no degrau com dois nomes ou mais: pílula com borda `--ckm-border-input`, texto
     `--ckm-text-primary` em `sm`;
   - a base com "1º", "2º" ou "3º", em ouro, prata ou bronze, com o texto em `--ckm-on-podium`. A altura diz a posição
     (5rem, 3,75rem e 2,75rem), e o número diz também, além da cor (regra 4).
+- Quando o card tem até 18rem por dentro (`@container`, sem JavaScript), os degraus viram uma lista do 1º ao 3º
+  (DD-075):
+  - cada degrau tem a faixa da posição em cima, na altura de `--ckm-position-badge-size`, e o nome na largura toda;
+  - a ordem do HTML já é a da leitura, e a coluna do meio do pódio é só visual;
+  - vira lista em 320 px com a fonte padrão e com a fonte do sistema grande. Em 360 e 390 px, fica em degraus;
+  - o limite de 18rem saiu da medida do U13 (#171): com 14rem, em 320 px, o ")" de "(Wellington)" descia sozinho
+    para a linha de baixo (A-047).
 
 ### `ckm-weight-badge`
 
