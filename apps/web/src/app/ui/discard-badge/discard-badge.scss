@@ -10,3 +10,24 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
+
+:host {
+  display: block;
+}
+
+.explanation {
+  display: block;
+  margin-top: var(--ckm-space-2);
+  color: var(--ckm-text-secondary);
+  font-size: var(--ckm-font-size-sm);
+  line-height: var(--ckm-line-height-base);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ckm-touch-min);
+  color: var(--ckm-accent);
+  font-size: var(--ckm-font-size-sm);
+  text-decoration: underline;
+}
