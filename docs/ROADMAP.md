@@ -153,12 +153,13 @@ Plano: `docs/plano/v1.2.0.md`. Os efeitos esperam o voto do dono no protótipo. 
   A-031, A-033, A-036 a A-040, A-043 e A-044) · Desenvolvedor · #165 · 20/12/2026
 - [x] R2 · Um formato só de "dia e hora", as Etapas, as Regras e o CSS sem o que a segunda auditoria achou (A-029,
   A-031, A-032, A-034, A-035, A-041 a A-044) · Desenvolvedor · #163 · 20/12/2026
-- [ ] U13 · O pódio com empate e com a fonte grande: cada nome numa etiqueta e, com o card estreito, a lista
-  (A-046, A-047 e DD-075) · Desenvolvedor
-- [ ] V1 · O contraste, a sombra, a inclinação ao tocar e a troca de tela (E5, E4 e E3, DD-076) · Desenvolvedor
-- [ ] V2 · O fogo nos escapamentos e a pista na abertura (E1 e E6a, DD-076) · Auxiliar
-- [ ] V3 · Os fogos dos campeões, os degraus subindo e a pista no Início (E2a, E2b e E6b, DD-076) · Auxiliar,
-  depois do U13, do V1 e do V2
+- [x] U13 · O pódio com empate e com a fonte grande: cada nome numa etiqueta e, com o card estreito, a lista
+  (A-046, A-047 e DD-075) · Desenvolvedor · #171 · 20/12/2026
+- [x] V1 · O contraste, a sombra, a inclinação ao tocar e a troca de tela (E5, E4 e E3, DD-076) · Desenvolvedor ·
+  #181 e #183 · 20/12/2026
+- [x] V2 · O fogo nos escapamentos e a pista na abertura (E1 e E6a, DD-076) · Auxiliar · #178 · 20/12/2026
+- [x] V3 · Os fogos dos campeões, os degraus subindo e a pista no Início (E2a, E2b e E6b, DD-076) · Auxiliar,
+  depois do U13, do V1 e do V2 · #180 · 20/12/2026
 - [ ] Release `v1.2.0`, com o ok do dono · Orquestrador
 
 ## Mudanças no roadmap
