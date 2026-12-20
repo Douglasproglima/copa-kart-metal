@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationCancel, NavigationEnd, NavigationError, Router, RouterOutlet } from '@angular/router';
 import { filter, map, take } from 'rxjs';
@@ -12,6 +12,7 @@ import { ConnectivityService } from '../pwa/connectivity.service';
 import { InstallService } from '../pwa/install.service';
 import { UpdateService } from '../pwa/update.service';
 import { Splash } from '../splash/splash';
+import { SplashTimer } from '../splash/splash-timer';
 
 @Component({
   selector: 'ckm-shell',
@@ -25,6 +26,7 @@ export class Shell {
   protected readonly update = inject(UpdateService);
   protected readonly install = inject(InstallService);
   private readonly store = inject(ChampionshipStore);
+  private readonly splashTimer = inject(SplashTimer);
 
   private readonly firstScreenLoaded = toSignal(
     inject(Router).events.pipe(
@@ -47,7 +49,10 @@ export class Shell {
     { initialValue: false },
   );
 
-  protected readonly starting = computed(() => !this.firstScreenLoaded() || !this.firstDataSettled());
+  protected readonly starting = computed(
+    () => !this.firstScreenLoaded() || !this.firstDataSettled() || !this.splashTimer.minimumElapsed(),
+  );
+  protected readonly splashGone = signal(false);
 
   protected readonly headerContext = computed(() => {
     const state = this.store.state();

@@ -86,6 +86,21 @@
   --ckm-safe-bottom: env(safe-area-inset-bottom, 0px);
 
   --ckm-bg-checkered: repeating-conic-gradient(#171a1f 0% 25%, #121417 0% 50%) 50% / 24px 24px;
+
+  --ckm-splash-perspective: 60rem;
+  --ckm-splash-tilt-x: 8deg;
+  --ckm-splash-tilt-y: 12deg;
+  --ckm-splash-enter-duration: 1100ms;
+  --ckm-splash-tilt-duration: 3200ms;
+  --ckm-splash-glow-duration: 1500ms;
+  --ckm-splash-shine-duration: 1700ms;
+  --ckm-splash-spark-duration: 2000ms;
+  --ckm-splash-fade-duration: 400ms;
+  --ckm-splash-glow-low: drop-shadow(0 0 0.75rem rgba(255, 90, 31, 0.3));
+  --ckm-splash-glow-high: drop-shadow(0 0 2rem rgba(255, 90, 31, 0.75));
+  --ckm-splash-shine-gradient: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.7) 50%, transparent 65%);
+  --ckm-splash-spark-size: 0.25rem;
+  --ckm-splash-spark-rise: 10rem;
 }
 
 html {

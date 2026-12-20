@@ -62,8 +62,8 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] T2.4 · A tela Classificação · Desenvolvedor · #52 · 19/12/2026
 - [x] T2.6 · A tela Regras · Desenvolvedor · #62 · 19/12/2026
 - [x] T2.7 · O roteiro no Android e no iPhone de verdade · dono · #81 · 19/12/2026
-- [ ] A abertura animada e o ícone `any` com o brasão (DD-054), com o roteiro no aparelho, porque muda o manifesto ·
-  Desenvolvedor
+- [x] A abertura animada e o ícone `any` com o brasão (DD-054), com o roteiro no aparelho, porque muda o manifesto ·
+  Desenvolvedor · #84 · 19/12/2026
 - [ ] T2.8 · O README da Fase 2 · Desenvolvedor
 - [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
 

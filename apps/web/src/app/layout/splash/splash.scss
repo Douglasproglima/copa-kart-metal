@@ -4,10 +4,143 @@
   z-index: var(--ckm-z-modal);
   display: grid;
   place-items: center;
+  overflow: hidden;
   background-color: var(--ckm-bg-canvas);
 }
 
-.splash__crest {
+.splash--leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ckm-splash-fade-duration) var(--ckm-ease-out);
+}
+
+.splash__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+
+.splash__crest-box {
+  position: relative;
   width: 12rem;
   height: 12rem;
+}
+
+.splash__crest {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.splash__shine,
+.splash__spark {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .splash {
+    perspective: var(--ckm-splash-perspective);
+  }
+
+  .splash__stage {
+    transform: rotateX(var(--ckm-splash-tilt-x)) rotateY(calc(var(--ckm-splash-tilt-y) * -1));
+    animation:
+      splash-enter var(--ckm-splash-enter-duration) var(--ckm-ease-out) both,
+      splash-tilt var(--ckm-splash-tilt-duration) ease-in-out var(--ckm-splash-enter-duration) infinite alternate;
+  }
+
+  .splash__crest {
+    filter: var(--ckm-splash-glow-low);
+    animation: splash-glow var(--ckm-splash-glow-duration) ease-in-out infinite alternate;
+  }
+
+  .splash__shine {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background-image: var(--ckm-splash-shine-gradient);
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+    mix-blend-mode: overlay;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    animation: splash-shine var(--ckm-splash-shine-duration) ease-in-out var(--ckm-splash-enter-duration) infinite;
+  }
+
+  .splash__spark {
+    display: block;
+    position: absolute;
+    bottom: 30%;
+    left: calc(50% + var(--spark-x));
+    width: var(--ckm-splash-spark-size);
+    height: var(--ckm-splash-spark-size);
+    border-radius: var(--ckm-radius-full);
+    background-color: var(--ckm-primary);
+    opacity: 0;
+    animation: splash-spark var(--ckm-splash-spark-duration) ease-out var(--spark-delay) infinite;
+  }
+
+  .splash__spark--alternate {
+    background-color: var(--ckm-accent);
+  }
+}
+
+@keyframes splash-enter {
+  from {
+    opacity: 0;
+    transform: translateZ(-20rem) rotateX(calc(var(--ckm-splash-tilt-x) * 4))
+      rotateY(calc(var(--ckm-splash-tilt-y) * -3));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateZ(0) rotateX(var(--ckm-splash-tilt-x)) rotateY(calc(var(--ckm-splash-tilt-y) * -1));
+  }
+}
+
+@keyframes splash-tilt {
+  from {
+    transform: rotateX(var(--ckm-splash-tilt-x)) rotateY(calc(var(--ckm-splash-tilt-y) * -1));
+  }
+
+  to {
+    transform: rotateX(calc(var(--ckm-splash-tilt-x) * -0.5)) rotateY(var(--ckm-splash-tilt-y));
+  }
+}
+
+@keyframes splash-glow {
+  to {
+    filter: var(--ckm-splash-glow-high);
+  }
+}
+
+@keyframes splash-shine {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@keyframes splash-spark {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(calc(var(--ckm-splash-spark-rise) * -1));
+  }
 }

@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
 import { ChampionshipSnapshot, ChampionshipState, ChampionshipStore } from '../../state/championship-store';
+import { PrefersReducedMotion } from '../splash/prefers-reduced-motion';
+import { SplashTimer } from '../splash/splash-timer';
 import { Shell } from './shell';
 
 @Component({ template: '<h1>Tela</h1>' })
@@ -43,6 +45,8 @@ describe('Shell', () => {
       providers: [
         provideRouter([{ path: 'inicio', component: Screen }]),
         { provide: SwUpdate, useValue: { isEnabled: false } },
+        { provide: PrefersReducedMotion, useValue: { enabled: true } },
+        { provide: SplashTimer, useValue: { minimumElapsed: signal(true).asReadonly() } },
         { provide: ChampionshipStore, useValue: { state: state.asReadonly(), ensureLoaded } },
       ],
     }).compileComponents();
@@ -117,5 +121,61 @@ describe('Shell', () => {
     window.dispatchEvent(new Event('online'));
     await fixture.whenStable();
     expect(element().querySelector('ckm-offline-banner')).toBeNull();
+  });
+});
+
+describe('Shell, the splash with motion', () => {
+  const state = signal<ChampionshipState>({ status: 'loading' });
+  const minimumElapsed = signal(false);
+  let fixture: ComponentFixture<Shell>;
+  const element = () => fixture.nativeElement as HTMLElement;
+
+  beforeEach(async () => {
+    state.set({ status: 'loading' });
+    minimumElapsed.set(false);
+    await TestBed.configureTestingModule({
+      imports: [Shell],
+      providers: [
+        provideRouter([{ path: 'inicio', component: Screen }]),
+        { provide: SwUpdate, useValue: { isEnabled: false } },
+        { provide: PrefersReducedMotion, useValue: { enabled: false } },
+        { provide: SplashTimer, useValue: { minimumElapsed: minimumElapsed.asReadonly() } },
+        { provide: ChampionshipStore, useValue: { state: state.asReadonly(), ensureLoaded: vi.fn() } },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(Shell);
+    await fixture.whenStable();
+    await TestBed.inject(Router).navigateByUrl('/inicio');
+    await fixture.whenStable();
+  });
+
+  const leaving = () => element().querySelector('.splash--leaving') !== null;
+
+  it('keeps the splash up while the minimum time has not passed, even with the screen and the data ready', async () => {
+    state.set(ready([]));
+    await fixture.whenStable();
+    expect(element().querySelector('ckm-splash')).not.toBeNull();
+    expect(leaving()).toBe(false);
+  });
+
+  it('keeps the splash up past the minimum time while the data has not arrived', async () => {
+    minimumElapsed.set(true);
+    await fixture.whenStable();
+    expect(leaving()).toBe(false);
+    state.set(ready([]));
+    await fixture.whenStable();
+    expect(leaving()).toBe(true);
+  });
+
+  it('fades the splash out when everything is ready, and removes it when the fade ends', async () => {
+    state.set(ready([]));
+    minimumElapsed.set(true);
+    await fixture.whenStable();
+    expect(leaving()).toBe(true);
+    expect(element().querySelector('ckm-splash')).not.toBeNull();
+    const splash = element().querySelector('.splash');
+    splash?.dispatchEvent(Object.assign(new Event('transitionend'), { propertyName: 'opacity' }));
+    await fixture.whenStable();
+    expect(element().querySelector('ckm-splash')).toBeNull();
   });
 });
