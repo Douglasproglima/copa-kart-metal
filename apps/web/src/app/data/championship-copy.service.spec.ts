@@ -14,8 +14,8 @@ const COPY_FILE = {
     { id: 2, name: 'Copa Exemplo 2027', is_current: true, ...timestamps },
   ],
   drivers: [
-    { id: 11, championship_id: 2, nickname: 'Luz', photo_path: null, draw_order: null, ...timestamps },
-    { id: 10, championship_id: 2, nickname: 'Gordinho', photo_path: null, draw_order: 1, ...timestamps },
+    { id: 11, championship_id: 2, nickname: 'Relâmpago', photo_path: null, draw_order: null, ...timestamps },
+    { id: 10, championship_id: 2, nickname: 'Dinamite', photo_path: null, draw_order: 1, ...timestamps },
     {
       id: 12,
       championship_id: 2,
@@ -191,7 +191,7 @@ describe('ChampionshipCopyService', () => {
 
   it('writes the driver name the same way the screens do, also when the file has no first_name column yet', () => {
     const { copy } = read(COPY_FILE);
-    expect(copy?.drivers.map((driver) => driver.name)).toEqual(['Gordinho', 'Luz', 'Ana Paula']);
+    expect(copy?.drivers.map((driver) => driver.name)).toEqual(['Dinamite', 'Relâmpago', 'Ana Paula']);
   });
 
   it('has no championship and no list when no championship is the current one', () => {
