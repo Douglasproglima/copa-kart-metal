@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { StandingsInput } from '@copa-kart-metal/shared';
+import { provideRouter } from '@angular/router';
 import { ChampionshipStore } from '../../state/championship-store';
 import { Classificacao } from './classificacao';
 
@@ -84,7 +85,7 @@ describe('Classificacao', () => {
     };
     await TestBed.configureTestingModule({
       imports: [Classificacao],
-      providers: [{ provide: ChampionshipStore, useValue: store }],
+      providers: [provideRouter([]), { provide: ChampionshipStore, useValue: store }],
     }).compileComponents();
     fixture = TestBed.createComponent(Classificacao);
     await fixture.whenStable();

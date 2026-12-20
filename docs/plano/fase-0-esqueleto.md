@@ -110,6 +110,8 @@ O PWA (`.claude/rules/pwa-github-pages.md`):
   `docs/plano/apoio/icones/`:
   - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` e `apple-touch-icon.png` (180 px), da arte do ícone;
   - `favicon-32.png`, do monograma.
+  - Atualizado em 20/12/2026: o `icon-maskable-512.png` não sai mais do script. Ele foi otimizado na #125, de 427 KB
+    para 94 KB, e desde o T2 (#132) o `npm run icons` não o regrava: só confere que ele tem até 100 KB.
 - Os JPG de origem trazem metadados C2PA. Os PNG saem sem nenhum metadado: o script reescreve a imagem. O script pode
   usar o Playwright, que já está instalado. Se usar outro pacote, ele entra pela T0.1 ou passa pelo `dependencias.md`.
 - `favicon.svg` em `apps/web/public/`, sem o comentário e sem o bloco `<metadata>` (C2PA). Com isso ele cai de 8.372

@@ -1,23 +1,26 @@
 # Estado do projeto
 
-Atualizado em 20/12/2026 pelo Orquestrador, depois da release `v1.0.0`.
+Atualizado em 20/12/2026 pelo Orquestrador, com a `v1.1.0` em andamento na `develop`.
 
 Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é só um atalho.
 
 ## Agora
 
 - **Fase atual:** Fase 2 fechada com a `v1.0.0`. Fase 3 em andamento: a primeira etapa de verdade, em 16/01/2027 às
-  18:00. A `v1.0.1` leva o brasão maior (U11) e a correção do teste instável do axe.
+  18:00. A `v1.1.0` está em andamento e absorveu a `v1.0.1`: o U11 e o teste instável já estão na `develop`, e o
+  dono escolheu uma release só, depois da beta.
 - **No ar:** a `v1.0.0`, em https://douglasproglima.github.io/copa-kart-metal/. O app lê o campeonato de 2027, com
   as quatro telas, a abertura animada e a lista de confirmados.
 - **Banco de produção:** o esquema com a `stage_entries`, aplicado pela release (run 50574446320, com o clique do dono).
   O campeonato de 2027 tem 30 pilotos só com o apelido, as 7 etapas, com a Etapa 1 em 16/01/2027 às 18:00, e os 28
-  confirmados da Etapa 1. O keep-alive lê a produção uma vez por dia (#35).
+  confirmados da Etapa 1. As 7 etapas estão no Kartódromo Internacional de Betim. O keep-alive lê a produção duas
+  vezes por dia (#119), e a cópia do site lê de novo duas vezes por dia (ADR-0012).
 - **Última release:** `v1.0.0`, no merge commit b7c741e da `main` (#109). A PR saiu da branch `release/v1.0.0`, com um
   merge da `main` que resolveu o conflito do `docs/plano/deploy.md` e ficou com a árvore da `develop`. A `v0.2.1` está
   no 53d1edf.
 - **Site de divulgação:** no ar em https://douglasproglima.github.io/copa-kart-metal-site/ (DD-055), com a `main`
-  protegida pelo ruleset 30013909 e o check `check`.
+  protegida pelo ruleset 30013909 e o check `check`. Publica também a cópia dos dados públicos em
+  `dados/snapshot.json`, às 6h13 e às 18h13 UTC (ADR-0012, #5 do site).
 - **Fechamento obrigatório (DD-058):** a skill `/fechar-tarefa`, o hook que nega o `gh pr create` sem a seção
   "Fechamento" (#92, #95, #97) e o check `fechamento` do CI (#94, #99), obrigatório na `develop` e na `main`. Ele roda em
   `pull_request_target`, liberado só para o `fechamento.yml` pela policy de Actions 36505. O repositório apaga a branch
@@ -39,16 +42,20 @@ Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é s
 
 | Tarefa | Sessão | PR |
 |---|---|---|
-| U11, o brasão maior na abertura, com 75% da largura (DD-060) | Auxiliar | a abrir |
-| O teste instável do axe da Classificação, aba Por etapa, no iPhone | Desenvolvedor | a abrir |
-| Os prints da v1.0 no site de divulgação | Site | a abrir |
-| A marca da T1.4, depois do keep-alive agendado, e o `serve-pages` só com GET e HEAD | DevOps | a abrir |
+| F1, o app lê a cópia do site quando o Supabase falha (ADR-0012) | Desenvolvedor | a abrir |
+| D2 a D5, os tokens e o Stylelint, e depois o U12, os textos simples (DD-065) | Auxiliar | a abrir |
+| T1.4, o keep-alive agendado provado, com o ajuste do passo de leitura | DevOps | a abrir |
+| A beta da `develop` 3c0dfb1 no Android do dono | DevOps | no ar |
 
-## O caminho até a v1.0.1
+Já na `develop` para a `v1.1.0`: U8 (#117), U2 (#122), T1 (#125), U11 (#128), U5 e U6 (#129), P1 (#130), U3
+(#131), T2 (#132) e o teste instável (#113).
 
-1. O U11 e o teste instável.
-2. Uma beta no Android do dono, com os dados reais.
-3. Release `v1.0.1`, com o ok do dono.
+## O caminho até a v1.1.0
+
+1. O F1, o D2 a D5 e o U12.
+2. Uma beta final no Android do dono, com o roteiro do ícone maskable.
+3. Release `v1.1.0`, com o ok do dono e o clique dele no Environment para a migration do primeiro nome.
+4. O dono lança os primeiros nomes pelo Table Editor.
 
 ## Bloqueios
 
@@ -56,7 +63,7 @@ Nenhum.
 
 ## O que espera o dono
 
-- Testar a beta da `v1.0.1` no Android, quando o U11 entrar.
+- Testar a beta da `develop` no Android, com o link que a DevOps mandou.
 - Marcar no painel os dois confirmados que faltam na Etapa 1, quando o grupo fechar.
 - Até 11/01/2027: o horário da tomada de tempo e a volta mais rápida do DC (Fase 3, "A confirmar").
 
@@ -77,8 +84,9 @@ Nenhum.
 
 ## Limites conhecidos
 
-- O status 540 de projeto pausado tem a documentação do Supabase como fonte, mas o CORS dele não foi medido. Se o
-  navegador esconder o 540, o piloto vê "sem internet".
+- O status 540 de projeto pausado tem a documentação do Supabase como fonte, mas o CORS dele não foi medido. O
+  service worker não devolve o cache numa resposta HTTP de erro, então o caso pausado é coberto pela cópia do site
+  (ADR-0012), que entra com o F1.
 - O serviço de resultados não pagina. O `max_rows` do Supabase é 1000, e um campeonato de 35 pilotos e 7 etapas tem 245
   linhas.
 
@@ -88,11 +96,11 @@ Nenhum.
 |---|---|
 | Versão do Node | 26 (LTS) |
 | Branches | `develop` (padrão, só squash) e `main` (produção), por ruleset, sem bypass |
-| CI | Nove checks obrigatórios na `develop` e na `main`: lint, format, test, build, e2e, db-test, db-types, audit e fechamento. Numa PR só de documentação, o job `changes` pula os oito primeiros (#72) |
+| CI | Dez checks obrigatórios na `develop` e na `main`: changes, lint, format, test, build, e2e, db-test, db-types, audit e fechamento. Numa PR só de documentação, o job `changes` pula os oito primeiros (#72) |
 | Dependabot | Só avisa (DD-049). Ignora a versão principal do que é preso ao Angular |
 | GitHub Pages | Publicado pelo `deploy.yml` a cada push na `main`, com smoke |
 | Environment `supabase-production` | Dono como revisor, só a `main`, secret `SUPABASE_DB_URL` (Session pooler, porta 5432) |
 | Variáveis do repositório | `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` |
 | Projeto de produção | ref `xndueknsmytkbqqvrlqr`, plano Free, sem a integração nativa do GitHub (DD-044) |
 | Banco local | Portas 15320 a 15323, compartilhado entre as sessões |
-| Keep-alive | Diário às 9h17 UTC (#35). A T1.4 fecha depois da primeira rodada agendada verde |
+| Keep-alive | Duas vezes por dia, às 0h43 e às 12h43 UTC (#119). A T1.4 fecha depois da primeira rodada agendada verde. O alerta de falha chega ao e-mail do dono, provado pela sonda de 20/12 |
