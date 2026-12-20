@@ -137,8 +137,8 @@ mostra, passa pelo Planejador antes.
 | `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. O brasão é o destaque da tela: 75% da largura, e no desktop o limite é a altura, até 60% dela, sem o teto de 22rem (DD-060). Fica 4 s a cada vez que o app abre (DD-057), ou até o primeiro dado chegar, se demorar mais, e sai com um fade de 0,4 s. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima |
 | `ckm-skeleton` | Bloco de carregando | Sem brilho com `prefers-reduced-motion` |
 | `ckm-empty-state` | Tela sem dados | O brasão, um título e um texto (DD-021). Sem botão: nenhuma tela tinha uma ação para oferecer, e a entrada saiu (A-027) |
-| `ckm-offline-banner` | Sem internet, ou os dados da cópia | Sem internet: "Sem internet. Mostrando os dados de [quando]". Com o Supabase fora do ar e a cópia lida, no mesmo lugar e pela entrada `copyOf`: "Mostrando os dados de 19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia no fuso de São Paulo (ADR-0012, DD-066) |
-| `ckm-error-state` | Erro, com o botão "Tentar de novo" | Só quando o Supabase e a cópia falham. A entrada `reason` é obrigatória e tem os quatro motivos da store (A-018, DD-070, DD-073). `network`: "Sem internet." e "Confira a conexão e toque em Tentar de novo.". `server`: "O sistema do campeonato não respondeu." e "Tente de novo em alguns minutos.". `paused`: "Os dados do campeonato estão fora do ar agora." e "Tente de novo mais tarde.". `invalid-data`, quando o banco ou a cópia trazem um dado que o app não entende: "Os dados do campeonato têm um erro." e "Avise o organizador da Copa para corrigir." |
+| `ckm-offline-banner` | Sem internet, ou os dados da cópia | Sem internet: "Sem internet. Mostrando os dados de [quando]". Com o Supabase fora do ar e a cópia lida, no mesmo lugar e pela entrada `copyOf`: "Mostrando os dados de 19/12 às 09:00. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia no fuso de São Paulo (ADR-0012, DD-066). A data com a hora dos dois avisos sai do `formatDateTime` de `packages/shared/src/format/` (DD-074) |
+| `ckm-error-state` | Erro, com o botão "Tentar de novo" | Só quando o Supabase e a cópia falham. A entrada `reason` é obrigatória e é o `LoadError` de `packages/shared/`, o mesmo tipo da store, com os quatro motivos (A-018, A-036, DD-070, DD-073). `network`: "Sem internet." e "Confira a conexão e toque em Tentar de novo.". `server`: "O sistema do campeonato não respondeu." e "Tente de novo em alguns minutos.". `paused`: "Os dados do campeonato estão fora do ar agora." e "Tente de novo mais tarde.". `invalid-data`, quando o banco ou a cópia trazem um dado que o app não entende: "Os dados do campeonato têm um erro." e "Avise o organizador da Copa para corrigir." |
 | `ckm-update-banner` | Versão nova pronta | "Nova versão disponível" e o botão "Atualizar" |
 | `ckm-install-prompt` | Como instalar | No Android, o aviso do navegador. No Safari do iPhone, o passo a passo do Compartilhar |
 
@@ -238,8 +238,8 @@ ordem alfabética é a do texto da tela.
     começa fechada, por decisão do dono depois do protótipo.
   - No botão, o número de confirmados fica em `--ckm-accent`.
   - Os nomes dos pilotos ficam em duas colunas.
-  - Abaixo da lista, "Lista sujeita a alteração. Atualizada em <data>, <hora>h.", em `--ckm-text-secondary` e no
-    tamanho `sm`.
+  - Abaixo da lista, "Lista sujeita a alteração. Atualizada em 16/01 às 18:00.", em `--ckm-text-secondary` e no
+    tamanho `sm`. A data com a hora sai do `formatDateTime`, como em todas as telas (DD-074).
 
 ## Marca e ícones
 
