@@ -29,7 +29,9 @@ Quem faz: o dono, pelo Table Editor do projeto de produção, seguindo o guia do
 segunda-feira, 11/01/2027.
 
 - O campeonato de 2027, marcado como o atual.
-- Os pilotos, só com o apelido. Foto só com o ok da pessoa. Nunca telefone, e-mail ou documento.
+- Os pilotos, com o apelido, o primeiro nome ou os dois, como diz o guia do admin do README (DD-067). Nunca o
+  sobrenome. O primeiro nome só depois da release `v1.1.0`, que leva a coluna `first_name` para a produção. Foto só com
+  o ok da pessoa. Nunca telefone, e-mail ou documento.
 - As 7 etapas, com o número, o título, o local e o peso:
 
   | Etapa | Peso | Data |
