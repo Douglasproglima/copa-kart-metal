@@ -616,8 +616,9 @@ Ele falha quando:
 3. a PR muda `apps/web/src/app/features/`, `ui/` ou `layout/` sem mudar o `README.md` nem o `docs/images/`, e o corpo
    não tem "README: não se aplica: <motivo>".
 
-O motivo não pode ser vazio. As dispensas das regras 2 e 3 só contam fora de `<!-- -->`, porque o comentário do
-template cita a forma delas.
+O motivo não pode ser vazio. As três regras leem o corpo sem os comentários `<!-- -->`, porque o comentário do
+template cita a forma das dispensas e não pode valer como uma delas. Um item de exemplo dentro de comentário também não
+conta.
 
 A regra 1 lê o corpo igual ao hook que confere a criação da PR (`.claude/hooks/pr-fechamento.mjs`, DD-059):
 
@@ -648,6 +649,9 @@ O que passa no hook passa na regra 1. As regras 2 e 3 olham o diff, que o hook n
   - um corpo com `$(touch ...)`, crase e `::error::` não executou nada;
   - a dispensa só dentro do comentário não valeu.
 - 19 corpos rodados no hook e na regra 1: decisão igual em todos.
+- Depois que o hook e a regra 1 passaram a tirar os comentários (#97 e a PR seguinte): 27 corpos, decisão igual em
+  todos. Entram aí o item aberto dentro de comentário, a seção inteira dentro de comentário, o comentário que não
+  fecha, dois comentários na mesma linha, o motivo só dentro de comentário, e o template real cru e todo marcado.
 
 ## A saída de emergência do service worker
 
