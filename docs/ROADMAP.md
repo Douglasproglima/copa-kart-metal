@@ -121,7 +121,7 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
   `rgba`, `hsl`, cor por nome e `font-size` em px · Desenvolvedor, com o Planejador no `design-system.md` · #135 · 20/12/2026
 - [x] A tabela dos textos das telas em português simples, com o antes e o depois, para o dono aprovar (DD-065) ·
   Planejador · #118 · 20/12/2026
-- [x] U12 · Os textos das telas em português simples, como a tabela aprovada (DD-065) · Desenvolvedor · 20/12/2026
+- [x] U12 · Os textos das telas em português simples, como a tabela aprovada (DD-065) · Desenvolvedor · #141 · 20/12/2026
 - [ ] S1 · O site publica, duas vezes por dia, uma cópia das tabelas públicas junto com as páginas dele (ADR-0012) ·
   Site
 - [x] P1 · O piloto com apelido e primeiro nome, na tela como "Apelido (Nome)" (DD-067) · Desenvolvedor · #130 · 20/12/2026
