@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
+  describeStageScore,
   FASTEST_LAP_BONUS,
   formatStageDate,
   POLE_BONUS,
   stageRanking,
   standingsWithChange,
   type StageRankingRow,
+  type StageScore,
   type StandingRowWithChange,
   type StandingsInput,
 } from '@copa-kart-metal/shared';
@@ -100,6 +102,10 @@ export class Classificacao {
 
   protected bonusesOf(row: StandingRowWithChange): readonly string[] {
     return this.latestBonuses().get(row.driverId) ?? [];
+  }
+
+  protected stageLine(score: StageScore): string {
+    return describeStageScore(score);
   }
 
   protected toggle(driverId: string): void {
