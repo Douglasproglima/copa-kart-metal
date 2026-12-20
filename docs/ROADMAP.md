@@ -149,10 +149,10 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 Plano: `docs/plano/v1.2.0.md`. Os efeitos esperam o voto do dono no protótipo. O formato de "dia e hora" do R2 é
 "16/01 às 18:00" (DD-074).
 
-- [ ] R1 · O domínio, os dados, a store, o Início e a Classificação sem o que a segunda auditoria achou (A-028, A-030,
-  A-031, A-033, A-036 a A-040, A-043 e A-044) · Desenvolvedor
-- [ ] R2 · Um formato só de "dia e hora", as Etapas, as Regras e o CSS sem o que a segunda auditoria achou (A-029,
-  A-031, A-032, A-034, A-035, A-041 a A-044) · Desenvolvedor
+- [x] R1 · O domínio, os dados, a store, o Início e a Classificação sem o que a segunda auditoria achou (A-028, A-030,
+  A-031, A-033, A-036 a A-040, A-043 e A-044) · Desenvolvedor · #165 · 20/12/2026
+- [x] R2 · Um formato só de "dia e hora", as Etapas, as Regras e o CSS sem o que a segunda auditoria achou (A-029,
+  A-031, A-032, A-034, A-035, A-041 a A-044) · Desenvolvedor · #163 · 20/12/2026
 - [ ] Os efeitos visuais aprovados pelo dono, com a DD da `v1.2.0` · a dividir depois do voto
 - [ ] Release `v1.2.0`, com o ok do dono · Orquestrador
 
