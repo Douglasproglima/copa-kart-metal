@@ -29,14 +29,14 @@ const FINISHED: StoreStage = { ...NEXT, id: 1, stageNumber: 1, title: 'Etapa 1',
 
 interface PodiumRow {
   readonly driverId: string;
-  readonly nickname: string;
+  readonly name: string;
   readonly position: number;
   readonly total: number;
 }
 
-const row = (position: number, nickname: string, total: number): PodiumRow => ({
-  driverId: nickname,
-  nickname,
+const row = (position: number, name: string, total: number): PodiumRow => ({
+  driverId: name,
+  name,
   position,
   total,
 });
@@ -49,7 +49,7 @@ type StoreState =
 interface StoreSnapshot {
   readonly championship: object | null;
   readonly stages: readonly StoreStage[];
-  readonly drivers: readonly { id: number; nickname: string }[];
+  readonly drivers: readonly { id: number; name: string }[];
   readonly entries: readonly { stageId: number; driverId: number; confirmed: boolean; updatedAt: Date }[];
 }
 
@@ -210,8 +210,8 @@ describe('Inicio', () => {
 
   describe('the confirmed drivers on the card of the next stage', () => {
     const drivers = [
-      { id: 1, nickname: 'Zeca' },
-      { id: 2, nickname: 'Ana' },
+      { id: 1, name: 'Zeca' },
+      { id: 2, name: 'Ana' },
     ];
     const at = new Date('2027-01-16T00:00:00Z');
 

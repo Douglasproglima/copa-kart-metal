@@ -35,7 +35,7 @@
               [position]="row.position"
               [tied]="row.tied"
               [change]="row.change"
-              [nickname]="row.nickname"
+              [name]="row.name"
               [points]="row.total"
               [bonuses]="bonusesOf(row)"
               [expanded]="expandedDriverId() === row.driverId"
@@ -86,7 +86,7 @@
               row.position === null ? '' : row.position + 'º'
             }}</span>
             <span class="stage-row__identity">
-              <span class="stage-row__nickname">{{ row.nickname }}</span>
+              <span class="stage-row__name">{{ row.name }}</span>
               @if (row.position === null) {
                 <span class="stage-row__missing">Não completou</span>
               }

@@ -11,7 +11,7 @@ const baseStage: StageCardView = {
   isFinal: false,
   status: 'upcoming',
   isNext: false,
-  winnerNickname: null,
+  winnerName: null,
   confirmed: null,
 };
 
@@ -129,8 +129,8 @@ describe('StageCard', () => {
     expect(element().querySelectorAll('.ckm-steel-card--active')).toHaveLength(1);
   });
 
-  it('shows the winner of a finished stage by nickname', async () => {
-    await render({ status: 'finished', winnerNickname: 'Piloto 07' });
+  it('shows the winner of a finished stage by name', async () => {
+    await render({ status: 'finished', winnerName: 'Piloto 07' });
     expect(text()).toContain('Vencedor: Piloto 07');
   });
 
@@ -141,7 +141,7 @@ describe('StageCard', () => {
   });
 
   it('shows "Cancelada" and no winner for a cancelled stage, even if a winner is given', async () => {
-    await render({ status: 'cancelled', winnerNickname: 'Piloto 07' });
+    await render({ status: 'cancelled', winnerName: 'Piloto 07' });
     expect(text()).toContain('Cancelada');
     expect(text()).not.toContain('Vencedor');
   });
@@ -165,7 +165,7 @@ describe('StageCard', () => {
 
   describe('the confirmed drivers', () => {
     const confirmed = {
-      nicknames: ['Ana', 'Beto', 'Zeca'],
+      names: ['Ana', 'Beto', 'Zeca'],
       updatedAt: new Date('2027-01-16T00:00:00Z'),
     };
     const toggle = () => element().querySelector<HTMLButtonElement>('button.confirmed__toggle');
@@ -177,7 +177,7 @@ describe('StageCard', () => {
     });
 
     it('says "piloto confirmado", in the singular, for one driver', async () => {
-      await render({ isNext: true, confirmed: { ...confirmed, nicknames: ['Ana'] } });
+      await render({ isNext: true, confirmed: { ...confirmed, names: ['Ana'] } });
       expect(toggle()?.textContent).toContain('1');
       expect(toggle()?.textContent).toContain('piloto confirmado');
       expect(toggle()?.textContent).not.toContain('pilotos');
@@ -189,7 +189,7 @@ describe('StageCard', () => {
       expect(element().querySelector<HTMLElement>('#confirmed-list-3')?.hidden).toBe(true);
     });
 
-    it('opens the list with the nicknames in order and the update time, and closes it again', async () => {
+    it('opens the list with the names in order and the update time, and closes it again', async () => {
       await render({ isNext: true, confirmed });
       toggle()?.click();
       await fixture.whenStable();

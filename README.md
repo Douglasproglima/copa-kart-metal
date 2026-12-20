@@ -37,7 +37,7 @@ edição.
 
 O app tem quatro telas, na barra inferior:
 
-- **Início:** o nome do campeonato, a próxima corrida, com o peso, a contagem regressiva e os pilotos confirmados, e, depois da primeira etapa concluída, o pódio até agora, com os três primeiros da classificação. Tocar em "N pilotos confirmados" abre a lista com os apelidos, e embaixo dela a hora da última mudança do admin.
+- **Início:** o nome do campeonato, a próxima corrida, com o peso, a contagem regressiva e os pilotos confirmados, e, depois da primeira etapa concluída, o pódio até agora, com os três primeiros da classificação. Tocar em "N pilotos confirmados" abre a lista com o nome de cada piloto, e embaixo dela a hora da última mudança do admin.
 - **Classificação:** a próxima corrida numa faixa de uma linha, a classificação geral, com o descarte aplicado, e o resultado de cada etapa, com o ouro, a prata e o bronze do pódio. A Geral diz de qual etapa são os bônus. Tocar num piloto abre, na
   própria lista, a posição, os pontos e os bônus dele em cada etapa, com a etapa descartada riscada.
 - **Etapas:** a lista das etapas do campeonato, com data, peso e situação. O card da próxima etapa tem a mesma lista de confirmados.
@@ -142,14 +142,26 @@ mostrá-lo. Enquanto isso, o app continua no campeonato anterior.
 Na tabela `drivers`, uma linha por piloto do campeonato:
 
 - `championship_id`: o `id` do campeonato. Veja o `id` na coluna `id` da tabela `championships`.
-- `nickname`: o apelido. É o único nome que o app mostra, e não se repete dentro do campeonato.
+- `nickname`: o apelido. Pode ficar vazio, se o piloto tem o primeiro nome. Não se repete dentro do campeonato.
+- `first_name`: só o primeiro nome, de 1 a 20 caracteres e sem espaço no começo nem no fim. Pode ficar vazio. Nome
+  composto, como "Ana Paula", é aceito. Nunca o sobrenome nem o nome completo, porque tudo o que o app mostra é público.
+  Quem não tem apelido precisa do primeiro nome, e dois pilotos sem apelido não podem ter o mesmo primeiro nome no
+  campeonato.
 - `photo_path`: deixe vazio. A foto só entra com o ok da pessoa.
 - `draw_order`: deixe vazio. Veja o sorteio, mais abaixo.
+
+O app escreve o piloto assim, em todas as telas:
+
+| `nickname` | `first_name` | Na tela |
+|---|---|---|
+| Trovão | Carlos | Trovão (Carlos) |
+| Trovão | vazio | Trovão |
+| vazio | Carlos | Carlos |
 
 O mesmo amigo em dois campeonatos são dois cadastros.
 
 <p align="center">
-  <img src="docs/images/admin-drivers.png" alt="Tabela drivers no Table Editor, com pilotos de exemplo" width="900">
+  <img src="docs/images/admin-drivers.png" alt="Tabela drivers no Table Editor, com as colunas nickname e first_name e pilotos de exemplo, um sem apelido" width="900">
 </p>
 
 ### 3. Cadastrar as etapas
@@ -273,7 +285,7 @@ botão de restaurar.
 - O app só lê. O resultado de cada etapa é digitado à mão pelo admin, no painel do Supabase. Não há importação do site do
   kartódromo.
 - Não há login, tela de edição, tema claro nem notificação.
-- Os dados são públicos. O app mostra só o apelido dos pilotos.
+- Os dados são públicos. O app mostra o apelido e o primeiro nome dos pilotos, nunca o sobrenome.
 - O plano grátis do Supabase pausa o projeto depois de dias sem uso. Enquanto ele está pausado, o app mostra a última
   classificação guardada no aparelho, ou uma tela de erro, se nunca abriu antes.
 - Cada leitura traz até 1000 linhas por tabela. Um campeonato de 35 pilotos e 7 etapas usa uma fração disso.

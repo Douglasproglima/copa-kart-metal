@@ -59,7 +59,7 @@ test.describe('tela Etapas, com o seed', () => {
     await expectNoHorizontalScroll(page);
   });
 
-  test('shows the winner of each finished stage by nickname', async ({ page }) => {
+  test('shows the winner of each finished stage by name', async ({ page }) => {
     for (const index of [0, 1, 2]) {
       await expect(page.locator('ckm-stage-card').nth(index)).toContainText(/Vencedor: Piloto \d{2}/);
     }
@@ -119,7 +119,7 @@ test.describe('tela Etapas, com o seed', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const items = page.locator('.confirmed__list li');
     await expect(items).toHaveCount(21);
-    await expect(items.first()).toHaveText('Piloto 01');
+    await expect(items.first()).toHaveText('Ana Paula');
     await expect(page.locator('.confirmed__list')).not.toContainText('Piloto 18');
     await expect(page.locator('.confirmed__note')).toHaveText(
       /^Lista sujeita a alteração\. Atualizada em \d{2}\/\d{2}, \d{1,2}h(\d{2})?\.$/,
