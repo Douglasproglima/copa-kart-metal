@@ -37,29 +37,26 @@ export class Inicio {
   });
 
   protected readonly featured = computed(() => {
-    const stage = this.store.nextStage() ?? this.stages().find((candidate) => candidate.status === 'upcoming');
-    if (stage === undefined) {
+    const nextStage = this.store.nextStage();
+    const stage = nextStage ?? this.store.undatedStage();
+    if (stage === null) {
       return null;
     }
     const state = this.store.state();
     const confirmed = state.status === 'ready' ? confirmedDriversOf(stage.id, state.snapshot) : null;
     return {
-      card: toStageCardView(stage, { isNext: true, winnerName: null, confirmed }),
+      card: toStageCardView(stage, { isNext: nextStage !== null, winnerName: null, confirmed }),
       startsAt: stage.startsAt,
     };
   });
 
   protected readonly podium = computed(() => {
-    const finishedStages = this.stages().filter((stage) => stage.status === 'finished');
+    const lastFinished = this.store.lastFinishedStage();
     const rows = this.store.standings()?.rows ?? [];
-    const lastFinished = finishedStages.reduce<(typeof finishedStages)[number] | null>(
-      (latest, stage) => (latest === null || stage.stageNumber > latest.stageNumber ? stage : latest),
-      null,
-    );
     if (lastFinished === null || rows.length === 0) {
       return null;
     }
-    const finalFinished = finishedStages.some((stage) => stage.isFinal);
+    const finalFinished = this.stages().some((stage) => stage.isFinal && stage.status === 'finished');
     return {
       heading: finalFinished ? CHAMPIONS_HEADING : PODIUM_HEADING,
       afterStageTitle: finalFinished ? null : lastFinished.title,

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
@@ -38,6 +38,15 @@ const ready = (
 describe('Shell', () => {
   const state = signal<ChampionshipState>({ status: 'loading' });
   const ensureLoaded = vi.fn();
+  const lastFinishedStage = computed(() => {
+    const current = state();
+    return current.status === 'ready'
+      ? (current.snapshot.stages
+          .filter((stage) => stage.status === 'finished')
+          .sort((a, b) => b.stageNumber - a.stageNumber)
+          .at(0) ?? null)
+      : null;
+  });
   let fixture: ComponentFixture<Shell>;
   const element = () => fixture.nativeElement as HTMLElement;
   const text = () => element().textContent.replace(/\s+/g, ' ');
@@ -52,7 +61,7 @@ describe('Shell', () => {
         { provide: SwUpdate, useValue: { isEnabled: false } },
         { provide: PrefersReducedMotion, useValue: { enabled: true } },
         { provide: SplashTimer, useValue: { minimumElapsed: signal(true).asReadonly() } },
-        { provide: ChampionshipStore, useValue: { state: state.asReadonly(), ensureLoaded } },
+        { provide: ChampionshipStore, useValue: { state: state.asReadonly(), lastFinishedStage, ensureLoaded } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(Shell);
@@ -165,7 +174,10 @@ describe('Shell, the splash with motion', () => {
         { provide: SwUpdate, useValue: { isEnabled: false } },
         { provide: PrefersReducedMotion, useValue: { enabled: false } },
         { provide: SplashTimer, useValue: { minimumElapsed: minimumElapsed.asReadonly() } },
-        { provide: ChampionshipStore, useValue: { state: state.asReadonly(), ensureLoaded: vi.fn() } },
+        {
+          provide: ChampionshipStore,
+          useValue: { state: state.asReadonly(), lastFinishedStage: signal(null), ensureLoaded: vi.fn() },
+        },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(Shell);

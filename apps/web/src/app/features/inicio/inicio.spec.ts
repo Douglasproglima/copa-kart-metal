@@ -71,9 +71,15 @@ describe('Inicio', () => {
     next: StoreStage | null,
     options: { discardActive?: boolean; rows?: readonly PodiumRow[] } = {},
   ): Promise<HTMLElement> {
+    const stages = state.status === 'ready' ? state.snapshot.stages : [];
+    const finished = stages.filter((stage) => stage.status === 'finished');
+    const undated =
+      next === null ? stages.find((stage) => stage.status === 'upcoming' && stage.startsAt === null) : null;
     const store = {
       state: signal(state),
       nextStage: signal(next),
+      undatedStage: signal(undated ?? null),
+      lastFinishedStage: signal(finished.sort((first, second) => second.stageNumber - first.stageNumber).at(0) ?? null),
       standings: signal({ rows: options.rows ?? [], discardActive: options.discardActive ?? false }),
       load,
       ensureLoaded,
@@ -189,6 +195,22 @@ describe('Inicio', () => {
     expect(card?.textContent).toContain('Data a definir');
     expect(card?.querySelector('ckm-countdown')).toBeNull();
     expect(card?.textContent).not.toContain('Kartódromo');
+  });
+
+  it('shows the upcoming stage without a date as "Em breve", with no glow and no countdown', async () => {
+    const undated = { ...NEXT, startsAt: null };
+    const root = await open(ready([FINISHED, undated]), null);
+    const card = root.querySelector('.next');
+    expect(card?.textContent).toContain('Data a definir');
+    expect(card?.textContent).toContain('Em breve');
+    expect(card?.textContent).not.toContain('Próxima corrida');
+    expect(root.querySelector('.ckm-steel-card--active')).toBeNull();
+    expect(card?.querySelector('ckm-countdown')).toBeNull();
+  });
+
+  it('glows only on the next stage, the one with a date', async () => {
+    const root = await open(ready([FINISHED, NEXT]), NEXT);
+    expect(root.querySelectorAll('.ckm-steel-card--active')).toHaveLength(1);
   });
 
   it('says the championship is over when there is no upcoming stage, and leads to the standings', async () => {

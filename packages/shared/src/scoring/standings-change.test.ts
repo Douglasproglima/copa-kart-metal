@@ -4,6 +4,11 @@ import { standingsWithChange } from './standings-change';
 describe('standingsWithChange', () => {
   const drivers = [driver('A'), driver('B'), driver('C')];
 
+  it('has no change at all while no stage is finished', () => {
+    const standings = standingsWithChange({ stages: [stage(1, { status: 'upcoming' })], drivers, results: [] });
+    expect(standings.rows.map((row) => row.change)).toEqual([null, null, null]);
+  });
+
   it('has no change at all after the first finished stage', () => {
     const standings = standingsWithChange({
       stages: [stage(1)],

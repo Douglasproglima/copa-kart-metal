@@ -250,6 +250,7 @@ test.describe('tela Início, com dados fabricados', () => {
     await page.goto('inicio');
     await expect(page.locator('.next')).toContainText('Data a definir');
     await expect(page.locator('ckm-countdown')).toHaveCount(0);
+    await expect(page.locator('.ckm-steel-card--active')).toHaveCount(0);
   });
 
   test('writes the name the database gives, not a fixed text', async ({ page }) => {

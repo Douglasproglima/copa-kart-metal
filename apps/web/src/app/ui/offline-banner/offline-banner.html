@@ -1,7 +1,7 @@
 <p class="banner" role="status">
-  @if (copyMoment(); as moment) {
+  @if (copyMadeAtText(); as moment) {
     Mostrando os dados de <span class="ckm-num">{{ moment }}</span>. Os mais novos aparecem assim que o sistema voltar.
-  } @else if (dataMoment(); as moment) {
+  } @else if (fetchedAtText(); as moment) {
     Sem internet. Você está vendo os dados de <span class="ckm-num">{{ moment }}</span>.
   } @else {
     Sem internet.

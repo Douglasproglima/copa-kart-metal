@@ -1,34 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { formatListUpdatedAt, saoPauloParts } from '@copa-kart-metal/shared';
 
-const dataMomentTime = new Intl.DateTimeFormat('pt-BR', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-  timeZone: 'America/Sao_Paulo',
-});
-
-const copyMomentDay = new Intl.DateTimeFormat('pt-BR', {
-  day: '2-digit',
-  month: '2-digit',
-  timeZone: 'America/Sao_Paulo',
-});
-
-const copyMomentTime = new Intl.DateTimeFormat('pt-BR', {
-  hour: 'numeric',
-  minute: '2-digit',
-  hourCycle: 'h23',
-  timeZone: 'America/Sao_Paulo',
-});
-
-function formatDataMoment(moment: Date): string {
-  return `${copyMomentDay.format(moment)}, às ${dataMomentTime.format(moment)}`;
-}
-
-function formatCopyMoment(moment: Date): string {
-  const parts = copyMomentTime.formatToParts(moment);
-  const part = (type: string) => parts.find((candidate) => candidate.type === type)?.value ?? '';
-  const minutes = part('minute') === '00' ? '' : part('minute');
-  return `${copyMomentDay.format(moment)}, às ${part('hour')}h${minutes}`;
+function formatFetchedAt(moment: Date): string {
+  const { day, month, hour, minute } = saoPauloParts(moment);
+  return `${day}/${month}, às ${hour}:${minute}`;
 }
 
 @Component({
@@ -39,13 +14,13 @@ function formatCopyMoment(moment: Date): string {
 })
 export class OfflineBanner {
   readonly fetchedAt = input<Date | null>(null);
-  readonly copyOf = input<Date | null>(null);
-  protected readonly copyMoment = computed(() => {
-    const moment = this.copyOf();
-    return moment === null ? null : formatCopyMoment(moment);
+  readonly copyMadeAt = input<Date | null>(null);
+  protected readonly copyMadeAtText = computed(() => {
+    const moment = this.copyMadeAt();
+    return moment === null ? null : formatListUpdatedAt(moment);
   });
-  protected readonly dataMoment = computed(() => {
+  protected readonly fetchedAtText = computed(() => {
     const moment = this.fetchedAt();
-    return moment === null ? null : formatDataMoment(moment);
+    return moment === null ? null : formatFetchedAt(moment);
   });
 }

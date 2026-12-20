@@ -23,4 +23,9 @@ describe('formatHourOfDay', () => {
   it('keeps the minutes when the hour is not a whole one', () => {
     expect(formatHourOfDay({ hour: '21', minute: '30' })).toBe('21h30');
   });
+
+  it('writes the morning hour without the zero', () => {
+    expect(formatHourOfDay({ hour: '09', minute: '00' })).toBe('9h');
+    expect(formatHourOfDay({ hour: '00', minute: '05' })).toBe('0h05');
+  });
 });

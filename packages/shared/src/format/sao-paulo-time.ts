@@ -24,5 +24,5 @@ function isWholeHour({ minute }: Pick<SaoPauloParts, 'minute'>): boolean {
 }
 
 export function formatHourOfDay(parts: Pick<SaoPauloParts, 'hour' | 'minute'>): string {
-  return `${parts.hour}h${isWholeHour(parts) ? '' : parts.minute}`;
+  return `${String(Number(parts.hour))}h${isWholeHour(parts) ? '' : parts.minute}`;
 }

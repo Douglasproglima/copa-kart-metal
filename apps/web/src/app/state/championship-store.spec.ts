@@ -275,6 +275,66 @@ describe('ChampionshipStore', () => {
     expect(store.nextStage()).toBeNull();
   });
 
+  describe('the upcoming stage without a date', () => {
+    const dated = { ...STAGE_ROWS[1], starts_at: '2027-01-30T21:00:00+00:00' };
+    const undated = { ...STAGE_ROWS[1], id: 22, stage_number: 3, starts_at: null };
+
+    function load(stages: object[]): void {
+      store.load();
+      flushTable('championships', [CHAMPIONSHIP_ROW]);
+      flushTable('stages', stages);
+      flushTable('drivers', DRIVER_ROWS);
+      flushTable('race_results', RESULT_ROWS);
+      flushTable('stage_entries', []);
+    }
+
+    it('is the first upcoming stage with no date, when no stage has one', () => {
+      load([STAGE_ROWS[0], undated, { ...undated, id: 23, stage_number: 4 }]);
+      expect(store.nextStage()).toBeNull();
+      expect(store.undatedStage()?.stageNumber).toBe(3);
+    });
+
+    it('does not exist while a stage with a date is the next one, so only one stage is ever "next"', () => {
+      load([STAGE_ROWS[0], dated, undated]);
+      expect(store.nextStage()?.stageNumber).toBe(2);
+      expect(store.undatedStage()).toBeNull();
+    });
+
+    it('does not exist while loading, nor when every stage is done or cancelled', () => {
+      expect(store.undatedStage()).toBeNull();
+      load([STAGE_ROWS[0], { ...undated, status: 'cancelled' }]);
+      expect(store.undatedStage()).toBeNull();
+    });
+  });
+
+  describe('the last finished stage', () => {
+    function load(stages: object[]): void {
+      store.load();
+      flushTable('championships', [CHAMPIONSHIP_ROW]);
+      flushTable('stages', stages);
+      flushTable('drivers', DRIVER_ROWS);
+      flushTable('race_results', RESULT_ROWS);
+      flushTable('stage_entries', []);
+    }
+
+    it('is the finished stage with the highest number, whatever the order and the status of the others', () => {
+      load([
+        { ...STAGE_ROWS[0], id: 30, stage_number: 3 },
+        { ...STAGE_ROWS[0], id: 31, stage_number: 1 },
+        { ...STAGE_ROWS[1], id: 32, stage_number: 5, status: 'cancelled' },
+        { ...STAGE_ROWS[1], id: 33, stage_number: 6 },
+      ]);
+      expect(store.lastFinishedStage()?.stageNumber).toBe(3);
+      expect(store.lastFinishedStage()?.title).toBe('Etapa 1');
+    });
+
+    it('does not exist while loading or while no stage is finished', () => {
+      expect(store.lastFinishedStage()).toBeNull();
+      load([STAGE_ROWS[1]]);
+      expect(store.lastFinishedStage()).toBeNull();
+    });
+  });
+
   it('keeps the entries of the stages, with the unchecked driver, in the snapshot', () => {
     store.load();
     flushAllTables();

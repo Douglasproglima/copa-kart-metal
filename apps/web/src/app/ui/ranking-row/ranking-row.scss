@@ -2,8 +2,11 @@
   display: block;
   border: 1px solid var(--ckm-border-steel);
   border-radius: var(--ckm-radius-md);
-  background-color: var(--ckm-bg-surface);
   box-shadow: var(--ckm-shadow-steel-card);
+}
+
+:host(:not(.ckm-steel-card)) {
+  background-color: var(--ckm-bg-surface);
 }
 
 .row {
@@ -22,6 +25,12 @@
   cursor: pointer;
 }
 
+.row--stage {
+  grid-template-columns: 2.5rem 1fr auto;
+  width: auto;
+  cursor: default;
+}
+
 .position {
   display: grid;
   place-items: center;
@@ -32,6 +41,10 @@
   font-family: var(--ckm-font-heading);
   font-weight: var(--ckm-font-weight-bold);
   font-size: var(--ckm-font-size-base);
+}
+
+.position:empty {
+  border-color: transparent;
 }
 
 .position--gold,
@@ -88,6 +101,11 @@
   color: var(--ckm-text-secondary);
   font-size: var(--ckm-font-size-sm);
   text-transform: uppercase;
+}
+
+.note {
+  color: var(--ckm-text-secondary);
+  font-size: var(--ckm-font-size-sm);
 }
 
 .bonus {
