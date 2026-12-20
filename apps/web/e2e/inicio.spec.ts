@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { localSupabaseRestUrl } from './support/supabase-rest';
+import { failTheConfirmedDriversRead, localSupabaseRestUrl } from './support/supabase-rest';
 import { expectNoHorizontalScroll } from './support/horizontal-scroll';
 
 const phoneViewport = { width: 390, height: 844 };
@@ -155,5 +155,21 @@ test.describe('tela Início, com dados fabricados', () => {
     await page.goto('inicio');
     await expect(page.locator('.next h2')).toHaveText('O campeonato terminou');
     await expect(page.getByRole('link', { name: 'Ver a classificação' })).toBeVisible();
+  });
+});
+
+test.describe('tela Início, com a leitura dos confirmados falhando', () => {
+  test('still shows the next stage, the countdown and the way to the standings, with no confirmed line', async ({
+    page,
+  }) => {
+    await failTheConfirmedDriversRead(page);
+    await page.setViewportSize(phoneViewport);
+    await page.goto('inicio');
+    const card = page.locator('.next');
+    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Etapa 5');
+    await expect(page.locator('ckm-countdown')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ver a classificação' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /pilotos confirmados/ })).toHaveCount(0);
+    await expect(page.getByText('NÃO DEU PARA CARREGAR', { exact: false })).toHaveCount(0);
   });
 });
