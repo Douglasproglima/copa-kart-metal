@@ -1,9 +1,19 @@
 import { stage } from './builders.test-support';
 import { isDiscardActive, selectDiscardedStageNumbers } from './discard';
-import type { ScoredStage } from './stage-score';
+import type { ScoredStage } from './types';
 
 function scored(stageNumber: number, total: number, isFinal = false): ScoredStage {
-  return { stageNumber, isFinal, positionPoints: total, bonusPoints: 0, total };
+  return {
+    stageNumber,
+    isFinal,
+    participation: 'completed',
+    position: 1,
+    pole: false,
+    fastestLap: false,
+    positionPoints: total,
+    bonusPoints: 0,
+    total,
+  };
 }
 
 describe('isDiscardActive', () => {

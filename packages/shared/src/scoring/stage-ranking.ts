@@ -12,16 +12,14 @@ export interface StageRankingRow {
 }
 
 function toRow(driver: DriverInput, stage: StageInput, result: RaceResultInput | undefined): StageRankingRow {
-  const identity = { driverId: driver.id, nickname: driver.nickname };
-  if (result === undefined) {
-    return { ...identity, position: null, points: 0, pole: false, fastestLap: false };
-  }
+  const scored = scoreStage(stage, result);
   return {
-    ...identity,
-    position: result.position,
-    points: scoreStage(stage, result).total,
-    pole: result.pole,
-    fastestLap: result.completed && result.fastestLap,
+    driverId: driver.id,
+    nickname: driver.nickname,
+    position: scored.position,
+    points: scored.total,
+    pole: scored.pole,
+    fastestLap: scored.fastestLap,
   };
 }
 
