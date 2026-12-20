@@ -5,6 +5,7 @@ import { Tables } from '@copa-kart-metal/shared/src/database.types';
 import { environment } from '../../environments/environment';
 import { Championship } from './championship.service';
 import { emptyChampionshipData } from './empty-championship-data';
+import { InvalidDataError } from './invalid-data-error';
 import { Driver, DriverRow, toDriver } from './driver.service';
 import { RaceResult, toRaceResult } from './race-result.service';
 import { StageEntry, toStageEntry } from './stage-entry.service';
@@ -39,15 +40,15 @@ function isTableList(value: unknown): value is readonly unknown[] {
 
 function parseCopyFile(body: unknown): CopyFile {
   if (typeof body !== 'object' || body === null) {
-    throw new Error('The copy of the data is not an object');
+    throw new InvalidDataError('The copy of the data is not an object');
   }
   const file = body as Record<string, unknown>;
   if (typeof file['generatedAt'] !== 'string' || Number.isNaN(new Date(file['generatedAt']).getTime())) {
-    throw new Error('The copy of the data has no valid generatedAt');
+    throw new InvalidDataError('The copy of the data has no valid generatedAt');
   }
   const missing = REQUIRED_TABLES.filter((table) => !isTableList(file[table]));
   if (missing.length > 0) {
-    throw new Error(`The copy of the data has no list for ${missing.join(', ')}`);
+    throw new InvalidDataError(`The copy of the data has no list for ${missing.join(', ')}`);
   }
   return { ...file, stage_entries: isTableList(file['stage_entries']) ? file['stage_entries'] : [] } as CopyFile;
 }

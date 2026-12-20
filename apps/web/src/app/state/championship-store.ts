@@ -9,6 +9,7 @@ import { Driver, DriverService } from '../data/driver.service';
 import { RaceResult, RaceResultService } from '../data/race-result.service';
 import { StageEntry, StageEntryService } from '../data/stage-entry.service';
 import { Stage, StageService } from '../data/stage.service';
+import { InvalidDataError } from '../data/invalid-data-error';
 import type { Fetched } from '../data/supabase-rest';
 import { toStandingsInput, type ChampionshipData } from './standings-input';
 
@@ -17,7 +18,7 @@ export interface ChampionshipSnapshot extends ChampionshipData {
   readonly entries: readonly StageEntry[];
 }
 
-export type LoadError = 'network' | 'paused' | 'server';
+export type LoadError = 'network' | 'paused' | 'server' | 'invalid-data';
 
 export type ChampionshipState =
   | { readonly status: 'loading' }
@@ -77,6 +78,14 @@ function snapshotOf(
   };
 }
 
+function swallowOnlyHttpErrors(error: unknown): Observable<null> {
+  return error instanceof HttpErrorResponse ? of(null) : throwError(() => error);
+}
+
+function reportCause(error: unknown): void {
+  console.error('The championship data could not be loaded:', error);
+}
+
 const PROJECT_PAUSED_STATUS = 540;
 const UNREACHABLE_STATUS = 0;
 
@@ -85,6 +94,9 @@ function isBrowserOffline(): boolean {
 }
 
 function toLoadError(error: unknown): LoadError {
+  if (error instanceof InvalidDataError) {
+    return 'invalid-data';
+  }
   if (!(error instanceof HttpErrorResponse)) {
     return 'server';
   }
@@ -161,6 +173,7 @@ export class ChampionshipStore {
           this.currentState.set({ status: 'ready', snapshot, updatedAt, source });
         },
         error: (error: unknown) => {
+          reportCause(error);
           this.currentState.set({ status: 'error', error: toLoadError(error) });
         },
       });
@@ -169,7 +182,10 @@ export class ChampionshipStore {
   private readTheCopy(databaseError: unknown): Observable<LoadedSnapshot> {
     return this.copy.fetch().pipe(
       map(({ generatedAt, ...data }) => ({ snapshot: data, updatedAt: generatedAt, source: 'copy' as const })),
-      catchError(() => throwError(() => databaseError)),
+      catchError((copyError: unknown) => {
+        reportCause(copyError);
+        return throwError(() => databaseError);
+      }),
     );
   }
 
@@ -190,7 +206,7 @@ export class ChampionshipStore {
       stages: this.stages.fetchByChampionship(championship.id),
       drivers: this.drivers.fetchByChampionship(championship.id),
       results: this.results.fetchByChampionship(championship.id),
-      entries: this.entries.fetchByChampionship(championship.id).pipe(catchError(() => of(null))),
+      entries: this.entries.fetchByChampionship(championship.id).pipe(catchError(swallowOnlyHttpErrors)),
     }).pipe(map((fetched) => snapshotOf(championship, fetchedAt, fetched)));
   }
 }

@@ -35,6 +35,14 @@ describe('ErrorState', () => {
     expect(element().textContent).not.toContain('dormindo');
   });
 
+  it('says the data have an error, and to tell the organizer, when the data are invalid', async () => {
+    fixture.componentRef.setInput('reason', 'invalid-data');
+    await fixture.whenStable();
+    expect(element().querySelector('h2')?.textContent).toBe('Os dados do campeonato têm um erro.');
+    expect(element().querySelector('p')?.textContent).toBe('Avise o organizador da Copa para corrigir.');
+    expect(element().textContent).not.toContain('Tente de novo');
+  });
+
   it('emits retry when the button is pressed', () => {
     let retries = 0;
     fixture.componentInstance.retry.subscribe(() => retries++);

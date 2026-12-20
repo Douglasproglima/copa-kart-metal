@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../environments/environment';
 import { ChampionshipCopy, ChampionshipCopyService } from './championship-copy.service';
+import { InvalidDataError } from './invalid-data-error';
 
 const timestamps = { created_at: '2026-12-19T22:55:29.495636+00:00', updated_at: '2026-12-19T22:55:29.495636+00:00' };
 
@@ -214,12 +215,16 @@ describe('ChampionshipCopyService', () => {
     ['a table that is not a list', { ...COPY_FILE, stages: {} }],
     ['no table of drivers', { ...COPY_FILE, drivers: undefined }],
   ])('fails on %s', (_case, body) => {
-    expect(read(body).failure).toBeInstanceOf(Error);
+    expect(read(body).failure).toBeInstanceOf(InvalidDataError);
   });
 
   it('fails when a stage of the file has a status that is not one of the three of the database', () => {
     const stages = COPY_FILE.stages.map((stage, index) => (index === 0 ? { ...stage, status: 'done' } : stage));
-    expect(read({ ...COPY_FILE, stages }).failure).toBeInstanceOf(Error);
+    expect(read({ ...COPY_FILE, stages }).failure).toBeInstanceOf(InvalidDataError);
+  });
+
+  it('fails with the cause in the message, so whoever reads the console finds the problem', () => {
+    expect((read('oops').failure as InvalidDataError).message).toBe('The copy of the data is not an object');
   });
 
   it('fails when the file does not come', () => {

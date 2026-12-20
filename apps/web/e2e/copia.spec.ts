@@ -4,11 +4,12 @@ import { expectNoHorizontalScroll } from './support/horizontal-scroll';
 import {
   copyChampionshipName,
   failTheCopy,
+  exampleCopyFile,
   failTheDatabase,
   serveTheCopy,
   type DatabaseFailure,
 } from './support/championship-copy';
-import { localSupabaseRestUrl } from './support/supabase-rest';
+import { localSupabaseRestUrl, serveTables } from './support/supabase-rest';
 
 const phoneViewport = { width: 390, height: 844 };
 const failures: readonly DatabaseFailure[] = [540, 503, 'network'];
@@ -88,6 +89,24 @@ test.describe('com o Supabase e a cópia fora do ar, o app mostra o erro', () =>
     await expect(alert).toContainText('Tente de novo mais tarde.');
     await expect(alert).not.toContainText('dormindo');
     await expect(page.getByRole('status').filter({ hasText: 'Mostrando os dados de' })).toHaveCount(0);
+  });
+
+  test('says the data have an error, and to tell the organizer, when the database answers but with data that is not valid', async ({
+    page,
+  }) => {
+    const file = exampleCopyFile() as Record<string, object[]>;
+    await serveTables(page, {
+      championships: file['championships'],
+      stages: file['stages'].map((stage) => ({ ...stage, status: 'done' })),
+      drivers: file['drivers'],
+      race_results: file['race_results'],
+      stage_entries: [],
+    });
+    await page.goto('inicio');
+    const alert = page.getByRole('alert');
+    await expect(alert).toContainText('Os dados do campeonato têm um erro.');
+    await expect(alert).toContainText('Avise o organizador da Copa para corrigir.');
+    await expect(alert).not.toContainText('não respondeu');
   });
 
   test('says the system did not answer, and to try again in a few minutes, when the database fails with 503', async ({

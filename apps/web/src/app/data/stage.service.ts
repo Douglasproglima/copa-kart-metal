@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { isStageStatus, WEIGHT_TENTHS_PER_UNIT, type StageStatus } from '@copa-kart-metal/shared';
 import { Tables } from '@copa-kart-metal/shared/src/database.types';
+import { InvalidDataError } from './invalid-data-error';
 import { Fetched, readTable } from './supabase-rest';
 
 export interface Stage {
@@ -36,7 +37,7 @@ export class StageService {
 
 function toStageStatus(row: StageRow): StageStatus {
   if (!isStageStatus(row.status)) {
-    throw new Error(`The stage ${String(row.id)} has an unknown status: ${row.status}`);
+    throw new InvalidDataError(`The stage ${String(row.id)} has an unknown status: ${row.status}`);
   }
   return row.status;
 }

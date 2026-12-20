@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Driver, DriverService } from './driver.service';
+import { InvalidDataError } from './invalid-data-error';
 import { environment } from '../../environments/environment';
 
 describe('DriverService', () => {
@@ -50,7 +51,7 @@ describe('DriverService', () => {
     http
       .expectOne(() => true)
       .flush([{ id: 10, nickname: null, first_name: null, photo_path: null, draw_order: null }]);
-    expect(failure).toBeInstanceOf(Error);
+    expect(failure).toBeInstanceOf(InvalidDataError);
   });
 
   it('returns no drivers for a championship without drivers', () => {
