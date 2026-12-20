@@ -52,8 +52,9 @@ tabela e nunca saem:
 
 ## O dado é público
 
-Tudo o que a chave publicável lê, qualquer pessoa na internet lê. Guardar o mínimo: apelido ou nome curto, número do kart,
-tempos, posições e pontos. Foto só com o ok da pessoa. Nunca telefone, e-mail ou documento.
+Tudo o que a chave publicável lê, qualquer pessoa na internet lê. Guardar o mínimo: apelido e só o primeiro nome,
+nunca o sobrenome (DD-067), número do kart, tempos, posições e pontos. Foto só com o ok da pessoa. Nunca telefone,
+e-mail ou documento.
 
 ## O contrato e quem o consome
 

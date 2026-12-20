@@ -47,7 +47,7 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 | Título de seção | Oswald 700 | `xl` a `2xl` | caixa alta |
 | Aba e botão | Oswald 500 ou 700 | `sm` a `base` | caixa alta, `letter-spacing: 0.06em` |
 | Corpo | Roboto Condensed 400 | `base` (1rem) | `line-height: 1.5`. Na tela de Regras, no máximo uns 65 caracteres por linha |
-| Apelido | Roboto Condensed 700 | `lg` | |
+| Nome do piloto | Roboto Condensed 700 | `lg` | Quebra a linha, nunca corta |
 | Pontos | Oswald 700 | `xl` | `.ckm-num` |
 | Legenda | Roboto Condensed 400 | `sm` | nunca para dado crítico |
 
@@ -119,7 +119,7 @@ mostra, passa pelo Planejador antes.
 | `ckm-app-header` | Cabeçalho de `3.5rem` (56 px na fonte padrão) mais a área segura do topo. Em rem, para crescer com a fonte do sistema | À esquerda, o wordmark. À direita, o contexto, como "Após a Etapa 3" |
 | `ckm-bottom-nav` | Barra fixa de `4rem` (64 px na fonte padrão) com Início, Classificação, Etapas e Regras | Ícone de 24 px e rótulo sempre visível. Ativo em `--ckm-primary`, com `aria-current="page"`. Área segura da base |
 | `ckm-segmented-tabs` | Abas Geral e Por etapa (DD-017) | `role="tablist"`, `role="tab"` e `aria-selected`. Não há aba de bônus |
-| `ckm-ranking-row` | Uma linha da classificação: posição, variação, apelido, pontos, bônus e selos | Ver abaixo |
+| `ckm-ranking-row` | Uma linha da classificação: posição, variação, nome do piloto, pontos, bônus e selos | Ver abaixo |
 | `ckm-weight-badge` | O peso da etapa | Ver abaixo |
 | `ckm-discard-badge` | Selo "Descarte ativo" | Um selo só, no topo da lista Geral, quando o descarte já vale (DD-030). Não se repete na linha. No detalhe do piloto, a etapa descartada aparece riscada |
 | `ckm-stage-card` | Uma etapa: o número, a palavra "Etapa" ou "Final", data, local, peso e situação | Ver abaixo |
@@ -137,7 +137,8 @@ mostra, passa pelo Planejador antes.
 - `position`: número a partir de 1. Pilotos empatados sem sorteio têm a mesma posição e o selo "empate" (DD-015).
 - `delta`: a variação contra a classificação depois da etapa concluída anterior (DD-016). Sem etapa anterior, não há
   seta. O `aria-label` diz "Subiu 2 posições", "Caiu 1 posição" ou "Manteve a posição".
-- `nickname`: o apelido. Nunca o nome completo.
+- `name`: o nome do piloto, como sai do `driverName` de `packages/shared/src/format/` (DD-067). "Apelido (Nome)",
+  ou só o apelido, ou só o primeiro nome. Nunca o sobrenome. Nome longo quebra a linha, sem cortar.
 - `points`: inteiro, com o sufixo "pts".
 - `bonuses`: "Pole +2" e "Volta + rápida +2", em `--ckm-accent` (DD-029). Na Geral, são os da última etapa concluída
   (DD-031).
@@ -146,6 +147,36 @@ mostra, passa pelo Planejador antes.
 - Selo da posição de 34 x 34 px: ouro, prata e bronze no pódio, com o texto em `--ckm-on-podium`. Os demais,
   transparentes com borda `steel`.
 - Sem destaque de "usuário logado": o app não tem login.
+
+### O nome do piloto
+
+Toda tela mostra o piloto do mesmo jeito, pela função `driverName` de `packages/shared/src/format/` (DD-067). A camada
+`data/` a chama uma vez, ao converter a linha, e as telas recebem o texto pronto.
+
+| Apelido | Primeiro nome | Na tela |
+|---|---|---|
+| Trovão | Carlos | Trovão (Carlos) |
+| Trovão | | Trovão |
+| | Carlos | Carlos |
+
+Vale para a classificação, os dois pódios, o detalhe do piloto, o vencedor da etapa e a lista dos confirmados. A
+ordem alfabética é a do texto da tela.
+
+### O card "Pódio até agora", no Início
+
+É do Início (`features/inicio/`), e não um `ckm-*`. Entrou com o U2 (#122).
+
+- Um `.ckm-steel-card` sem `--active` e sem brilho: o brilho da tela é o card da próxima etapa (regra 11).
+- Só aparece depois da primeira etapa concluída.
+- O título "Pódio até agora", em Oswald 700 `xl`. Abaixo, "Depois da <título da última etapa concluída>", em
+  `--ckm-text-secondary` e `sm`.
+- Os três primeiros da classificação geral, em degraus: o 1º no meio, o 2º à esquerda e o 3º à direita.
+- Em cada degrau, de cima para baixo:
+  - o nome do piloto em Oswald 700 `base`, que quebra a linha e nunca corta;
+  - os pontos em Oswald 700 `xl`, `--ckm-text-primary` e `.ckm-num`, com o "pts" em Roboto Condensed 400 `sm` e
+    `--ckm-text-secondary`;
+  - a base com "1º", "2º" ou "3º", em ouro, prata ou bronze, com o texto em `--ckm-on-podium`. A altura diz a posição
+    (5rem, 3,75rem e 2,75rem), e o número diz também, além da cor (regra 4).
 
 ### `ckm-weight-badge`
 
@@ -176,7 +207,7 @@ mostra, passa pelo Planejador antes.
   - Um `<button>` de 48 px (`var(--ckm-touch-min)`) com `aria-expanded` e `aria-controls` abre e fecha a lista. Ela
     começa fechada, por decisão do dono depois do protótipo.
   - No botão, o número de confirmados fica em `--ckm-accent`.
-  - Os apelidos ficam em duas colunas.
+  - Os nomes dos pilotos ficam em duas colunas.
   - Abaixo da lista, "Lista sujeita a alteração. Atualizada em <data>, <hora>h.", em `--ckm-text-secondary` e no
     tamanho `sm`.
 
@@ -216,7 +247,7 @@ direita.
 | Os tokens | §3, §4 e §5 | Nada. Os valores são os do `tokens.css` v1.1.0 |
 | As regras que não se quebram | §2 e o "Proibido" do §3 | Largura mínima de 320 px, e não 360 (ADR-0007) |
 | `.ckm-steel-card`, `ckm-button` | §6.1 e §6.2 | Nada |
-| `ckm-ranking-row` | §6.3 | Posição sem teto de 30. Selo "empate" (DD-015). Variação contra a etapa concluída anterior (DD-016). Saiu o `highlight` de usuário logado. A entrada `pilotName` virou `nickname` |
+| `ckm-ranking-row` | §6.3 | Posição sem teto de 30. Selo "empate" (DD-015). Variação contra a etapa concluída anterior (DD-016). Saiu o `highlight` de usuário logado. A entrada `pilotName` virou `nickname`, e depois `name`, com o apelido e o primeiro nome (DD-067) |
 | `ckm-weight-badge` | §6.4 | Vírgula no peso (DD-018). Final por `is_final`, não por peso 2,0 (ADR-0001). A Final sem brilho (DD-052) |
 | `ckm-discard-badge` | §6.5 | A Final, e não a "Etapa 7", nunca é descartada (ADR-0008). Um selo só, no topo da Geral, e não na linha (DD-030) |
 | `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001). Só a próxima etapa com `--active` (DD-052). O número e, ao lado, "Etapa" ou "Final", sem o título repetido (DD-064) |
