@@ -129,9 +129,9 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 - [x] T2 · O `npm run icons` (`scripts/generate-icons.mjs`) não desfaz a #125. Hoje ele regrava o
   `icon-maskable-512.png` em RGB, com 427 KB. Ou o script grava o PNG indexado, ou ele deixa de regravar o maskable.
   Pronto quando, numa árvore limpa, o `npm run icons` não deixa o arquivo acima de 100 KB · Desenvolvedor · #132 · 20/12/2026
-- [ ] O roteiro do ícone maskable no Android, na beta da `v1.1.0`, antes da release: instalar pelo Chrome e ver o
+- [x] O roteiro do ícone maskable no Android, na beta da `v1.1.0`, antes da release: instalar pelo Chrome e ver o
   ícone inteiro, sem corte, na tela inicial e na abertura do sistema, com print (`.claude/rules/testes.md`) ·
-  Orquestrador, com o celular do dono
+  Orquestrador, com o celular do dono · 20/12/2026, o dono: "apareceu inteiro, sem corte"
 - [x] Q1 · O domínio e os dados: o peso formatado num lugar, um `StageStatus` só, as funções de data e de plural, e o
   que não se usa sai (A-017 a A-027) · Desenvolvedor · #143 · 20/12/2026
 - [x] Q2 · O erro diz o motivo, com os textos da DD-070, e a UI perde o que não se usa · Desenvolvedor · #142 · 20/12/2026
