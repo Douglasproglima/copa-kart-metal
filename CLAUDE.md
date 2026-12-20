@@ -43,8 +43,9 @@ sem mudar este arquivo na mesma PR.
 | `npm run db:test` | Testes pgTAP do banco, RLS incluída |
 | `npm run db:types` | Regenera `packages/shared/src/database.types.ts` |
 
-Antes de dizer que uma tarefa terminou: lint, formato, testes e build limpos na parte que mudou. Se mexeu no banco, também
-o `db:reset`, o `db:test` e o `db:types` sem diferença. Se mexeu em tela, também o `e2e`.
+Antes de abrir a PR: lint, formato e build limpos, mais o unitário e o e2e só do que mudou (DD-106). Se mexeu no banco,
+também o `db:reset`, o `db:test` e o `db:types` sem diferença. A suíte inteira roda no CI, e a tarefa só termina com
+ele verde. O detalhe está no `.claude/rules/testes.md`.
 
 ## Arquitetura numa tela
 
