@@ -23,5 +23,11 @@
 - [ ] Nenhum `.env`, chave secreta ou senha no diff
 - [ ] Mudou workflow: action nova fixada por SHA completo, `permissions` mínimas e nenhum secret fora de Environment
 - [ ] O que não foi verificado está dito aqui
-- [ ] Marquei o item desta tarefa no `docs/ROADMAP.md`
-- [ ] Os temporários que esta tarefa criou foram removidos, ou a PR diz o que ficou e até quando
+
+## Fechamento
+
+- [ ] Limpeza feita: worktree, servidor, prints e scratchpad. O que ficou de propósito está dito aqui, com até quando
+- [ ] Item desta tarefa marcado no `docs/ROADMAP.md`
+- [ ] Doc, DD, ADR ou plano afetado atualizado, ou "nenhum, porque ..."
+- [ ] Mudou tela: README e prints atualizados
+- [ ] Site de divulgação precisa mudar? Sim ou não:

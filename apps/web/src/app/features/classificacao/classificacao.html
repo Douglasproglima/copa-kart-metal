@@ -43,10 +43,16 @@
             >
               <ul class="stage-points">
                 @for (score of row.stageScores; track score.stageNumber) {
-                  <li [class.stage-points__discarded]="score.discarded">
-                    Etapa {{ score.stageNumber }}: <span class="ckm-num">{{ score.total }}</span>
+                  <li class="stage-points__line" [class.stage-points__discarded]="score.discarded">
+                    <span class="stage-points__text">{{ stageLine(score) }}</span>
+                    @if (score.pole) {
+                      <span class="stage-points__bonus">{{ poleLabel }}</span>
+                    }
+                    @if (score.fastestLap) {
+                      <span class="stage-points__bonus">{{ fastestLapLabel }}</span>
+                    }
                     @if (score.discarded) {
-                      <span> (descartada)</span>
+                      <span class="stage-points__tag">(descartada)</span>
                     }
                   </li>
                 }

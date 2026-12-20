@@ -51,9 +51,26 @@ ckm-segmented-tabs {
   color: var(--ckm-text-primary);
 }
 
-.stage-points__discarded {
+.stage-points__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ckm-space-1) var(--ckm-space-2);
+  padding-block: var(--ckm-space-1);
+}
+
+.stage-points__discarded .stage-points__text {
   color: var(--ckm-text-secondary);
   text-decoration: line-through;
+}
+
+.stage-points__bonus {
+  color: var(--ckm-accent);
+  font-size: var(--ckm-font-size-sm);
+}
+
+.stage-points__tag {
+  color: var(--ckm-text-secondary);
+  font-size: var(--ckm-font-size-sm);
 }
 
 .stage-choice {

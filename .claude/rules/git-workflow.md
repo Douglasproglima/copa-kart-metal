@@ -95,6 +95,29 @@ A proteção é por ruleset, em Settings, Rules. Quem configura é o Orquestrado
   Desenvolvedor edita, e o Orquestrador confere na auditoria.
 - Quem abre a PR para ali. Empurrar a branch e abrir a PR não pedem confirmação.
 
+### Fechamento obrigatório
+
+Toda PR fecha o que a mudança tocou, sem esperar pedido (DD-058). Antes de pedir a auditoria:
+
+- a limpeza do `.claude/rules/limpeza.md`: worktree de prova, servidor, contêiner e saída do Playwright;
+- o item do `docs/ROADMAP.md`;
+- o doc que a mudança afeta: a regra do `.claude/`, a DD, o ADR ou o plano;
+- o `README.md` e os prints dele, se a tela mudou;
+- o site de divulgação, se mudou a tela ou a regra que ele mostra. Quem pede à `SITE-COPA-KART-METAL` é o
+  Orquestrador.
+
+Cada sessão escreve só nos próprios arquivos (`.claude/rules/sessoes.md`). O doc que é de outra sessão se pede pelo
+Orquestrador, e a PR diz que pediu. O corpo da PR diz qual doc mudou, ou por que nenhum muda.
+
+A automação (DD-059):
+
+- a skill `/fechar-tarefa` faz tudo isso, e também confere as branches locais e remotas e as PRs abertas. Toda
+  sessão a roda antes de dizer que terminou;
+- o corpo da PR leva a seção `## Fechamento`, com cada item marcado ou com "não se aplica: <motivo>". O hook do
+  `gh pr create` (`.claude/hooks/pr-fechamento.mjs`) nega a PR sem ela;
+- no fim de cada resposta, o hook `.claude/hooks/sobras-da-sessao.mjs` avisa, sem bloquear, do worktree e da branch
+  `[gone]` e do servidor nas portas do app. O aviso só volta quando a lista muda.
+
 ## Merge
 
 - **Merge na `main` é publicação.** O workflow do GitHub Pages roda a cada push na `main`. Por isso a `main` só recebe

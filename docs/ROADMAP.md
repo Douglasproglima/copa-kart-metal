@@ -66,9 +66,9 @@ Plano: `docs/plano/fase-2-telas.md`.
   Desenvolvedor · #84 · 19/12/2026
 - [ ] T2.8 · O README da Fase 2 · Desenvolvedor
 - [ ] U1 · O Início mostra o nome do campeonato cadastrado, e não um texto fixo (DD-056) · Desenvolvedor
-- [ ] U4 · O detalhe do piloto mostra a posição e o bônus de cada etapa (DD-056) · Desenvolvedor
+- [x] U4 · O detalhe do piloto mostra a posição e o bônus de cada etapa (DD-056) · Desenvolvedor · #91 · 19/12/2026
 - [ ] U7 · O selo do peso fica cinza na etapa cancelada (DD-056) · Desenvolvedor
-- [ ] A3 · A versão `1.0.0` nos `package.json` (DD-056) · Desenvolvedor
+- [x] A3 · A versão `1.0.0` nos `package.json` (DD-056) · Desenvolvedor · #86 · 19/12/2026
 - [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
 
 ## Fase 3: a primeira etapa de verdade (16/01/2027)

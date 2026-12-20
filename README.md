@@ -38,13 +38,14 @@ edição.
 O app tem quatro telas, na barra inferior:
 
 - **Início:** o nome do campeonato, a próxima corrida, com o peso e a contagem regressiva.
-- **Classificação:** a classificação geral, com o descarte aplicado, e o resultado de cada etapa.
+- **Classificação:** a classificação geral, com o descarte aplicado, e o resultado de cada etapa. Tocar num piloto abre, na
+  própria lista, a posição, os pontos e os bônus dele em cada etapa, com a etapa descartada riscada.
 - **Etapas:** a lista das etapas do campeonato, com data, peso e situação.
 - **Regras:** os pontos por posição e o regulamento.
 
 Os pontos, o descarte e o desempate são calculados no próprio aparelho, a partir dos dados brutos do campeonato.
 
-Ao abrir, o app mostra o brasão numa animação em 3D, por pelo menos 2,5 s, e fica nela até os dados chegarem. Quem pede
+Ao abrir, o app mostra o brasão numa animação em 3D, por pelo menos 4 s, e fica nela até os dados chegarem. Quem pede
 menos movimento no aparelho vê o brasão parado e entra direto.
 
 <p align="center">
