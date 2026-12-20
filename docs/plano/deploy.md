@@ -600,6 +600,55 @@ Os prints estão em `docs/images/`:
 
 No fim, o túnel e o servidor foram parados pelo PID, e o worktree de prova saiu.
 
+## O check do fechamento
+
+O pedido do dono é que toda PR feche com a limpeza e os docs em dia (DD-058). O `.github/workflows/fechamento.yml` cobra
+isso no CI, com o job `fechamento`. Ele roda em toda PR, para qualquer base, release e hotfix incluídos. Roda de novo
+quando a PR é aberta, editada, recebe commit ou é reaberta. Por isso, corrigir o corpo da PR já basta para ele rodar de
+novo.
+
+Ele falha quando:
+
+1. a seção `## Fechamento` (ou `###`) do corpo falta, não tem item, ou tem item sem marcar que não termina com "não se
+   aplica: <motivo>";
+2. a PR muda `apps/` ou `packages/` sem mudar o `docs/ROADMAP.md`, e o corpo não tem "ROADMAP: não se aplica:
+   <motivo>". Vale para a `chore` e para a refeita do Dependabot;
+3. a PR muda `apps/web/src/app/features/`, `ui/` ou `layout/` sem mudar o `README.md` nem o `docs/images/`, e o corpo
+   não tem "README: não se aplica: <motivo>".
+
+O motivo não pode ser vazio. As dispensas das regras 2 e 3 só contam fora de `<!-- -->`, porque o comentário do
+template cita a forma delas.
+
+A regra 1 lê o corpo igual ao hook que confere a criação da PR (`.claude/hooks/pr-fechamento.mjs`, DD-059):
+
+- o título é `##` ou `###`, e pode ter texto depois de "Fechamento";
+- a seção acaba no próximo título de nível 1 a 3;
+- o item começa com `-` ou com `*`;
+- "não se aplica" vale sem diferença de maiúscula, e com ou sem til.
+
+O que passa no hook passa na regra 1. As regras 2 e 3 olham o diff, que o hook não vê.
+
+### Por que `pull_request_target`
+
+- Com `pull_request`, a PR roda a versão do workflow que ela mesma traz. Uma PR poderia afrouxar o check e passar nele.
+- Com `pull_request_target`, vale sempre o workflow da base. O preço é que a PR que cria ou muda o check não roda a
+  versão nova. A prova dela vem com PRs de teste, depois do merge.
+- O `pull_request_target` roda com o token da base, então o job nunca faz checkout nem roda código da PR:
+  - o corpo chega por `env`, sem interpolar no script;
+  - a lista de arquivos vem da API, `GET /pulls/<n>/files?per_page=100` com `--paginate`, contando o nome antigo dos
+    renomeados;
+  - as permissões são só `contents: read` e `pull-requests: read`;
+  - nenhum texto do corpo vira comando de workflow, porque toda linha que o job escreve começa com texto fixo.
+
+### A prova antes do merge
+
+- Um harness roda o passo das regras como o runner: num contêiner `ubuntu:24.04`, com mawk 1.3.4, grep 3.11, bash 5.2
+  e perl 5.38, e `bash --noprofile --norc -eo pipefail`, `LANG=C.UTF-8` e sem as variáveis de agente.
+- 19 PRs de exemplo, vermelha e verde para cada regra e cada dispensa: 19 certas.
+  - um corpo com `$(touch ...)`, crase e `::error::` não executou nada;
+  - a dispensa só dentro do comentário não valeu.
+- 19 corpos rodados no hook e na regra 1: decisão igual em todos.
+
 ## A saída de emergência do service worker
 
 É para quando um service worker com defeito for publicado e o app parar de abrir nos celulares. Pela documentação do

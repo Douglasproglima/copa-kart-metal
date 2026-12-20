@@ -26,6 +26,8 @@
 
 ## Fechamento
 
+<!-- Marque cada item. O que não vale para esta PR fica sem marca e termina com "não se aplica: <motivo>". O check "fechamento" do CI confere isso e também o diff: se mudou apps/ ou packages/ sem o docs/ROADMAP.md, escreva fora deste comentário uma linha "ROADMAP: não se aplica: <motivo>"; se mudou uma tela (features, ui ou layout) sem o README.md nem o docs/images/, uma linha "README: não se aplica: <motivo>". -->
+
 - [ ] Limpeza feita: worktree, servidor, prints e scratchpad. O que ficou de propósito está dito aqui, com até quando
 - [ ] Item desta tarefa marcado no `docs/ROADMAP.md`
 - [ ] Doc, DD, ADR ou plano afetado atualizado, ou "nenhum, porque ..."
