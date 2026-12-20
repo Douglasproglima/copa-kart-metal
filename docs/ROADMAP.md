@@ -122,6 +122,9 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 - [x] A tabela dos textos das telas em português simples, com o antes e o depois, para o dono aprovar (DD-065) ·
   Planejador · #118 · 20/12/2026
 - [ ] U12 · Os textos das telas em português simples, como a tabela aprovada (DD-065) · Desenvolvedor
+- [ ] S1 · O site publica, duas vezes por dia, uma cópia das tabelas públicas junto com as páginas dele (ADR-0012) ·
+  Site
+- [ ] F1 · Com o Supabase fora do ar, o app mostra a cópia e diz de quando ela é (ADR-0012, DD-066) · Desenvolvedor
 - [ ] Release `v1.1.0`, com o ok do dono · Orquestrador
 
 ## Mudanças no roadmap
@@ -145,3 +148,4 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 | 19/12/2026 | Entraram U1, U4, U7 e A3 antes da `v1.0.0`, e nove itens da auditoria de UX e UI em "Ajustes depois da v1.0". | O dono decidiu, com a auditoria na mão, o que entra na `v1.0.0` (DD-056). |
 | 20/12/2026 | A seção "Ajustes depois da v1.0" virou a `v1.1.0`, com a linha da release. | Decisão do dono: os ajustes da auditoria formam uma release própria (DD-063). |
 | 20/12/2026 | A `v1.1.0` ganhou plano, o U8 juntou-se ao selo abaixo de 320 px, e entraram a tabela de textos e o U12. | O dono aprovou os protótipos (DD-064) e pediu os textos em português simples (DD-065). |
+| 20/12/2026 | Entraram o S1 e o F1 na `v1.1.0`. | O dono quer que o app mostre os dados com o banco pausado, com a cópia no repositório do site (DD-066, ADR-0012). |
