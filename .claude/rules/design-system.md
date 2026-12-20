@@ -123,7 +123,7 @@ mostra, passa pelo Planejador antes.
 | `ckm-discard-badge` | Selo "Descarte ativo" | Um selo só, no topo da lista Geral, quando o descarte já vale (DD-030). Não se repete na linha. No detalhe do piloto, a etapa descartada aparece riscada |
 | `ckm-stage-card` | Uma etapa: número, título, data, local, peso e situação | Ver abaixo |
 | `ckm-countdown` | Contagem até a próxima etapa, em dias, horas e minutos | Atualiza a cada 60 s. Sem animação com `prefers-reduced-motion` |
-| `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. Fica 2,5 s a cada vez que o app abre, ou até o primeiro dado chegar, se demorar mais. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima |
+| `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. Fica 4 s a cada vez que o app abre (DD-057), ou até o primeiro dado chegar, se demorar mais, e sai com um fade de 0,4 s. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima |
 | `ckm-skeleton` | Bloco de carregando | Sem brilho com `prefers-reduced-motion` |
 | `ckm-empty-state` | Tela sem dados | O brasão, um título, um texto e uma ação opcional (DD-021) |
 | `ckm-toast` | Aviso curto | `role="status"` |
