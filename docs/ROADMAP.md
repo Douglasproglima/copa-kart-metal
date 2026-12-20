@@ -142,7 +142,7 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
 - [x] Q5b · "Campeões do campeonato" sempre no fim, com ou sem Final, e o pódio com um degrau por posição e o
   selo "empate" (DD-073) · Desenvolvedor · #154 · 20/12/2026
 - [x] Q4 · As Etapas, o card da etapa, a contagem e as Regras sem número mágico nem plural à mão · Desenvolvedor · #146 · 20/12/2026
-- [ ] Release `v1.1.0`, com o ok do dono · Orquestrador
+- [x] Release `v1.1.0`, com o ok do dono · Orquestrador · #158 · 20/12/2026
 
 ## Mudanças no roadmap
 
