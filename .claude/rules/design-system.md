@@ -88,8 +88,11 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 9. O `prefers-reduced-motion` do `tokens.css` não se sobrescreve.
 10. Conteúdo e barra inferior limitados a `var(--ckm-container-max)` (480 px), centralizados no desktop. Nada de rolagem
     horizontal a partir de 320 px de largura.
-11. No máximo um elemento com brilho (`glow`) por tela. Vale também para a abertura: lá, o brilho é o laranja que
-    pulsa atrás do brasão.
+11. Um brilho fixo por tela (DD-077). O brilho fixo é o de um elemento que fica na tela enquanto ela está aberta, como
+    o card da próxima etapa. Não contam:
+    - o que é passageiro: a abertura, com o laranja que pulsa, o fogo nos escapamentos e a luz da pista, e os fogos
+      dos Campeões, que somem sozinhos;
+    - o cenário: a luz laranja atrás da pista no topo do Início.
 
 Proibido também: laranja como texto pequeno sobre `--ckm-bg-elevated` (4,38:1), `muted` sobre `elevated`, e
 `--ckm-border-steel` como borda de controle. Controle usa `--ckm-border-input`.
@@ -263,7 +266,7 @@ O pack de ilustrações não entra no app (DD-021).
 - [ ] Sem rolagem horizontal em 320 px. Centralizada em 480 px no desktop.
 - [ ] Os três estados: carregando, com os dados (do Supabase, da cópia ou do cache sem internet), e erro, quando o
   Supabase e a cópia falham.
-- [ ] No máximo um brilho na tela.
+- [ ] Um brilho fixo na tela, no máximo (regra 11).
 - [ ] O axe em 390x844 sem violação `critical` nem de contraste (ADR-0007).
 - [ ] Pontos inteiros, iguais aos de `packages/shared`.
 
