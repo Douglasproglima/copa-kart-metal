@@ -10,13 +10,15 @@ import { EmptyState } from '../../ui/empty-state/empty-state';
 import { ErrorState } from '../../ui/error-state/error-state';
 import { Skeleton } from '../../ui/skeleton/skeleton';
 import { StageCard, toStageCardView } from '../../ui/stage-card/stage-card';
+import { InicioHero } from './inicio-hero';
+import { PodiumCard } from './podium-card';
 
 const PODIUM_HEADING = 'Pódio até agora';
 const CHAMPIONS_HEADING = 'Campeões do campeonato';
 
 @Component({
   selector: 'ckm-inicio',
-  imports: [Countdown, DiscardBadge, EmptyState, ErrorState, RouterLink, Skeleton, StageCard],
+  imports: [Countdown, DiscardBadge, EmptyState, ErrorState, InicioHero, PodiumCard, RouterLink, Skeleton, StageCard],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,6 +60,7 @@ export class Inicio {
     }
     const over = isChampionshipOver(this.stages());
     return {
+      champions: over,
       heading: over ? CHAMPIONS_HEADING : PODIUM_HEADING,
       afterStageTitle: over ? null : lastFinished.title,
       steps: podiumSteps(rows),

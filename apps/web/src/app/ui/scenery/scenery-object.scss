@@ -38,10 +38,12 @@ $shade-opacity: 0.9;
 @media (prefers-reduced-motion: no-preference) {
   .object {
     animation: scenery-float var(--ckm-scenery-duration) ease-in-out var(--ckm-scenery-delay) infinite alternate;
+    animation-play-state: var(--ckm-scenery-play-state, running);
   }
 
   .shade {
     animation: scenery-shade var(--ckm-scenery-duration) ease-in-out var(--ckm-scenery-delay) infinite alternate;
+    animation-play-state: var(--ckm-scenery-play-state, running);
   }
 }
 

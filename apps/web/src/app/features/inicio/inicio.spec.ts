@@ -434,7 +434,9 @@ describe('Inicio', () => {
 
     it('sits below the next stage and above the discard badge, and does not glow', async () => {
       const root = await open(ready([FINISHED, NEXT]), NEXT, { rows, discardActive: true });
-      const order = [...root.children].map((child) => child.className.split(' ')[0] || child.tagName.toLowerCase());
+      const order = [...root.children].map((child) =>
+        child.tagName === 'CKM-PODIUM-CARD' ? 'podium' : child.className.split(' ')[0] || child.tagName.toLowerCase(),
+      );
       expect(order.indexOf('next')).toBeLessThan(order.indexOf('podium'));
       expect(order.indexOf('podium')).toBeLessThan(order.indexOf('discard'));
       expect(podium(root)?.classList.contains('ckm-steel-card--active')).toBe(false);

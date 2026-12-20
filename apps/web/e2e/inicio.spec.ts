@@ -454,3 +454,296 @@ test.describe('o pódio do Início com empate', () => {
     await page.locator('.podium').screenshot({ path: testInfo.outputPath('podio-empate-fonte-32-android.png') });
   });
 });
+
+const splashTimeout = 15_000;
+const heroHeightInPixels = 230;
+const smallestSafeFlashCycleInMilliseconds = 1000 / 3;
+const fireworksLimitInMilliseconds = 2500;
+const allowedMotionProperties = ['transform', 'opacity', 'offset', 'easing', 'composite', 'computedOffset'];
+const motionNames = [
+  'scenery-road',
+  'scenery-float',
+  'scenery-shade',
+  'podium-rise',
+  'podium-appear',
+  'burst-fall',
+  'particle-fly',
+];
+
+interface MotionReport {
+  readonly name: string;
+  readonly properties: string[];
+  readonly cycleInMilliseconds: number;
+  readonly endless: boolean;
+  readonly alternates: boolean;
+}
+
+async function motionOf(page: Page): Promise<MotionReport[]> {
+  return page.evaluate((names) => {
+    return document
+      .getAnimations()
+      .filter((animation): animation is CSSAnimation => animation instanceof CSSAnimation)
+      .filter((animation) => names.some((name) => animation.animationName.endsWith(name)))
+      .map((animation) => {
+        const effect = animation.effect as KeyframeEffect;
+        const timing = effect.getTiming();
+        return {
+          name: animation.animationName,
+          properties: [...new Set(effect.getKeyframes().flatMap((keyframe) => Object.keys(keyframe)))],
+          cycleInMilliseconds: Number(timing.duration),
+          endless: timing.iterations === Infinity,
+          alternates: timing.direction === 'alternate',
+        };
+      });
+  }, motionNames);
+}
+
+async function waitForTheOpeningToEnd(page: Page): Promise<void> {
+  await expect(page.locator('.splash')).toBeHidden({ timeout: splashTimeout });
+}
+
+async function computedOf(page: Page, selector: string, property: string): Promise<string[]> {
+  return page
+    .locator(selector)
+    .evaluateAll((items, name) => items.map((item) => getComputedStyle(item).getPropertyValue(name)), property);
+}
+
+test.describe('o movimento do Início', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  const resultOf = (driverId: number, position: number) => ({
+    stage_id: 1,
+    driver_id: driverId,
+    completed: true,
+    finish_position: position,
+    pole: false,
+    fastest_lap: false,
+    kart_number: null,
+  });
+  const podiumLists = {
+    drivers: ['Ana', 'Beto', 'Caio'].map((nickname, index) => ({
+      id: index + 1,
+      nickname,
+      first_name: null,
+      photo_path: null,
+      draw_order: null,
+    })),
+    race_results: [resultOf(1, 1), resultOf(2, 2), resultOf(3, 3)],
+  };
+  const inProgress = [stageRow(1, 'finished', null), stageRow(2, 'upcoming', '2099-04-24T21:00:00+00:00')];
+  const championsStages = [stageRow(1, 'finished', null), stageRow(2, 'finished', null)];
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(phoneViewport);
+  });
+
+  test('puts the track and three floating objects behind the title, in a band of 230px', async ({ page }) => {
+    await serveStages(page, inProgress, podiumLists);
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    const hero = page.locator('ckm-inicio-hero');
+    expect(Math.round((await hero.boundingBox())?.height ?? 0)).toBe(heroHeightInPixels);
+    await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Copa do teste');
+    await expect(hero.locator('.object')).toHaveCount(3);
+    await expect(hero.locator('.track')).toBeVisible();
+  });
+
+  test('gives the podium card a gradient line on top, from orange to amber, that does not glow', async ({ page }) => {
+    await serveStages(page, inProgress, podiumLists);
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    const line = await page.locator('.podium').evaluate((card) => {
+      const style = getComputedStyle(card, '::before');
+      return { image: style.backgroundImage, shadow: style.boxShadow };
+    });
+    expect(line.image).toContain('linear-gradient');
+    expect(line.shadow).toBe('none');
+  });
+
+  test('does not start the steps behind the opening, and starts them when it goes away', async ({ page }) => {
+    await serveStages(page, inProgress, podiumLists);
+    await page.goto('inicio', { waitUntil: 'commit' });
+    await expect(page.locator('.splash')).toBeVisible();
+    await expect(page.locator('.podium')).toBeAttached();
+    await expect(page.locator('.podium')).not.toHaveClass(/podium--playing/);
+    await expect(page.locator('.podium')).toHaveClass(/podium--playing/, { timeout: splashTimeout });
+  });
+
+  test('raises the steps one after the other, the 3rd, the 2nd and then the 1st, once', async ({ page }) => {
+    await serveStages(page, inProgress, podiumLists);
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    const delays = await Promise.all(
+      [3, 2, 1].map(async (position) => {
+        const base = page.locator(`.podium__step--${String(position)} .podium__base`);
+        const [name] = await computedOf(page, `.podium__step--${String(position)} .podium__base`, 'animation-name');
+        const [delay] = await computedOf(page, `.podium__step--${String(position)} .podium__base`, 'animation-delay');
+        const [count] = await computedOf(
+          page,
+          `.podium__step--${String(position)} .podium__base`,
+          'animation-iteration-count',
+        );
+        await expect(base).toBeVisible();
+        return { name, delay, count };
+      }),
+    );
+    expect(delays.map((step) => step.name.endsWith('podium-rise'))).toEqual([true, true, true]);
+    const seconds = delays.map((step) => Number.parseFloat(step.delay));
+    expect(seconds.map((delay) => Math.round((delay - seconds[0]) * 100) / 100)).toEqual([0, 0.15, 0.3]);
+    expect(delays.map((step) => step.count)).toEqual(['1', '1', '1']);
+  });
+
+  test('waits for the card to come in before the steps rise, when the screen changes', async ({ page }) => {
+    await serveStages(page, inProgress, podiumLists);
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Etapas' }).click();
+    await expect(page).toHaveURL(/\/etapas$/);
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Início' }).click();
+    await expect(page).toHaveURL(/\/inicio$/);
+    const card = page.locator('.podium');
+    await expect(card).toHaveAttribute('data-enter', /\d+/);
+    await expect(card).toHaveClass(/podium--playing/);
+    const [cardDelay] = await computedOf(page, '.podium', 'animation-delay');
+    const [thirdDelay] = await computedOf(page, '.podium__step--3 .podium__base', 'animation-delay');
+    expect(cardDelay).not.toBe('0s');
+    expect(Number.parseFloat(thirdDelay)).toBeCloseTo(Number.parseFloat(cardDelay), 2);
+    const [firstDelay] = await computedOf(page, '.podium__step--1 .podium__base', 'animation-delay');
+    expect(Number.parseFloat(firstDelay)).toBeCloseTo(Number.parseFloat(cardDelay) + 0.3, 2);
+  });
+
+  test('does not fire fireworks on the "Pódio até agora"', async ({ page }) => {
+    await serveStages(page, inProgress, podiumLists);
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    await expect(page.locator('.podium h2')).toHaveText('Pódio até agora');
+    await expect(page.locator('ckm-fireworks')).toHaveCount(0);
+  });
+
+  test('fires three bursts 0.6 s apart on "Campeões do campeonato", and everything is gone in 2.5 s', async ({
+    page,
+  }) => {
+    await serveStages(page, championsStages, podiumLists);
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    await expect(page.locator('.podium h2')).toHaveText('Campeões do campeonato');
+    await expect(page.locator('ckm-fireworks .burst')).toHaveCount(3);
+    await expect(page.locator('ckm-fireworks .particle')).toHaveCount(54);
+    const burstDelays = (await computedOf(page, 'ckm-fireworks .burst', 'animation-delay')).map(
+      (delay) => Number.parseFloat(delay) * 1000,
+    );
+    expect(burstDelays.map((delay, index) => delay - (burstDelays[index - 1] ?? delay - 600)).slice(1)).toEqual([
+      600, 600,
+    ]);
+    const particleDelays = (await computedOf(page, 'ckm-fireworks .particle', 'animation-delay')).map(
+      (delay) => Number.parseFloat(delay) * 1000,
+    );
+    const particleDurations = (await computedOf(page, 'ckm-fireworks .particle', 'animation-duration')).map(
+      (duration) => Number.parseFloat(duration) * 1000,
+    );
+    const ends = particleDelays.map((delay, index) => delay + particleDurations[index]);
+    expect(Math.max(...ends)).toBeLessThanOrEqual(fireworksLimitInMilliseconds);
+  });
+
+  test('moves the band, the steps and the fireworks only by transform and opacity', async ({ page }) => {
+    await serveStages(page, championsStages, podiumLists);
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    const animations = await motionOf(page);
+    const names = new Set(animations.map((animation) => motionNames.find((name) => animation.name.endsWith(name))));
+    expect(names.has('scenery-road') && names.has('scenery-float') && names.has('scenery-shade')).toBe(true);
+    expect(names.has('podium-rise') && names.has('podium-appear')).toBe(true);
+    const forbidden = animations.flatMap((animation) =>
+      animation.properties.filter((property) => !allowedMotionProperties.includes(property)),
+    );
+    expect(forbidden).toEqual([]);
+  });
+
+  test('flashes at most 3 times a second: the endless motion has a cycle above a third of a second', async ({
+    page,
+  }) => {
+    await serveStages(page, inProgress, podiumLists);
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    const endless = (await motionOf(page)).filter((animation) => animation.endless);
+    expect(endless.length).toBeGreaterThan(0);
+    const cycles = endless.map((animation) => animation.cycleInMilliseconds * (animation.alternates ? 2 : 1));
+    expect(Math.min(...cycles)).toBeGreaterThanOrEqual(smallestSafeFlashCycleInMilliseconds);
+  });
+
+  test('stops the band when the app leaves the screen, and starts it again when it comes back', async ({ page }) => {
+    await serveStages(page, inProgress, podiumLists);
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    const states = async () => ({
+      objects: await computedOf(page, 'ckm-inicio-hero .object', 'animation-play-state'),
+      track: await computedOf(page, 'ckm-inicio-hero .track', 'animation-play-state'),
+    });
+    expect(await states()).toEqual({ objects: ['running', 'running', 'running'], track: ['running'] });
+    const changeVisibility = (state: 'hidden' | 'visible') =>
+      page.evaluate((next) => {
+        Object.defineProperty(document, 'visibilityState', { value: next, configurable: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, state);
+    await changeVisibility('hidden');
+    await expect(page.locator('ckm-inicio-hero')).toHaveClass(/hero--paused/);
+    expect(await states()).toEqual({ objects: ['paused', 'paused', 'paused'], track: ['paused'] });
+    await changeVisibility('visible');
+    await expect(page.locator('ckm-inicio-hero')).not.toHaveClass(/hero--paused/);
+    expect(await states()).toEqual({ objects: ['running', 'running', 'running'], track: ['running'] });
+  });
+
+  test('keeps the band and the fireworks inside 320px, with no horizontal scroll', async ({ page }) => {
+    await serveStages(page, championsStages, podiumLists);
+    await page.setViewportSize(narrowestViewport);
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    await expectNoHorizontalScroll(page);
+    const boxes = await page
+      .locator('ckm-inicio-hero .object')
+      .evaluateAll((objects) => objects.map((object) => object.getBoundingClientRect().toJSON() as DOMRect));
+    expect(boxes.every((box) => box.left >= 0 && box.right <= narrowestViewport.width)).toBe(true);
+  });
+
+  test('has no contrast or critical accessibility violations with the band and the fireworks, at 390x844', async ({
+    page,
+  }) => {
+    await serveStages(page, championsStages, podiumLists);
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const blocking = violations.filter(
+      (violation) => violation.id === 'color-contrast' || violation.impact === 'critical',
+    );
+    expect(blocking.map((violation) => violation.id)).toEqual([]);
+  });
+});
+
+test.describe('o Início para quem pede menos movimento', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('keeps the band, the steps and the podium still, with no fireworks', async ({ page }) => {
+    await page.setViewportSize(phoneViewport);
+    await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'finished', null)], {
+      drivers: [{ id: 1, nickname: 'Ana', first_name: null, photo_path: null, draw_order: null }],
+      race_results: [
+        {
+          stage_id: 1,
+          driver_id: 1,
+          completed: true,
+          finish_position: 1,
+          pole: false,
+          fastest_lap: false,
+          kart_number: null,
+        },
+      ],
+    });
+    await page.goto('inicio');
+    await expect(page.locator('.podium h2')).toHaveText('Campeões do campeonato');
+    await expect(page.locator('ckm-inicio-hero .object')).toHaveCount(3);
+    await expect(page.locator('ckm-inicio-hero .track')).toBeVisible();
+    await expect(page.locator('.podium__base').first()).toBeVisible();
+    await expect(page.locator('ckm-fireworks')).toBeHidden();
+    expect(await motionOf(page)).toEqual([]);
+  });
+});

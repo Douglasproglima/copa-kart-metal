@@ -1,0 +1,31 @@
+$height: 14.375rem;
+$glow-share: 16%;
+
+:host {
+  position: relative;
+  display: block;
+  height: $height;
+  margin: calc(var(--ckm-space-6) * -1) calc(var(--ckm-space-4) * -1) var(--ckm-space-4);
+  overflow: hidden;
+}
+
+.world {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 90% 55% at 50% 0,
+      color-mix(in srgb, var(--ckm-primary) $glow-share, transparent),
+      transparent 70%
+    ),
+    var(--ckm-bg-canvas);
+}
+
+.title {
+  position: absolute;
+  inset: auto var(--ckm-space-4) var(--ckm-space-3);
+  z-index: 1;
+  margin: 0;
+  font-size: var(--ckm-font-size-2xl);
+  text-shadow: 0 0.125rem 0.75rem var(--ckm-bg-canvas);
+}

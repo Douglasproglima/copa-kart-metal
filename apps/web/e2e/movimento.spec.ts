@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expectNoHorizontalScroll } from './support/horizontal-scroll';
 import { waitForTransitionsToSettle, waitUntilNothingMoves } from './support/transitions';
 
+const bandAnimationNames = ['scenery-road', 'scenery-float', 'scenery-shade'];
 const phoneViewport = { width: 390, height: 844 };
 const maxTiltDegrees = 6;
 const cardStepInMilliseconds = 70;
@@ -137,7 +138,7 @@ test.describe('o movimento do app', () => {
     expect(after?.width).toBeCloseTo(before?.width ?? 0, 0);
   });
 
-  test('moves only the transform and the opacity, and nothing repeats, on the way to every screen', async ({
+  test('moves only the transform and the opacity, and nothing repeats but the band of the Início, on the way to every screen', async ({
     page,
   }, testInfo) => {
     const seen: AnimationReport[] = [];
@@ -150,7 +151,11 @@ test.describe('o movimento do app', () => {
     const properties = new Set(seen.flatMap((animation) => animation.properties));
     expect([...properties].filter((property) => !allowedAnimatedProperties.has(property))).toEqual([]);
     expect(seen.length).toBeGreaterThan(0);
-    expect(seen.filter((animation) => animation.iterations !== 1)).toEqual([]);
+    expect(
+      seen.filter(
+        (animation) => animation.iterations !== 1 && !bandAnimationNames.some((name) => animation.name.endsWith(name)),
+      ),
+    ).toEqual([]);
     const shortest = Math.min(
       ...seen.filter((animation) => animation.duration > 0).map((animation) => animation.duration),
     );
