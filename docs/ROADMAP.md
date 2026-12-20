@@ -82,7 +82,7 @@ Plano: `docs/plano/fase-3-primeira-etapa.md`.
 
 - [x] Plano da Fase 3 · Planejador · #20 · 19/12/2026
 - [x] T3.1 · O cadastro de 2027 na produção, com os 28 confirmados da Etapa 1 · dono · v1.0.0 · 20/12/2026
-- [ ] T3.2 · O ensaio no banco local, com a folha de exemplo · dono e Orquestrador
+- [x] T3.2 · O ensaio no banco local, com a folha de exemplo · dono e Orquestrador · lançado pelo Orquestrador, a pedido do dono, sem PR · 20/12/2026
 - [ ] T3.3 · A divulgação no grupo · dono
 - [ ] T3.4 · O dia da corrida: lançar o resultado da Etapa 1 · dono
 - [ ] T3.5 · A conferência do app contra a conta à mão · Orquestrador
