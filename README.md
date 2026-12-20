@@ -280,14 +280,23 @@ sem número, a apuração os mantém na mesma posição.
 O plano grátis do Supabase pausa o projeto depois de dias sem uso. Para reativar, abra o painel, entre no projeto e use o
 botão de restaurar.
 
+Enquanto o projeto está pausado, o app lê uma cópia dos dados, publicada duas vezes por dia junto com o site
+(`https://douglasproglima.github.io/copa-kart-metal-site/dados/snapshot.json`). Ele mostra o aviso "Mostrando os dados de
+19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia. O que o admin lança depois dessa
+hora só aparece quando o projeto voltar. Se nem o projeto nem a cópia responderem, o app mostra uma tela de erro.
+
+<p align="center">
+  <img src="docs/images/aviso-copia.png" alt="Tela Início com o aviso de que os dados vêm da cópia, e a hora dela" width="360">
+</p>
+
 ## Limitações
 
 - O app só lê. O resultado de cada etapa é digitado à mão pelo admin, no painel do Supabase. Não há importação do site do
   kartódromo.
 - Não há login, tela de edição, tema claro nem notificação.
 - Os dados são públicos. O app mostra o apelido e o primeiro nome dos pilotos, nunca o sobrenome.
-- O plano grátis do Supabase pausa o projeto depois de dias sem uso. Enquanto ele está pausado, o app mostra a última
-  classificação guardada no aparelho, ou uma tela de erro, se nunca abriu antes.
+- O plano grátis do Supabase pausa o projeto depois de dias sem uso. Enquanto ele está pausado, o app mostra a cópia dos
+  dados, com a hora dela, ou uma tela de erro, se a cópia também não responder.
 - Cada leitura traz até 1000 linhas por tabela. Um campeonato de 35 pilotos e 7 etapas usa uma fração disso.
 - A tela mostra o campeonato marcado como atual. Os outros campeonatos ficam no banco, mas o app não os lista.
 
