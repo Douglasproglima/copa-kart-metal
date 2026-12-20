@@ -1,0 +1,7 @@
+<div class="world" aria-hidden="true">
+  <ckm-scenery-floor />
+  @for (object of objects; track object.kind) {
+    <ckm-scenery-object [kind]="object.kind" [placement]="object.placement" />
+  }
+</div>
+<h1 class="title">{{ title() }}</h1>
