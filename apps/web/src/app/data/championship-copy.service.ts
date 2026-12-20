@@ -4,6 +4,7 @@ import { map, Observable } from 'rxjs';
 import { Tables } from '@copa-kart-metal/shared/src/database.types';
 import { environment } from '../../environments/environment';
 import { Championship } from './championship.service';
+import { emptyChampionshipData } from './empty-championship-data';
 import { Driver, DriverRow, toDriver } from './driver.service';
 import { RaceResult, toRaceResult } from './race-result.service';
 import { StageEntry, toStageEntry } from './stage-entry.service';
@@ -59,9 +60,9 @@ function toChampionshipCopy(file: CopyFile): ChampionshipCopy {
   const generatedAt = new Date(file.generatedAt);
   const current = file.championships.find((championship) => championship.is_current);
   if (current === undefined) {
-    return { generatedAt, championship: null, stages: [], drivers: [], results: [], entries: [] };
+    return { generatedAt, ...emptyChampionshipData(null) };
   }
-  const byDriverThenStage = (
+  const byStageThenDriver = (
     first: { stage_id: number; driver_id: number },
     second: { stage_id: number; driver_id: number },
   ): number => first.stage_id - second.stage_id || first.driver_id - second.driver_id;
@@ -74,8 +75,8 @@ function toChampionshipCopy(file: CopyFile): ChampionshipCopy {
     drivers: inChampionship(file.drivers, current.id)
       .sort((first, second) => first.id - second.id)
       .map((row) => toDriver({ ...row, first_name: row.first_name ?? null })),
-    results: inChampionship(file.race_results, current.id).sort(byDriverThenStage).map(toRaceResult),
-    entries: inChampionship(file.stage_entries, current.id).sort(byDriverThenStage).map(toStageEntry),
+    results: inChampionship(file.race_results, current.id).sort(byStageThenDriver).map(toRaceResult),
+    entries: inChampionship(file.stage_entries, current.id).sort(byStageThenDriver).map(toStageEntry),
   };
 }
 

@@ -179,7 +179,6 @@ describe('ChampionshipCopyService', () => {
       finishPosition: 1,
       pole: true,
       fastestLap: true,
-      kartNumber: null,
     });
     expect(copy?.entries[0]).toEqual({
       stageId: 21,
@@ -216,6 +215,11 @@ describe('ChampionshipCopyService', () => {
     ['no table of drivers', { ...COPY_FILE, drivers: undefined }],
   ])('fails on %s', (_case, body) => {
     expect(read(body).failure).toBeInstanceOf(Error);
+  });
+
+  it('fails when a stage of the file has a status that is not one of the three of the database', () => {
+    const stages = COPY_FILE.stages.map((stage, index) => (index === 0 ? { ...stage, status: 'done' } : stage));
+    expect(read({ ...COPY_FILE, stages }).failure).toBeInstanceOf(Error);
   });
 
   it('fails when the file does not come', () => {

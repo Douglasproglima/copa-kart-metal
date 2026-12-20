@@ -8,11 +8,10 @@ import { Fetched, readTable } from './supabase-rest';
 export interface Driver {
   readonly id: number;
   readonly name: string;
-  readonly photoPath: string | null;
   readonly drawOrder: number | null;
 }
 
-export type DriverRow = Pick<Tables<'drivers'>, 'id' | 'nickname' | 'first_name' | 'photo_path' | 'draw_order'>;
+export type DriverRow = Pick<Tables<'drivers'>, 'id' | 'nickname' | 'first_name' | 'draw_order'>;
 
 @Injectable({ providedIn: 'root' })
 export class DriverService {
@@ -21,7 +20,7 @@ export class DriverService {
   fetchByChampionship(championshipId: number): Observable<Fetched<Driver[]>> {
     return readTable<DriverRow>(this.http, 'drivers', {
       championship_id: `eq.${String(championshipId)}`,
-      select: 'id,nickname,first_name,photo_path,draw_order',
+      select: 'id,nickname,first_name,draw_order',
       order: 'id',
     }).pipe(map(({ data, fetchedAt }) => ({ data: data.map(toDriver), fetchedAt })));
   }
@@ -41,7 +40,6 @@ export function toDriver(row: DriverRow): Driver {
   return {
     id: row.id,
     name: driverName(toNameParts(row)),
-    photoPath: row.photo_path,
     drawOrder: row.draw_order,
   };
 }

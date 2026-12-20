@@ -14,9 +14,9 @@ describe('toStandingsInput', () => {
         isFinal: false,
       },
     ],
-    drivers: [{ id: 7, name: 'Piloto 07', photoPath: null, drawOrder: 2 }],
+    drivers: [{ id: 7, name: 'Piloto 07', drawOrder: 2 }],
     results: [
-      { stageId: 11, driverId: 7, completed: true, finishPosition: 4, pole: true, fastestLap: false, kartNumber: 9 },
+      { stageId: 11, driverId: 7, completed: true, finishPosition: 4, pole: true, fastestLap: false },
       {
         stageId: 11,
         driverId: 8,
@@ -24,7 +24,6 @@ describe('toStandingsInput', () => {
         finishPosition: null,
         pole: false,
         fastestLap: false,
-        kartNumber: null,
       },
     ],
   };

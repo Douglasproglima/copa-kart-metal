@@ -45,6 +45,18 @@ describe('StageService', () => {
     request.flush([]);
   });
 
+  it.each(['upcoming', 'finished', 'cancelled'])('accepts the status %s', (status) => {
+    expect(fetchStages([{ ...stageRow, status }])[0].status).toBe(status);
+  });
+
+  it('fails the whole read when a row has a status that is not one of the three of the database', () => {
+    let failure: unknown;
+    service.fetchByChampionship(2).subscribe({ error: (error: unknown) => (failure = error) });
+    http.expectOne(() => true).flush([{ ...stageRow, status: 'done' }]);
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).toContain('unknown status: done');
+  });
+
   it('converts the row to a stage with the date as a Date', () => {
     expect(fetchStages([stageRow])).toEqual([
       {
