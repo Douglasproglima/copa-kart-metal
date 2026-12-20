@@ -133,7 +133,7 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
   ícone inteiro, sem corte, na tela inicial e na abertura do sistema, com print (`.claude/rules/testes.md`) ·
   Orquestrador, com o celular do dono
 - [x] Q1 · O domínio e os dados: o peso formatado num lugar, um `StageStatus` só, as funções de data e de plural, e o
-  que não se usa sai (A-017 a A-027) · Desenvolvedor · 20/12/2026
+  que não se usa sai (A-017 a A-027) · Desenvolvedor · #143 · 20/12/2026
 - [ ] Q2 · O erro diz o motivo, com os textos da DD-070, e a UI perde o que não se usa · Desenvolvedor
 - [ ] Q3 · A próxima e a última etapa definidas só na store, a aba Por etapa com o `ckm-ranking-row` e o "Faltou", e
   os nomes do aviso da cópia · Desenvolvedor
