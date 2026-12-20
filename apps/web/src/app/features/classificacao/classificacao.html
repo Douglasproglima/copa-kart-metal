@@ -34,8 +34,8 @@
         <p class="bonus-source">Os bônus são da última corrida, a {{ latest.title }}.</p>
       }
       <ol class="list">
-        @for (row of general.rows; track row.driverId) {
-          <li>
+        @for (row of general.rows; track row.driverId; let position = $index) {
+          <li [style.--ckm-row-index]="position">
             <ckm-ranking-row
               [position]="row.position"
               [tied]="row.tied"

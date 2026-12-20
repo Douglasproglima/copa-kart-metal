@@ -9,8 +9,8 @@
   </select>
 </label>
 <ol class="list">
-  @for (row of rows(); track row.driverId) {
-    <li>
+  @for (row of rows(); track row.driverId; let position = $index) {
+    <li [style.--ckm-row-index]="position">
       <ckm-ranking-row
         [position]="row.position"
         [name]="row.name"
