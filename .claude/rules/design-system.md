@@ -63,6 +63,14 @@ laranja e o âmbar não mudaram. O contraste foi medido pela fórmula do WCAG, n
   saiu, sem uso (D2). A abertura (`ckm-splash`) é a única tela com animação longa (DD-054). Desde o V1 (#181, DD-076),
   as telas têm os movimentos curtos da seção "O movimento das telas", com os tokens `--ckm-slide-*`,
   `--ckm-card-enter-*`, `--ckm-row-enter-*`, `--ckm-tab-slide-duration`, `--ckm-tilt-*` e a curva `--ckm-motion-ease`.
+  Os efeitos da abertura e do Início também têm token, desde o A-048 (#186):
+  - a pista: `--ckm-scenery-road-duration` (1400 ms, dois quadrados);
+  - a abertura: `--ckm-splash-float-duration` (4600 ms), `--ckm-splash-fire-delay` (600 ms) e
+    `--ckm-splash-fire-fade-duration` (500 ms);
+  - o pódio: `--ckm-podium-rise-duration` (450 ms), `--ckm-podium-rise-ease`, `--ckm-podium-step-delay` (150 ms) e
+    `--ckm-podium-text-delay` (600 ms);
+  - os fogos: `--ckm-fireworks-particle-duration` (800 ms), `--ckm-fireworks-fall-duration` (1300 ms) e
+    `--ckm-fireworks-ease`.
 - Camadas: `--ckm-z-nav` 100 e `--ckm-z-modal` 200. O `--ckm-z-toast` saiu, sem uso (D2).
 - Tamanhos fixos, cada um num token (D3 e D4):
   - `--ckm-icon-size` (1,5rem): os ícones do cabeçalho e da barra inferior;
@@ -77,6 +85,11 @@ laranja e o âmbar não mudaram. O contraste foi medido pela fórmula do WCAG, n
 
 1. Nada de hex, `px` de espaçamento ou `font-family` soltos no `.scss` de componente. O Stylelint barra, e barra também
    `rgb`, `rgba`, `hsl`, `hsla`, cor por nome e `font-size` em px (D5). O `transparent` e o `currentcolor` valem.
+   - Desde o A-048 (#186), barra também o tempo solto: `ms`, `s` e `cubic-bezier(` em `animation`, `transition`
+     e nas variáveis Sass. A duração e a curva vêm do `tokens.css`, como `var(--ckm-*)`. As palavras `linear`,
+     `ease-in` e `ease-in-out` valem.
+   - O tempo que vai pelo template, como o `placement` do `ckm-scenery-object`, fica fora do Stylelint, e a
+     revisão confere.
 2. Texto sobre laranja (`--ckm-primary`) ou âmbar (`--ckm-accent`) é escuro: `var(--ckm-on-primary)` e
    `var(--ckm-on-accent)`. Texto claro sobre laranja dá 2,54:1 e reprova.
 3. Posição, pontos, horário e contagem regressiva usam `--ckm-text-primary`, nunca `secondary` nem `muted`. O app é
@@ -276,8 +289,8 @@ o Início o usa.
   - o limite de 18rem saiu da medida do U13 (#171): com 14rem, em 320 px, o ")" de "(Wellington)" descia sozinho
     para a linha de baixo (A-047).
 - Os degraus sobem (V3, E2b), uma vez só: as bases do 3º, do 2º e do 1º crescem de baixo para cima, com 0, 150 e
-  300 ms de atraso, cada uma em 450 ms. Os nomes e os pontos aparecem 600 ms depois. Vale também para a lista do
-  card estreito.
+  300 ms de atraso, cada uma em 450 ms (`--ckm-podium-step-delay` e `--ckm-podium-rise-duration`). Os nomes e os
+  pontos aparecem 600 ms depois (`--ckm-podium-text-delay`). Vale também para a lista do card estreito.
   - Os degraus esperam o card terminar de entrar: o atraso parte do número que o `attachCardEntrance` deu ao card
     (`data-enter`), como os cards do E3.
   - Eles também esperam a abertura acabar, pelo `SplashTimer.minimumElapsed`. Sem isso, na abertura a frio, os
