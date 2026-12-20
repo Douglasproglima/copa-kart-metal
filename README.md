@@ -44,7 +44,7 @@ O app tem quatro telas, na barra inferior:
 - **Regras:** os pontos por posição e o regulamento.
 
 <p align="center">
-  <img src="docs/images/podio-empate-390x844.png" alt="Card do pódio no Início, com dois pilotos empatados no 2º degrau, um nome por linha e o selo empate" width="360">
+  <img src="docs/images/podio-empate-390x844.png" alt="Card do pódio no Início, com dois pilotos empatados no 2º degrau, cada nome numa etiqueta, e o selo empate" width="360">
 </p>
 
 Os pontos, o descarte e o desempate são calculados no próprio aparelho, a partir dos dados brutos do campeonato.

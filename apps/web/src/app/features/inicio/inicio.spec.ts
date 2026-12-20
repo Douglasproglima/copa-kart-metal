@@ -283,7 +283,11 @@ describe('Inicio', () => {
     const podium = (root: HTMLElement) => root.querySelector('.podium');
     const steps = (root: HTMLElement) =>
       [...root.querySelectorAll('.podium__step')].map((step) =>
-        [...step.children].map((part) => part.textContent).join(' '),
+        [...step.children]
+          .map((part) =>
+            part.tagName === 'UL' ? [...part.children].map((item) => item.textContent).join(' ') : part.textContent,
+          )
+          .join(' '),
       );
 
     it('shows the first three of the standings, in the order 1st, 2nd and 3rd, with points and position', async () => {
@@ -362,6 +366,18 @@ describe('Inicio', () => {
         expect(namesAt(root, 2)).toEqual(['Beto', 'Caio']);
         expect(stepAt(root, 2)?.querySelectorAll('.podium__points')).toHaveLength(1);
         expect(steps(root)).toEqual(['Ana 58 pts 1º', 'Beto Caio 51 pts empate 2º']);
+      });
+
+      it('writes the names of each step as a list, so the screen reader says how many drivers tied', async () => {
+        const root = await openWith([row(1, 'Ana', 58), row(2, 'Beto', 51), row(2, 'Caio', 51)]);
+        expect(stepAt(root, 1)?.querySelectorAll('ul.podium__names > li.podium__name')).toHaveLength(1);
+        expect(stepAt(root, 2)?.querySelectorAll('ul.podium__names > li.podium__name')).toHaveLength(2);
+      });
+
+      it('marks only the step with a tie, so only its names get the label', async () => {
+        const root = await openWith([row(1, 'Ana', 58), row(2, 'Beto', 51), row(2, 'Caio', 51)]);
+        expect(stepAt(root, 2)?.classList.contains('podium__step--tied')).toBe(true);
+        expect(stepAt(root, 1)?.classList.contains('podium__step--tied')).toBe(false);
       });
 
       it('shows the "empate" tag only on a step with two names or more', async () => {
