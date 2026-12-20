@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ChampionshipStore } from './championship-store';
 
@@ -50,6 +50,14 @@ const RESULT_ROWS = [
     kart_number: null,
   },
 ];
+const COPY_FILE = {
+  generatedAt: '2026-12-19T12:00:00Z',
+  championships: [{ ...CHAMPIONSHIP_ROW, is_current: true }],
+  stages: STAGE_ROWS.map((row) => ({ ...row, championship_id: 2 })),
+  drivers: DRIVER_ROWS.map((row) => ({ ...row, championship_id: 2 })),
+  race_results: RESULT_ROWS.map((row) => ({ ...row, championship_id: 2 })),
+  stage_entries: [],
+};
 const ENTRY_ROWS = [
   { stage_id: 21, driver_id: 1, confirmed: true, updated_at: '2026-12-19T18:00:00+00:00' },
   { stage_id: 21, driver_id: 2, confirmed: false, updated_at: '2026-12-19T19:00:00+00:00' },
@@ -70,6 +78,14 @@ describe('ChampionshipStore', () => {
     flushTable('drivers', DRIVER_ROWS, date);
     flushTable('race_results', RESULT_ROWS, date);
     flushTable('stage_entries', ENTRY_ROWS, date);
+  }
+
+  function copyRequest(): TestRequest {
+    return http.expectOne((candidate) => candidate.url.endsWith('/snapshot.json'));
+  }
+
+  function failTheCopy(): void {
+    copyRequest().flush('not found', { status: 404, statusText: 'Not Found' });
   }
 
   beforeEach(() => {
@@ -142,13 +158,17 @@ describe('ChampionshipStore', () => {
 
   it('reports a network error when the project cannot be reached', () => {
     store.load();
-    http.expectOne(() => true).error(new ProgressEvent('error'), { status: 0 });
+    http.expectOne((candidate) => candidate.url.includes('/rest/v1/')).error(new ProgressEvent('error'), { status: 0 });
+    failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'network' });
   });
 
   it('reports a paused project when the platform answers 540', () => {
     store.load();
-    http.expectOne(() => true).flush('project paused', { status: 540, statusText: 'Project Paused' });
+    http
+      .expectOne((candidate) => candidate.url.includes('/rest/v1/'))
+      .flush('project paused', { status: 540, statusText: 'Project Paused' });
+    failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'paused' });
   });
 
@@ -157,12 +177,17 @@ describe('ChampionshipStore', () => {
     flushTable('championships', [CHAMPIONSHIP_ROW]);
     const first = http.match((candidate) => candidate.url.includes('/rest/v1/')).at(0);
     first?.flush('project paused', { status: 540, statusText: 'Project Paused' });
+    http.match((candidate) => candidate.url.includes('/rest/v1/'));
+    failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'paused' });
   });
 
   it('reports a server error when the project answers with another failure', () => {
     store.load();
-    http.expectOne(() => true).flush('paused', { status: 503, statusText: 'Service Unavailable' });
+    http
+      .expectOne((candidate) => candidate.url.includes('/rest/v1/'))
+      .flush('paused', { status: 503, statusText: 'Service Unavailable' });
+    failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'server' });
   });
 
@@ -173,13 +198,17 @@ describe('ChampionshipStore', () => {
     http
       .expectOne((candidate) => candidate.url.endsWith('/rest/v1/drivers'))
       .flush('error', { status: 500, statusText: 'Error' });
+    http.match((candidate) => candidate.url.includes('/rest/v1/'));
+    failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'server' });
-    http.match(() => true);
   });
 
   it('goes back to loading and recovers when it is loaded again after an error', () => {
     store.load();
-    http.expectOne(() => true).flush('paused', { status: 503, statusText: 'Service Unavailable' });
+    http
+      .expectOne((candidate) => candidate.url.includes('/rest/v1/'))
+      .flush('paused', { status: 503, statusText: 'Service Unavailable' });
+    failTheCopy();
     store.load();
     expect(store.state()).toEqual({ status: 'loading' });
     flushAllTables();
@@ -282,7 +311,89 @@ describe('ChampionshipStore', () => {
     http
       .expectOne((candidate) => candidate.url.endsWith(`/rest/v1/${table}`))
       .flush('error', { status: 500, statusText: 'Error' });
+    http.match((candidate) => candidate.url.includes('/rest/v1/'));
+    failTheCopy();
     expect(store.state()).toEqual({ status: 'error', error: 'server' });
-    http.match(() => true);
+  });
+
+  describe('when the database fails, the copy of the data', () => {
+    function failTheDatabaseWith(status: number): void {
+      const request = http.expectOne((candidate) => candidate.url.includes('/rest/v1/'));
+      if (status === 0) {
+        request.error(new ProgressEvent('error'), { status });
+      } else {
+        request.flush('down', { status, statusText: 'Down' });
+      }
+    }
+
+    it.each([540, 503, 0])(
+      'is read and the store is ready with it, source copy, when the database answers %i',
+      (status) => {
+        store.load();
+        failTheDatabaseWith(status);
+        copyRequest().flush(COPY_FILE);
+        const state = store.state();
+        expect(state.status).toBe('ready');
+        expect(state.status === 'ready' && state.source).toBe('copy');
+        expect(state.status === 'ready' && state.updatedAt).toEqual(new Date('2026-12-19T12:00:00Z'));
+        expect(store.standings()?.rows.map((row) => [row.name, row.total])).toEqual([
+          ['Piloto 01', 37],
+          ['Piloto 02', 34],
+        ]);
+      },
+    );
+
+    it('is read when a later table of the database fails, with the other tables dropped', () => {
+      store.load();
+      flushTable('championships', [CHAMPIONSHIP_ROW]);
+      http
+        .match((candidate) => candidate.url.includes('/rest/v1/'))
+        .at(0)
+        ?.flush('down', { status: 503, statusText: 'Down' });
+      copyRequest().flush(COPY_FILE);
+      const state = store.state();
+      expect(state.status === 'ready' && state.source).toBe('copy');
+    });
+
+    it('is not read while the database works, and the source is the database', () => {
+      store.load();
+      flushAllTables();
+      http.expectNone((candidate) => candidate.url.endsWith('/snapshot.json'));
+      const state = store.state();
+      expect(state.status === 'ready' && state.source).toBe('supabase');
+    });
+
+    it('does not turn the loading screen into an error before the copy answers', () => {
+      store.load();
+      failTheDatabaseWith(540);
+      expect(store.state()).toEqual({ status: 'loading' });
+      copyRequest().flush(COPY_FILE);
+    });
+
+    it('is the way out only when it is good: a file that is not a copy leaves the error of the database', () => {
+      store.load();
+      failTheDatabaseWith(540);
+      copyRequest().flush({ oops: true });
+      expect(store.state()).toEqual({ status: 'error', error: 'paused' });
+    });
+
+    it('goes back to the database, and to the source supabase, when it is loaded again with the database back', () => {
+      store.load();
+      failTheDatabaseWith(540);
+      copyRequest().flush(COPY_FILE);
+      store.load();
+      flushAllTables();
+      const state = store.state();
+      expect(state.status === 'ready' && state.source).toBe('supabase');
+    });
+
+    it('is ready without a championship when the copy has none that is current', () => {
+      store.load();
+      failTheDatabaseWith(540);
+      copyRequest().flush({ ...COPY_FILE, championships: [] });
+      const state = store.state();
+      expect(state.status === 'ready' && state.snapshot.championship).toBeNull();
+      expect(store.standings()).toBeNull();
+    });
   });
 });
