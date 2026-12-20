@@ -6,6 +6,10 @@
 O dono aceitou a cópia, gerada duas vezes por dia, no ritmo do keep-alive, e pediu que ela more no repositório do
 site, e não num repositório novo (DD-066).
 
+Atualizado em 20/12/2026: o schedule do GitHub não criou nenhuma run, e o dono gera a cópia à mão, pelo celular,
+depois de cada lançamento (DD-071). O keep-alive passou para o cron-job.org (DD-072). A seção "Atualização" diz o que
+mudou.
+
 ## Contexto
 
 - O projeto grátis do Supabase pausa depois de dias sem atividade. Pausado, ele não volta sozinho: o dono religa no
@@ -81,3 +85,20 @@ Uma cópia das tabelas públicas é publicada junto com o site, e o app a lê qu
 - Os dois keep-alives estão no GitHub. Uma falha geral dos agendamentos do GitHub derruba os dois. O dono escolheu só o
   GitHub em 20/12/2026, sem um agendador de fora (DD-046).
 - O `max_rows` de 1000 do Supabase vale também para a cópia (A-015).
+
+## Atualização: a cópia rodada à mão
+
+O schedule do GitHub não criou nenhuma run nos dois repositórios, o do app e o do site. O Orquestrador mediu o
+`total_count` 0 nos dois em 20/12/2026, e a sonda da #139 confirmou. Sem o schedule, a cópia não se renova sozinha.
+
+- O dono gera a cópia à mão, pelo celular, no app do GitHub ou no navegador: no repositório do site, Actions, Pages,
+  Run workflow (DD-071).
+- Ele roda depois de cada lançamento que o piloto vê: o resultado de uma corrida, a etapa fechada ou cancelada, e os
+  confirmados. O mesmo job de sempre, pelo `workflow_dispatch`: nada muda no workflow.
+- O `schedule` continua no `pages.yml`. Se o GitHub voltar a rodar, a cópia volta a se renovar sozinha também.
+- As consequências mudam assim:
+  - a cópia tem o dado do último Run workflow, e não o de meio dia atrás. Se o dono esquecer, o app, com o projeto
+    pausado, mostra o dado de antes do último lançamento, com a hora da cópia no aviso;
+  - o workflow do site deixa de ser um keep-alive. Quem mantém o projeto acordado é o cron-job.org, fora do GitHub
+    (DD-072, ADR-0005). A falha geral dos agendamentos do GitHub, que derrubaria os dois keep-alives, já não derruba
+    nenhum.
