@@ -7,7 +7,8 @@ Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é s
 ## Agora
 
 - **Fase atual:** Fase 2 fechada com a `v1.0.0`. Fase 3 em andamento: a primeira etapa de verdade, em 16/01/2027 às
-  18:00. A `v1.1.0` está em andamento e absorveu a `v1.0.1`: o U11 e o teste instável já estão na `develop`, e o dono escolheu uma release só, depois da beta.
+  18:00. A `v1.1.0` está em andamento e absorveu a `v1.0.1`: o U11 e o teste instável já estão na `develop`, e o
+  dono escolheu uma release só, depois da beta.
 - **No ar:** a `v1.0.0`, em https://douglasproglima.github.io/copa-kart-metal/. O app lê o campeonato de 2027, com
   as quatro telas, a abertura animada e a lista de confirmados.
 - **Banco de produção:** o esquema com a `stage_entries`, aplicado pela release (run 50574446320, com o clique do dono).
