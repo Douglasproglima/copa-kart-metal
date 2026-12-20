@@ -24,8 +24,9 @@ Supabase pausa depois de dias sem requisição.
   leitura é o cron-job.org, um agendador de fora do GitHub (DD-072). O horário e a configuração estão no
   `docs/plano/deploy.md`.
 - O `keep-alive.yml` agendado do GitHub Actions continua no repositório, duas vezes por dia, fora da hora cheia (T1.4,
-  DD-046). O schedule do GitHub não criou nenhuma run neste repositório nem no do site em 20/12/2026 (#139). O arquivo
-  fica para o caso de o GitHub voltar a rodar, e aí os dois keep-alives somam.
+  DD-046). O schedule do GitHub não tinha criado nenhuma run quando a #139 mediu, em 20/12/2026. Depois, ele voltou:
+  a primeira run do `keep-alive.yml` saiu às 17h29 UTC, verde, horas depois do horário marcado (DD-072). O
+  cron-job.org continua a leitura principal, e o `keep-alive.yml` é a segunda, porque o schedule atrasa horas.
 - Garantia total só no plano pago ("Projects on paid plans aren't paused for inactivity", página de preços do
   Supabase). Nenhuma página do Supabase define o que conta como atividade: se o projeto pausar com as leituras verdes,
   a premissa caiu e o caminho é o plano pago.
