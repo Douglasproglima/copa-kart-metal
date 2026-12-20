@@ -63,7 +63,8 @@ O corpo da PR leva a seção `## Fechamento`, com um item por linha:
 ```
 
 O hook do `gh pr create` (`.claude/hooks/pr-fechamento.mjs`) nega a PR sem essa seção, ou com item sem marca e sem
-"não se aplica: <motivo>".
+"não se aplica: <motivo>". Ele roda antes do comando. Por isso o arquivo do `--body-file` se escreve numa chamada
+anterior, e não no mesmo comando que cria a PR.
 
 ## 6. O relato
 

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -47,6 +47,12 @@ const findings = [
 ];
 
 const memory = join(tmpdir(), `ckm-sobras-${String(input.session_id ?? 'sem-sessao')}.txt`);
+
+if (findings.length === 0) {
+  rmSync(memory, { force: true });
+  process.exit(0);
+}
+
 const message = findings.join('\n');
 let previous = '';
 try {
@@ -54,13 +60,12 @@ try {
 } catch {
   previous = '';
 }
-writeFileSync(memory, message);
+if (message === previous) process.exit(0);
 
-if (findings.length > 0 && message !== previous) {
-  process.stdout.write(
-    JSON.stringify({
-      systemMessage: `Sobras para conferir (DD-058). Remova só o que é desta sessão, com a skill /fechar-tarefa:\n${message}`,
-    }),
-  );
-}
+writeFileSync(memory, message);
+process.stdout.write(
+  JSON.stringify({
+    systemMessage: `Sobras para conferir (DD-058). Remova só o que é desta sessão, com a skill /fechar-tarefa:\n${message}`,
+  }),
+);
 process.exit(0);
