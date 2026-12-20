@@ -6,8 +6,8 @@ Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é s
 
 ## Agora
 
-- **Fase atual:** Fase 3 em andamento: a primeira etapa de verdade, em 16/01/2027 às 18:00. O próximo passo é o
-  ensaio no banco local com a folha de exemplo (T3.2).
+- **Fase atual:** Fase 3 em andamento: a primeira etapa de verdade, em 16/01/2027 às 18:00. O ensaio no banco
+  local (T3.2) passou em 20/12: os pontos do Anexo A batem com o app. O próximo passo é a divulgação no grupo (T3.3).
 - **No ar:** a `v1.2.0`, em https://douglasproglima.github.io/copa-kart-metal/. Entraram os efeitos visuais: o fogo
   e a pista na abertura (V2), o brasão com o fogo no topo do Início (V3 e V4, DD-078), os degraus do pódio subindo e
   os fogos dos Campeões (V3), o contraste maior, a inclinação do card e a troca de tela (V1). Também o pódio com
@@ -50,9 +50,8 @@ Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é s
 
 ## O caminho até a Etapa 1
 
-1. O ensaio no banco local com a folha de exemplo (T3.2), com o dono.
-2. A divulgação no grupo (T3.3).
-3. O dia da corrida: o dono lança o resultado da Etapa 1, e o Orquestrador confere o app contra a conta à mão (T3.4 e
+1. A divulgação no grupo (T3.3).
+2. O dia da corrida: o dono lança o resultado da Etapa 1, e o Orquestrador confere o app contra a conta à mão (T3.4 e
    T3.5).
 
 ## Bloqueios
