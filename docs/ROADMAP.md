@@ -155,7 +155,10 @@ Plano: `docs/plano/v1.2.0.md`. Os efeitos esperam o voto do dono no protótipo. 
   A-031, A-032, A-034, A-035, A-041 a A-044) · Desenvolvedor · #163 · 20/12/2026
 - [ ] U13 · O pódio com empate e com a fonte grande: cada nome numa etiqueta e, com o card estreito, a lista
   (A-046, A-047 e DD-075) · Desenvolvedor
-- [ ] Os efeitos visuais aprovados pelo dono, com a DD da `v1.2.0` · a dividir depois do voto
+- [ ] V1 · O contraste, a sombra, a inclinação ao tocar e a troca de tela (E5, E4 e E3, DD-076) · Desenvolvedor
+- [ ] V2 · O fogo nos escapamentos e a pista na abertura (E1 e E6a, DD-076) · Auxiliar
+- [ ] V3 · Os fogos dos campeões, os degraus subindo e a pista no Início (E2a, E2b e E6b, DD-076) · Auxiliar,
+  depois do U13, do V1 e do V2
 - [ ] Release `v1.2.0`, com o ok do dono · Orquestrador
 
 ## Mudanças no roadmap
