@@ -102,13 +102,14 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
 - [ ] Site de divulgação, no repositório `Douglasproglima/copa-kart-metal-site`, com o botão "Instalar" que leva ao
   app (DD-055) · Site
 
-## Ajustes depois da v1.0
+## v1.1.0: os ajustes da auditoria de UX
+
+Os itens vêm da auditoria de UX e UI da `develop` (DD-056) e formam a `v1.1.0` (DD-063). As mudanças de tela, U2, U3,
+U5, U6 e U8, passam antes por um protótipo do Planejador, e o dono aprova (DD-062).
 
 - [ ] Abaixo de 320 px de largura (200% de zoom sobre 390 px dá 195 px), o selo do peso cobre o título do card da
   etapa. Fica abaixo do piso de 320 px do ADR-0007. A medida da sessão auxiliar não achou defeito em 320 px nem em
   1280 px a 200% · Desenvolvedor
-
-Da auditoria de UX e UI da `develop`, antes da `v1.0.0` (DD-056):
 
 - [ ] U2 · Um mini-pódio no Início, útil depois da Etapa 1 · Desenvolvedor
 - [ ] U3 · Explicar o "Descarte ativo" na própria tela, ou ligar o selo à seção da tela Regras · Desenvolvedor
@@ -122,6 +123,7 @@ Da auditoria de UX e UI da `develop`, antes da `v1.0.0` (DD-056):
   `2.125rem` · Desenvolvedor, com o Planejador no `design-system.md`
 - [ ] D5 · O Stylelint também barra `rgb`, `rgba`, `hsl`, cor por nome e `font-size` em px · Desenvolvedor
 - [ ] T1 · Otimizar o `icon-maskable-512.png`, de 427 KB, com a margem de segurança do maskable · Desenvolvedor
+- [ ] Release `v1.1.0`, com o ok do dono · Orquestrador
 
 ## Mudanças no roadmap
 
@@ -142,3 +144,4 @@ Da auditoria de UX e UI da `develop`, antes da `v1.0.0` (DD-056):
 | 19/12/2026 | Entrou a seção "Fora das fases do app", com o site de divulgação. | O dono abriu a sessão do site, num repositório próprio (DD-055). |
 | 20/12/2026 | O U11 e o teste instável do axe saíram da `v1.0.0` e entraram na `v1.0.1`. | A `v1.0.0` saiu antes, com os confirmados da Etapa 1. O dono escolheu a medida do brasão depois do protótipo (DD-060). |
 | 19/12/2026 | Entraram U1, U4, U7 e A3 antes da `v1.0.0`, e nove itens da auditoria de UX e UI em "Ajustes depois da v1.0". | O dono decidiu, com a auditoria na mão, o que entra na `v1.0.0` (DD-056). |
+| 20/12/2026 | A seção "Ajustes depois da v1.0" virou a `v1.1.0`, com a linha da release. | Decisão do dono: os ajustes da auditoria formam uma release própria (DD-063). |
