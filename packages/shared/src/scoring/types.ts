@@ -1,4 +1,4 @@
-export type StageStatus = 'upcoming' | 'finished' | 'cancelled';
+import type { StageStatus } from './stage-status';
 
 export interface StageInput {
   readonly id: string;
@@ -63,9 +63,7 @@ export interface StandingRow {
   readonly position: number;
   readonly tied: boolean;
   readonly total: number;
-  readonly grossTotal: number;
   readonly stageScores: readonly StageScore[];
-  readonly discardedStageNumbers: readonly number[];
 }
 
 export interface Standings {

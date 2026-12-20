@@ -1,4 +1,4 @@
-import { completed, driver, notCompleted, stage } from './builders.test-support';
+import { completed, discardedNumbersOf, driver, grossTotalOf, notCompleted, stage } from './builders.test-support';
 import { computeStandings, standingsUpTo } from './standings';
 import type { RaceResultInput, StageInput, StandingRow } from './types';
 
@@ -37,13 +37,17 @@ describe('computeStandings with the example of the regulation', () => {
   it('gives driver A 244 gross and 215 with the discard, dropping stage 5 on the tie with stage 6', () => {
     const rowA = rowOf(standings.rows, 'A');
     expect(rowA.stageScores.map((score) => score.total)).toEqual([35, 35, 38, 36, 29, 29, 42]);
-    expect(rowA).toMatchObject({ grossTotal: 244, total: 215, discardedStageNumbers: [5] });
+    expect(grossTotalOf(rowA)).toBe(244);
+    expect(rowA).toMatchObject({ total: 215 });
+    expect(discardedNumbersOf(rowA)).toEqual([5]);
   });
 
   it('gives driver B 248 gross and 232 with the discard, dropping stage 1', () => {
     const rowB = rowOf(standings.rows, 'B');
     expect(rowB.stageScores.map((score) => score.total)).toEqual([16, 19, 25, 28, 42, 54, 64]);
-    expect(rowB).toMatchObject({ grossTotal: 248, total: 232, discardedStageNumbers: [1] });
+    expect(grossTotalOf(rowB)).toBe(248);
+    expect(rowB).toMatchObject({ total: 232 });
+    expect(discardedNumbersOf(rowB)).toEqual([1]);
   });
 
   it('puts B ahead of A and marks the discard as active', () => {
@@ -69,7 +73,8 @@ describe('computeStandings, which stages count', () => {
       drivers: [driver('A')],
       results: [completed('A', 1, 1), completed('A', 2, 1), completed('A', 3, 1)],
     });
-    expect(standings.rows[0]).toMatchObject({ grossTotal: 35, total: 35 });
+    expect(grossTotalOf(standings.rows[0])).toBe(35);
+    expect(standings.rows[0]).toMatchObject({ total: 35 });
     expect(standings.rows[0].stageScores).toHaveLength(1);
   });
 
@@ -80,7 +85,9 @@ describe('computeStandings, which stages count', () => {
       results: [completed('A', 1, 1)],
     });
     expect(standings.discardActive).toBe(false);
-    expect(standings.rows[0]).toMatchObject({ grossTotal: 35, total: 35, discardedStageNumbers: [] });
+    expect(grossTotalOf(standings.rows[0])).toBe(35);
+    expect(standings.rows[0]).toMatchObject({ total: 35 });
+    expect(discardedNumbersOf(standings.rows[0])).toEqual([]);
   });
 
   it('does not count a cancelled stage toward the minimum for the discard', () => {
@@ -98,7 +105,9 @@ describe('computeStandings, which stages count', () => {
       drivers: [driver('A')],
       results: [{ ...notCompleted('A', 1), pole: true }, completed('A', 2, 1)],
     });
-    expect(standings.rows[0]).toMatchObject({ grossTotal: 37, total: 35, discardedStageNumbers: [1] });
+    expect(grossTotalOf(standings.rows[0])).toBe(37);
+    expect(standings.rows[0]).toMatchObject({ total: 35 });
+    expect(discardedNumbersOf(standings.rows[0])).toEqual([1]);
   });
 
   it('keeps a driver who left in the standings, scoring zero in the next stages', () => {
@@ -129,8 +138,12 @@ describe('computeStandings, the size of the championship', () => {
       drivers: [driver('A'), driver('B')],
       results: [...resultsFromPositions('A', [1, 2, 1, 2]), ...resultsFromPositions('B', [2, 1, 2, 1])],
     });
-    expect(rowOf(standings.rows, 'A')).toMatchObject({ grossTotal: 166, total: 134, discardedStageNumbers: [4] });
-    expect(rowOf(standings.rows, 'B')).toMatchObject({ grossTotal: 169, total: 137, discardedStageNumbers: [1] });
+    expect(grossTotalOf(rowOf(standings.rows, 'A'))).toBe(166);
+    expect(rowOf(standings.rows, 'A')).toMatchObject({ total: 134 });
+    expect(discardedNumbersOf(rowOf(standings.rows, 'A'))).toEqual([4]);
+    expect(grossTotalOf(rowOf(standings.rows, 'B'))).toBe(169);
+    expect(rowOf(standings.rows, 'B')).toMatchObject({ total: 137 });
+    expect(discardedNumbersOf(rowOf(standings.rows, 'B'))).toEqual([1]);
     expect(standings.rows.map((row) => row.driverId)).toEqual(['B', 'A']);
   });
 
@@ -142,7 +155,9 @@ describe('computeStandings, the size of the championship', () => {
     });
     const finalScore = standings.rows[0].stageScores.find((score) => score.isFinal);
     expect(finalScore).toMatchObject({ total: 0, discarded: false });
-    expect(standings.rows[0]).toMatchObject({ grossTotal: 105, total: 70, discardedStageNumbers: [1] });
+    expect(grossTotalOf(standings.rows[0])).toBe(105);
+    expect(standings.rows[0]).toMatchObject({ total: 70 });
+    expect(discardedNumbersOf(standings.rows[0])).toEqual([1]);
   });
 
   it('works without a Final', () => {

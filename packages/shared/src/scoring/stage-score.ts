@@ -2,9 +2,13 @@ import { FASTEST_LAP_BONUS, POLE_BONUS } from './constants';
 import { stagePoints } from './points';
 import type { RaceResultInput, ScoredStage, StageInput } from './types';
 
+function earnsFastestLap(result: RaceResultInput): boolean {
+  return result.completed && result.fastestLap;
+}
+
 function bonusPoints(result: RaceResultInput): number {
   const pole = result.pole ? POLE_BONUS : 0;
-  const fastestLap = result.completed && result.fastestLap ? FASTEST_LAP_BONUS : 0;
+  const fastestLap = earnsFastestLap(result) ? FASTEST_LAP_BONUS : 0;
   return pole + fastestLap;
 }
 
@@ -38,7 +42,7 @@ export function scoreStage(stage: StageInput, result: RaceResultInput | undefine
     participation: result.completed ? 'completed' : 'not-completed',
     position: result.position,
     pole: result.pole,
-    fastestLap: result.completed && result.fastestLap,
+    fastestLap: earnsFastestLap(result),
     positionPoints: points,
     bonusPoints: bonus,
     total: points + bonus,

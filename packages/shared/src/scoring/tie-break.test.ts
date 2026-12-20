@@ -1,4 +1,4 @@
-import { completed, driver, notCompleted, stage } from './builders.test-support';
+import { completed, discardedNumbersOf, driver, notCompleted, stage } from './builders.test-support';
 import { computeStandings } from './standings';
 import type { DriverInput, RaceResultInput, StageInput, StandingRow } from './types';
 
@@ -92,7 +92,7 @@ describe('tie-break criteria, each one deciding alone', () => {
       ],
     );
     expect(standings.rows.map((row) => row.total)).toEqual([30, 30]);
-    expect(standings.rows.map((row) => row.discardedStageNumbers)).toEqual([[1], [1]]);
+    expect(standings.rows.map(discardedNumbersOf)).toEqual([[1], [1]]);
     expect(orderOf(standings.rows)).toEqual(['win-in-discarded', 'no-win']);
   });
 
