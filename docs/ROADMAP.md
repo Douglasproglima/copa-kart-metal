@@ -118,7 +118,7 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
   DD-065) · Desenvolvedor · #131 · 20/12/2026
 - [x] T1 · Otimizar o `icon-maskable-512.png`, de 427 KB, com a margem de segurança do maskable · Desenvolvedor · #125 · 20/12/2026
 - [x] D2 a D5 · Os tokens sem uso saem, entram tokens para os valores que se repetem, e o Stylelint barra `rgb`,
-  `rgba`, `hsl`, cor por nome e `font-size` em px · Desenvolvedor, com o Planejador no `design-system.md` · 20/12/2026
+  `rgba`, `hsl`, cor por nome e `font-size` em px · Desenvolvedor, com o Planejador no `design-system.md` · #135 · 20/12/2026
 - [x] A tabela dos textos das telas em português simples, com o antes e o depois, para o dono aprovar (DD-065) ·
   Planejador · #118 · 20/12/2026
 - [ ] U12 · Os textos das telas em português simples, como a tabela aprovada (DD-065) · Desenvolvedor
