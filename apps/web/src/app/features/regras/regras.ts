@@ -42,7 +42,7 @@ export class Regras {
       return { kind: 'loading' };
     }
     if (state.status === 'error') {
-      return { kind: 'error', reason: state.error === 'paused' ? 'paused' : 'unknown' };
+      return { kind: 'error', reason: state.error };
     }
     const { championship, stages, drivers } = state.snapshot;
     if (championship === null) {

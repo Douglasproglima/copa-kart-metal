@@ -125,9 +125,12 @@ describe('Classificacao', () => {
     );
   });
 
-  it.each(['network', 'server'] as const)('asks to check the connection when the error is %s', async (error) => {
-    const root = await open({ status: 'error', error: error }, null, null);
-    expect(root.querySelector('ckm-error-state')?.textContent).toContain('Não deu para carregar');
+  it.each([
+    ['network', 'Sem internet.'],
+    ['server', 'O sistema do campeonato não respondeu.'],
+  ] as const)('tells the reason of the error when it is %s', async (error, heading) => {
+    const root = await open({ status: 'error', error }, null, null);
+    expect(root.querySelector('ckm-error-state')?.textContent).toContain(heading);
     expect(root.querySelector('ckm-error-state')?.textContent).not.toContain('dormindo');
   });
 

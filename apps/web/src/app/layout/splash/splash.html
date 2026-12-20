@@ -5,9 +5,15 @@
   aria-label="Carregando"
   (transitionend)="onTransitionEnd($event)"
 >
-  <div class="splash__stage">
+  <div class="splash__stage" [style.--ckm-splash-crest-ratio]="crestRatio">
     <div class="splash__crest-box">
-      <img class="splash__crest" src="brand/brasao-abertura.webp" width="766" height="915" alt="" />
+      <img
+        class="splash__crest"
+        src="brand/brasao-abertura.webp"
+        [attr.width]="crestWidth"
+        [attr.height]="crestHeight"
+        alt=""
+      />
       <span
         class="splash__shine"
         aria-hidden="true"

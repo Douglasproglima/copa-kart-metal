@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-export type ButtonSize = 'md' | 'lg';
+export type ButtonVariant = 'primary' | 'ghost';
 
 @Component({
   selector: 'ckm-button',
@@ -11,5 +10,4 @@ export type ButtonSize = 'md' | 'lg';
 })
 export class Button {
   readonly variant = input<ButtonVariant>('primary');
-  readonly size = input<ButtonSize>('md');
 }

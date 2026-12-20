@@ -17,10 +17,6 @@
   transition: background-color var(--ckm-duration-fast) var(--ckm-ease-out);
 }
 
-.button--lg {
-  min-height: 3.5rem;
-}
-
 .button--primary {
   background-color: var(--ckm-primary);
   color: var(--ckm-on-primary);
@@ -32,12 +28,6 @@
   &:active {
     background-color: var(--ckm-primary-pressed);
   }
-}
-
-.button--secondary {
-  background-color: transparent;
-  border-color: var(--ckm-border-input);
-  color: var(--ckm-text-primary);
 }
 
 .button--ghost {

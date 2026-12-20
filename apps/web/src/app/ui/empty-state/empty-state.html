@@ -2,7 +2,4 @@
   <img class="empty-state__crest" src="brand/brasao.webp" width="192" height="192" alt="Brasão da Copa Kart Metal" />
   <h2 class="empty-state__heading">{{ heading() }}</h2>
   <p class="empty-state__text">{{ text() }}</p>
-  @if (actionLabel(); as label) {
-    <ckm-button (click)="action.emit()">{{ label }}</ckm-button>
-  }
 </section>

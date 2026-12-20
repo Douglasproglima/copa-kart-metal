@@ -8,11 +8,23 @@ describe('ErrorState', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [ErrorState] }).compileComponents();
     fixture = TestBed.createComponent(ErrorState);
+    fixture.componentRef.setInput('reason', 'network');
     await fixture.whenStable();
   });
 
-  it('asks the pilot to check the connection for an unknown error', () => {
-    expect(element().textContent).toContain('Veja se a internet do celular está ligada');
+  it('says there is no internet, and to check the connection, when the network failed', async () => {
+    fixture.componentRef.setInput('reason', 'network');
+    await fixture.whenStable();
+    expect(element().querySelector('h2')?.textContent).toBe('Sem internet.');
+    expect(element().querySelector('p')?.textContent).toBe('Confira a conexão e toque em Tentar de novo.');
+  });
+
+  it('says the system did not answer, and to try again in a few minutes, when the server failed', async () => {
+    fixture.componentRef.setInput('reason', 'server');
+    await fixture.whenStable();
+    expect(element().querySelector('h2')?.textContent).toBe('O sistema do campeonato não respondeu.');
+    expect(element().querySelector('p')?.textContent).toBe('Tente de novo em alguns minutos.');
+    expect(element().textContent).not.toContain('conexão');
   });
 
   it('says in plain words that the data are down when the project is paused', async () => {

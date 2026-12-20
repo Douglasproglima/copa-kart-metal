@@ -82,17 +82,17 @@ describe('Regras', () => {
     expect(load).toHaveBeenCalledOnce();
   });
 
-  it('does not blame a sleeping server for any other server failure', async () => {
+  it('says the system did not answer, without blaming a sleeping server, when the server fails', async () => {
     state.set({ status: 'error', error: 'server' });
     await fixture.whenStable();
-    expect(text()).toContain('Não deu para carregar');
+    expect(text()).toContain('O sistema do campeonato não respondeu.');
     expect(text()).not.toContain('dormindo');
   });
 
-  it('asks the pilot to check the connection when there is no internet', async () => {
+  it('says there is no internet when the network fails', async () => {
     state.set({ status: 'error', error: 'network' });
     await fixture.whenStable();
-    expect(text()).toContain('Veja se a internet do celular está ligada');
+    expect(text()).toContain('Sem internet.');
   });
 
   it('shows the empty state when there is no current championship', async () => {

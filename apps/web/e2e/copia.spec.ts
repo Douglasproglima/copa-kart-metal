@@ -90,13 +90,42 @@ test.describe('com o Supabase e a cópia fora do ar, o app mostra o erro', () =>
     await expect(page.getByRole('status').filter({ hasText: 'Mostrando os dados de' })).toHaveCount(0);
   });
 
-  for (const failure of [503, 'network'] as const) {
-    test(`asks to check the connection when the database fails with ${String(failure)}`, async ({ page }) => {
-      await failTheDatabase(page, failure);
-      await page.goto('inicio');
-      await expect(page.getByRole('alert')).toContainText('Não deu para carregar');
+  test('says the system did not answer, and to try again in a few minutes, when the database fails with 503', async ({
+    page,
+  }) => {
+    await failTheDatabase(page, 503);
+    await page.goto('inicio');
+    const alert = page.getByRole('alert');
+    await expect(alert).toContainText('O sistema do campeonato não respondeu.');
+    await expect(alert).toContainText('Tente de novo em alguns minutos.');
+    await expect(alert).not.toContainText('Sem internet');
+  });
+
+  test('says there is no internet, and to check the connection, when the request cannot reach the database', async ({
+    page,
+  }) => {
+    await failTheDatabase(page, 'network');
+    await page.goto('inicio');
+    const alert = page.getByRole('alert');
+    await expect(alert).toContainText('Sem internet.');
+    await expect(alert).toContainText('Confira a conexão e toque em Tentar de novo.');
+    await expect(alert).not.toContainText('não respondeu');
+  });
+
+  test('says there is no internet when the service worker answers 504 and the browser is offline', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'onLine', { get: () => false });
     });
-  }
+    await page.route(`${localSupabaseRestUrl}/**`, async (route) => {
+      if (route.request().method() === 'OPTIONS') {
+        await route.fallback();
+        return;
+      }
+      await route.fulfill({ status: 504, headers: { 'access-control-allow-origin': '*' }, body: '' });
+    });
+    await page.goto('inicio');
+    await expect(page.getByRole('alert')).toContainText('Sem internet.');
+  });
 
   test('loads the data again when the pilot touches the button and the database is back', async ({ page }) => {
     await failTheDatabase(page, 540);

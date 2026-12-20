@@ -4,10 +4,11 @@ import { computeStandings, type Standings, type StandingsInput } from '@copa-kar
 import { catchError, forkJoin, map, Observable, of, Subscription, switchMap, throwError } from 'rxjs';
 import { ChampionshipCopyService } from '../data/championship-copy.service';
 import { Championship, ChampionshipService } from '../data/championship.service';
-import { DriverService } from '../data/driver.service';
-import { RaceResultService } from '../data/race-result.service';
+import { Driver, DriverService } from '../data/driver.service';
+import { RaceResult, RaceResultService } from '../data/race-result.service';
 import { StageEntry, StageEntryService } from '../data/stage-entry.service';
 import { Stage, StageService } from '../data/stage.service';
+import type { Fetched } from '../data/supabase-rest';
 import { toStandingsInput, type ChampionshipData } from './standings-input';
 
 export interface ChampionshipSnapshot extends ChampionshipData {
@@ -41,14 +42,52 @@ function oldest(dates: readonly Date[]): Date {
   return new Date(Math.min(...dates.map((date) => date.getTime())));
 }
 
+interface FetchedLists {
+  readonly stages: Fetched<Stage[]>;
+  readonly drivers: Fetched<Driver[]>;
+  readonly results: Fetched<RaceResult[]>;
+  readonly entries: Fetched<StageEntry[]> | null;
+}
+
+function snapshotWithoutChampionship(fetchedAt: Date): LoadedSnapshot {
+  return {
+    snapshot: { championship: null, stages: [], drivers: [], results: [], entries: [] },
+    updatedAt: fetchedAt,
+    source: 'supabase',
+  };
+}
+
+function snapshotOf(
+  championship: Championship,
+  championshipFetchedAt: Date,
+  { stages, drivers, results, entries }: FetchedLists,
+): LoadedSnapshot {
+  const fetchedAt = [stages, drivers, results, entries].flatMap((fetched) => fetched?.fetchedAt ?? []);
+  return {
+    snapshot: {
+      championship,
+      stages: stages.data,
+      drivers: drivers.data,
+      results: results.data,
+      entries: entries?.data ?? [],
+    },
+    updatedAt: oldest([championshipFetchedAt, ...fetchedAt]),
+    source: 'supabase',
+  };
+}
+
 const PROJECT_PAUSED_STATUS = 540;
 const UNREACHABLE_STATUS = 0;
+
+function isBrowserOffline(): boolean {
+  return !navigator.onLine;
+}
 
 function toLoadError(error: unknown): LoadError {
   if (!(error instanceof HttpErrorResponse)) {
     return 'server';
   }
-  if (error.status === UNREACHABLE_STATUS) {
+  if (error.status === UNREACHABLE_STATUS || isBrowserOffline()) {
     return 'network';
   }
   return error.status === PROJECT_PAUSED_STATUS ? 'paused' : 'server';
@@ -120,37 +159,23 @@ export class ChampionshipStore {
   }
 
   private fetchSnapshot(): Observable<LoadedSnapshot> {
-    return this.championships.fetchCurrent().pipe(
-      switchMap((current) => {
-        const championship = current.data;
-        if (championship === null) {
-          return of({
-            snapshot: { championship, stages: [], drivers: [], results: [], entries: [] },
-            updatedAt: current.fetchedAt,
-            source: 'supabase' as const,
-          });
-        }
-        return forkJoin({
-          stages: this.stages.fetchByChampionship(championship.id),
-          drivers: this.drivers.fetchByChampionship(championship.id),
-          results: this.results.fetchByChampionship(championship.id),
-          entries: this.entries.fetchByChampionship(championship.id).pipe(catchError(() => of(null))),
-        }).pipe(
-          map(({ stages, drivers, results, entries }) => ({
-            snapshot: {
-              championship,
-              stages: stages.data,
-              drivers: drivers.data,
-              results: results.data,
-              entries: entries?.data ?? [],
-            },
-            updatedAt: oldest(
-              [current, stages, drivers, results, entries].flatMap((fetched) => fetched?.fetchedAt ?? []),
-            ),
-            source: 'supabase' as const,
-          })),
-        );
-      }),
-    );
+    return this.championships
+      .fetchCurrent()
+      .pipe(
+        switchMap(({ data: championship, fetchedAt }) =>
+          championship === null
+            ? of(snapshotWithoutChampionship(fetchedAt))
+            : this.fetchChampionshipData(championship, fetchedAt),
+        ),
+      );
+  }
+
+  private fetchChampionshipData(championship: Championship, fetchedAt: Date): Observable<LoadedSnapshot> {
+    return forkJoin({
+      stages: this.stages.fetchByChampionship(championship.id),
+      drivers: this.drivers.fetchByChampionship(championship.id),
+      results: this.results.fetchByChampionship(championship.id),
+      entries: this.entries.fetchByChampionship(championship.id).pipe(catchError(() => of(null))),
+    }).pipe(map((fetched) => snapshotOf(championship, fetchedAt, fetched)));
   }
 }
