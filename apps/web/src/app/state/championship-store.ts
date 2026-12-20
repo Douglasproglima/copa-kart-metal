@@ -5,11 +5,13 @@ import { forkJoin, map, Observable, of, Subscription, switchMap } from 'rxjs';
 import { Championship, ChampionshipService } from '../data/championship.service';
 import { DriverService } from '../data/driver.service';
 import { RaceResultService } from '../data/race-result.service';
+import { StageEntry, StageEntryService } from '../data/stage-entry.service';
 import { Stage, StageService } from '../data/stage.service';
 import { toStandingsInput, type ChampionshipData } from './standings-input';
 
 export interface ChampionshipSnapshot extends ChampionshipData {
   readonly championship: Championship | null;
+  readonly entries: readonly StageEntry[];
 }
 
 export type LoadError = 'network' | 'paused' | 'server';
@@ -49,6 +51,7 @@ export class ChampionshipStore {
   private readonly drivers = inject(DriverService);
   private readonly stages = inject(StageService);
   private readonly results = inject(RaceResultService);
+  private readonly entries = inject(StageEntryService);
 
   private readonly currentState = signal<ChampionshipState>(LOADING);
   private loading: Subscription | undefined;
@@ -103,7 +106,7 @@ export class ChampionshipStore {
         const championship = current.data;
         if (championship === null) {
           return of({
-            snapshot: { championship, stages: [], drivers: [], results: [] },
+            snapshot: { championship, stages: [], drivers: [], results: [], entries: [] },
             updatedAt: current.fetchedAt,
           });
         }
@@ -111,10 +114,23 @@ export class ChampionshipStore {
           stages: this.stages.fetchByChampionship(championship.id),
           drivers: this.drivers.fetchByChampionship(championship.id),
           results: this.results.fetchByChampionship(championship.id),
+          entries: this.entries.fetchByChampionship(championship.id),
         }).pipe(
-          map(({ stages, drivers, results }) => ({
-            snapshot: { championship, stages: stages.data, drivers: drivers.data, results: results.data },
-            updatedAt: oldest([current.fetchedAt, stages.fetchedAt, drivers.fetchedAt, results.fetchedAt]),
+          map(({ stages, drivers, results, entries }) => ({
+            snapshot: {
+              championship,
+              stages: stages.data,
+              drivers: drivers.data,
+              results: results.data,
+              entries: entries.data,
+            },
+            updatedAt: oldest([
+              current.fetchedAt,
+              stages.fetchedAt,
+              drivers.fetchedAt,
+              results.fetchedAt,
+              entries.fetchedAt,
+            ]),
           })),
         );
       }),

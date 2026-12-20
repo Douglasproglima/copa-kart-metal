@@ -3,7 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChampionshipSnapshot, ChampionshipState, ChampionshipStore } from '../../state/championship-store';
 import { Etapas } from './etapas';
 
-const readySnapshot = (stages: ChampionshipSnapshot['stages']): ChampionshipState => ({
+const readySnapshot = (
+  stages: ChampionshipSnapshot['stages'],
+  entries: ChampionshipSnapshot['entries'] = [],
+): ChampionshipState => ({
   status: 'ready',
   updatedAt: new Date(),
   snapshot: {
@@ -21,6 +24,7 @@ const readySnapshot = (stages: ChampionshipSnapshot['stages']): ChampionshipStat
         kartNumber: null,
       },
     ],
+    entries,
   },
 });
 
@@ -90,7 +94,7 @@ describe('Etapas', () => {
     await show({
       status: 'ready',
       updatedAt: new Date(),
-      snapshot: { championship: null, stages: [], drivers: [], results: [] },
+      snapshot: { championship: null, stages: [], drivers: [], results: [], entries: [] },
     });
     expect(text()).toContain('Sem campeonato por aqui');
   });
@@ -120,5 +124,22 @@ describe('Etapas', () => {
     expect(cards[2]).toContain('Próxima corrida');
     expect(cards[3]).toContain('Data a definir');
     expect(cards[4]).toContain('Peso 2,0x');
+  });
+
+  it('shows the confirmed drivers only on the card of the next stage', async () => {
+    nextStage.set({ id: 101 });
+    const confirmedAt = new Date('2027-01-16T00:00:00Z');
+    await show(
+      readySnapshot(
+        [stage(1, { status: 'finished' }), stage(2)],
+        [
+          { stageId: 100, driverId: 1, confirmed: true, updatedAt: confirmedAt },
+          { stageId: 101, driverId: 1, confirmed: true, updatedAt: confirmedAt },
+        ],
+      ),
+    );
+    const cards = [...element().querySelectorAll('ckm-stage-card')];
+    expect(cards[0]?.textContent).not.toContain('confirmado');
+    expect(cards[1]?.textContent.replace(/\s+/g, ' ')).toContain('1 piloto confirmado');
   });
 });

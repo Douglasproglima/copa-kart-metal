@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { APP_TITLE } from '../../layout/page-title.strategy';
 import { ChampionshipStore } from '../../state/championship-store';
+import { confirmedDriversOf } from '../../state/confirmed-drivers';
 import { Countdown } from '../../ui/countdown/countdown';
 import { DiscardBadge } from '../../ui/discard-badge/discard-badge';
 import { EmptyState } from '../../ui/empty-state/empty-state';
@@ -36,8 +37,10 @@ export class Inicio {
     if (stage === undefined) {
       return null;
     }
+    const state = this.store.state();
+    const confirmed = state.status === 'ready' ? confirmedDriversOf(stage.id, state.snapshot) : null;
     return {
-      card: toStageCardView(stage, { isNext: true, winnerNickname: null }),
+      card: toStageCardView(stage, { isNext: true, winnerNickname: null, confirmed }),
       startsAt: stage.startsAt,
     };
   });

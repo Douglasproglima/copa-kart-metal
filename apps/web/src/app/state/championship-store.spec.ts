@@ -50,6 +50,10 @@ const RESULT_ROWS = [
     kart_number: null,
   },
 ];
+const ENTRY_ROWS = [
+  { stage_id: 21, driver_id: 1, confirmed: true, updated_at: '2026-12-19T18:00:00+00:00' },
+  { stage_id: 21, driver_id: 2, confirmed: false, updated_at: '2026-12-19T19:00:00+00:00' },
+];
 
 describe('ChampionshipStore', () => {
   let http: HttpTestingController;
@@ -65,6 +69,7 @@ describe('ChampionshipStore', () => {
     flushTable('stages', STAGE_ROWS, date);
     flushTable('drivers', DRIVER_ROWS, date);
     flushTable('race_results', RESULT_ROWS, date);
+    flushTable('stage_entries', ENTRY_ROWS, date);
   }
 
   beforeEach(() => {
@@ -90,10 +95,10 @@ describe('ChampionshipStore', () => {
       http
         .match((candidate) => candidate.url.includes('/rest/v1/'))
         .map((request) => request.request.params.get('championship_id')),
-    ).toEqual(['eq.2', 'eq.2', 'eq.2']);
+    ).toEqual(['eq.2', 'eq.2', 'eq.2', 'eq.2']);
   });
 
-  it('becomes ready with the data of the four resources and computes the standings', () => {
+  it('becomes ready with the data of the five resources and computes the standings', () => {
     store.load();
     flushAllTables();
     const state = store.state();
@@ -105,12 +110,13 @@ describe('ChampionshipStore', () => {
     ]);
   });
 
-  it('dates the data by the oldest Date header of the four responses', () => {
+  it('dates the data by the oldest Date header of the five responses', () => {
     store.load();
     flushTable('championships', [CHAMPIONSHIP_ROW], 'Sat, 19 Dec 2026 21:00:00 GMT');
     flushTable('stages', STAGE_ROWS, 'Sat, 19 Dec 2026 20:00:00 GMT');
     flushTable('drivers', DRIVER_ROWS, 'Sat, 19 Dec 2026 21:30:00 GMT');
     flushTable('race_results', RESULT_ROWS, 'Sat, 19 Dec 2026 21:10:00 GMT');
+    flushTable('stage_entries', ENTRY_ROWS, 'Sat, 19 Dec 2026 21:20:00 GMT');
     const state = store.state();
     expect(state.status === 'ready' && state.updatedAt.toISOString()).toBe('2026-12-19T20:00:00.000Z');
   });
@@ -121,6 +127,7 @@ describe('ChampionshipStore', () => {
     flushTable('stages', []);
     flushTable('drivers', DRIVER_ROWS);
     flushTable('race_results', []);
+    flushTable('stage_entries', []);
     expect(store.standings()?.rows.map((row) => row.total)).toEqual([0, 0]);
     expect(store.standings()?.discardActive).toBe(false);
   });
@@ -207,6 +214,7 @@ describe('ChampionshipStore', () => {
     ]);
     flushTable('drivers', DRIVER_ROWS);
     flushTable('race_results', RESULT_ROWS);
+    flushTable('stage_entries', []);
     expect(store.nextStage()?.stageNumber).toBe(2);
   });
 
@@ -215,5 +223,27 @@ describe('ChampionshipStore', () => {
     store.load();
     flushAllTables();
     expect(store.nextStage()).toBeNull();
+  });
+
+  it('keeps the entries of the stages, with the unchecked driver, in the snapshot', () => {
+    store.load();
+    flushAllTables();
+    const state = store.state();
+    expect(state.status === 'ready' && state.snapshot.entries).toEqual([
+      { stageId: 21, driverId: 1, confirmed: true, updatedAt: new Date('2026-12-19T18:00:00Z') },
+      { stageId: 21, driverId: 2, confirmed: false, updatedAt: new Date('2026-12-19T19:00:00Z') },
+    ]);
+  });
+
+  it('reports an error when the entries cannot be read, instead of showing a list without them', () => {
+    store.load();
+    flushTable('championships', [CHAMPIONSHIP_ROW]);
+    flushTable('stages', STAGE_ROWS);
+    flushTable('drivers', DRIVER_ROWS);
+    flushTable('race_results', RESULT_ROWS);
+    http
+      .expectOne((candidate) => candidate.url.endsWith('/rest/v1/stage_entries'))
+      .flush('error', { status: 500, statusText: 'Error' });
+    expect(store.state()).toEqual({ status: 'error', error: 'server' });
   });
 });

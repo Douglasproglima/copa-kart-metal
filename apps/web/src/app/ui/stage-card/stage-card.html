@@ -18,4 +18,28 @@
     [cancelled]="stage().status === 'cancelled'"
   />
   <div class="card__extra"><ng-content /></div>
+  @if (stage().confirmed; as confirmed) {
+    <section class="confirmed">
+      <button
+        type="button"
+        class="confirmed__toggle"
+        [attr.aria-expanded]="listOpen()"
+        [attr.aria-controls]="confirmedListId()"
+        (click)="toggleList()"
+      >
+        <span
+          ><span class="confirmed__count ckm-num">{{ confirmedCount() }}</span> {{ confirmedLabel() }}</span
+        >
+        <span class="confirmed__arrow" aria-hidden="true">{{ listOpen() ? '▲' : '▼' }}</span>
+      </button>
+      <div [id]="confirmedListId()" [hidden]="!listOpen()">
+        <ul class="confirmed__list">
+          @for (nickname of confirmed.nicknames; track nickname) {
+            <li>{{ nickname }}</li>
+          }
+        </ul>
+        <p class="confirmed__note">Lista sujeita a alteração. Atualizada em {{ confirmedUpdatedAt() }}.</p>
+      </div>
+    </section>
+  }
 </article>
