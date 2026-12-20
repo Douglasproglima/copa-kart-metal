@@ -1,9 +1,9 @@
 :root {
-  --ckm-bg-canvas: #121417;
-  --ckm-bg-surface: #1e2228;
-  --ckm-bg-elevated: #2a2e34;
+  --ckm-bg-canvas: #0a0b0d;
+  --ckm-bg-surface: #20252c;
+  --ckm-bg-elevated: #2e343c;
 
-  --ckm-border-steel: #3a3f45;
+  --ckm-border-steel: #4a5058;
   --ckm-border-rivet: #525860;
   --ckm-border-input: #6b7280;
   --ckm-border-glow: var(--ckm-primary);
@@ -15,8 +15,8 @@
   --ckm-accent: #ffb020;
   --ckm-on-accent: #121417;
 
-  --ckm-text-primary: #e6e8eb;
-  --ckm-text-secondary: #a0a6ae;
+  --ckm-text-primary: #f4f6f8;
+  --ckm-text-secondary: #b8bec6;
   --ckm-text-muted: #8b929b;
 
   --ckm-success: #22c55e;
@@ -53,7 +53,8 @@
   --ckm-radius-md: 8px;
   --ckm-radius-full: 9999px;
 
-  --ckm-shadow-steel-card: 0 4px 20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --ckm-shadow-steel-card:
+    0 10px 28px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   --ckm-shadow-fire-glow: 0 0 16px rgba(255, 90, 31, 0.45);
 
   --ckm-focus-ring-color: var(--ckm-accent);
@@ -89,7 +90,25 @@
   --ckm-safe-top: env(safe-area-inset-top, 0px);
   --ckm-safe-bottom: env(safe-area-inset-bottom, 0px);
 
-  --ckm-bg-checkered: repeating-conic-gradient(#171a1f 0% 25%, #121417 0% 50%) 50% / 24px 24px;
+  --ckm-bg-checkered: repeating-conic-gradient(#121418 0% 25%, #0a0b0d 0% 50%) 50% / 24px 24px;
+
+  --ckm-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ckm-slide-distance: 24px;
+  --ckm-slide-leave-duration: 180ms;
+  --ckm-slide-enter-duration: 220ms;
+  --ckm-card-enter-duration: 380ms;
+  --ckm-card-enter-step: 70ms;
+  --ckm-card-enter-delay: 60ms;
+  --ckm-card-enter-depth: 22px;
+  --ckm-card-enter-tilt: 12deg;
+  --ckm-card-enter-perspective: 800px;
+  --ckm-row-enter-duration: 280ms;
+  --ckm-row-enter-step: 45ms;
+  --ckm-row-enter-distance: 14px;
+  --ckm-tab-slide-duration: 200ms;
+  --ckm-tilt-press-duration: 90ms;
+  --ckm-tilt-release-duration: 160ms;
+  --ckm-tilt-perspective: 600px;
 
   --ckm-splash-perspective: 60rem;
   --ckm-splash-tilt-x: 8deg;
