@@ -38,7 +38,8 @@ edição.
 O app tem quatro telas, na barra inferior:
 
 - **Início:** a próxima corrida, com o peso e a contagem regressiva.
-- **Classificação:** a classificação geral, com o descarte aplicado, e o resultado de cada etapa.
+- **Classificação:** a classificação geral, com o descarte aplicado, e o resultado de cada etapa. Tocar num piloto abre, na
+  própria lista, a posição, os pontos e os bônus dele em cada etapa, com a etapa descartada riscada.
 - **Etapas:** a lista das etapas do campeonato, com data, peso e situação.
 - **Regras:** os pontos por posição e o regulamento.
 

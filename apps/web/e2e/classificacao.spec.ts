@@ -1,6 +1,11 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { computeStandings, type RaceResultInput, type StandingsInput } from '@copa-kart-metal/shared';
+import {
+  computeStandings,
+  describeStageScore,
+  type RaceResultInput,
+  type StandingsInput,
+} from '@copa-kart-metal/shared';
 import { anyApikey, localSupabaseRestUrl } from './support/supabase-rest';
 import { expectNoHorizontalScroll } from './support/horizontal-scroll';
 
@@ -117,6 +122,22 @@ test.describe('tela Classificação', () => {
     await page.locator('ckm-ranking-row button').first().click();
     await expect(page.locator('.stage-points li').first()).toContainText('Etapa 1');
     await expect(page.locator('ckm-ranking-row button').first()).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  test('writes each stage of the leader with the position and the points of computeStandings, striking the discarded one', async ({
+    page,
+    request,
+  }) => {
+    const [leader] = computeStandings(await seedStandingsInput(request)).rows;
+    await page.locator('ckm-ranking-row button').first().click();
+    const lines = page.locator('ckm-ranking-row').first().locator('.stage-points__line');
+    await expect(lines).toHaveCount(leader.stageScores.length);
+    for (const [index, score] of leader.stageScores.entries()) {
+      await expect(lines.nth(index).locator('.stage-points__text')).toHaveText(describeStageScore(score));
+      await expect(lines.nth(index)).toHaveClass(
+        score.discarded ? /stage-points__discarded/ : /^(?!.*stage-points__discarded)/,
+      );
+    }
   });
 
   test('shows the result of a stage on the Por etapa tab, with who did not complete', async ({ page }) => {

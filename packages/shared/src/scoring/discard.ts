@@ -1,6 +1,5 @@
 import { DISCARDED_STAGES_PER_DRIVER, MINIMUM_FINISHED_STAGES_FOR_DISCARD } from './constants';
-import type { ScoredStage } from './stage-score';
-import type { StageInput } from './types';
+import type { ScoredStage, StageInput } from './types';
 
 export function isDiscardActive(finishedStages: readonly StageInput[]): boolean {
   const discardable = finishedStages.filter((stage) => !stage.isFinal);

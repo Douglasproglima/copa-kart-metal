@@ -176,6 +176,43 @@ describe('Classificacao', () => {
     expect(root.querySelector('.stage-points')).toBeNull();
   });
 
+  async function openDetailOf(rowIndex: number, input: StandingsInput = INPUT): Promise<string[]> {
+    const root = await open(readyState({ id: 2 }, [...FINISHED_STAGES, NEXT_STAGE]), input, NEXT_STAGE);
+    root.querySelectorAll<HTMLButtonElement>('ckm-ranking-row button')[rowIndex].click();
+    await fixture.whenStable();
+    return Array.from(root.querySelectorAll('.stage-points__line')).map((line) =>
+      Array.from(line.children, (part) => part.textContent.trim()).join(' '),
+    );
+  }
+
+  it('writes each stage of a driver with the position and the points, the bonus and the discarded stage', async () => {
+    const lines = await openDetailOf(0);
+    expect(lines).toEqual(['Etapa 1 · 2º · 40 pts Pole +2 (descartada)', 'Etapa 2 · 1º · 44 pts Volta + rápida +2']);
+  });
+
+  it('strikes through the discarded stage and not the other one', async () => {
+    const root = await open(readyState({ id: 2 }, [...FINISHED_STAGES, NEXT_STAGE]), INPUT, NEXT_STAGE);
+    root.querySelector<HTMLButtonElement>('ckm-ranking-row button')?.click();
+    await fixture.whenStable();
+    const struck = Array.from(root.querySelectorAll('.stage-points__discarded')).map((line) => line.textContent);
+    expect(struck).toHaveLength(1);
+    expect(struck[0]).toContain('Etapa 1');
+  });
+
+  it('says "Não completou" for the stage a driver ran and did not complete', async () => {
+    const lines = await openDetailOf(2);
+    expect(lines).toContain('Etapa 1 · Não completou · 0 pts (descartada)');
+  });
+
+  it('says "Faltou" for the stage in which the driver has no result', async () => {
+    const withoutCaioInStage2: StandingsInput = {
+      ...INPUT,
+      results: INPUT.results.filter((result) => !(result.driverId === '3' && result.stageId === '11')),
+    };
+    const lines = await openDetailOf(2, withoutCaioInStage2);
+    expect(lines.some((line) => line.startsWith('Etapa 2 · Faltou · 0 pts'))).toBe(true);
+  });
+
   it('shows the result of the chosen stage on the by-stage tab, with "Não completou"', async () => {
     const root = await openReady();
     root.querySelector<HTMLButtonElement>('#tab-by-stage')?.click();
