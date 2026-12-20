@@ -2,7 +2,7 @@ name: Keep-alive
 
 on:
   schedule:
-    - cron: '17 9 * * *'
+    - cron: '43 */12 * * *'
   workflow_dispatch:
 
 permissions: {}
