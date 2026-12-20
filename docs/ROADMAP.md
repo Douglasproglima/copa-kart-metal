@@ -72,14 +72,14 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [ ] U11 · O brasão da abertura bem maior, com a imagem refeita para o tamanho novo (DD-060). Protótipo:
   https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR · Desenvolvedor
 - [x] T2.9 · Os pilotos confirmados da próxima etapa, sujeitos a alteração (DD-061) · Desenvolvedor · #104 · 19/12/2026
-- [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
+- [x] Release `v1.0.0`, com o ok do dono · Orquestrador · #109 · 20/12/2026
 
 ## Fase 3: a primeira etapa de verdade (16/01/2027)
 
 Plano: `docs/plano/fase-3-primeira-etapa.md`.
 
 - [x] Plano da Fase 3 · Planejador · #20 · 19/12/2026
-- [ ] T3.1 · O cadastro de 2027 na produção · dono
+- [x] T3.1 · O cadastro de 2027 na produção, com os 28 confirmados da Etapa 1 · dono · v1.0.0 · 20/12/2026
 - [ ] T3.2 · O ensaio no banco local, com a folha de exemplo · dono e Orquestrador
 - [ ] T3.3 · A divulgação no grupo · dono
 - [ ] T3.4 · O dia da corrida: lançar o resultado da Etapa 1 · dono

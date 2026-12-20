@@ -1,24 +1,21 @@
 # Estado do projeto
 
-Atualizado em 20/12/2026 pelo Orquestrador, depois da PR #105.
+Atualizado em 20/12/2026 pelo Orquestrador, depois da release `v1.0.0`.
 
 Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é só um atalho.
 
 ## Agora
 
-- **Fase atual:** Fase 0 e Fase 1 fechadas. Fase 2 com as quatro telas, a abertura animada, o roteiro nos celulares, os
-  ajustes da auditoria de UX (U1, U4, U7 e A3) e a lista de confirmados (T2.9) feitos. Faltam o brasão maior (U11) e
-  o teste instável do axe. A meta do dono é a v1.0 antes de
-  10/01/2027.
-- **No ar:** o app da v0.2.0, com o casco e as quatro abas, ainda sem ler o banco. O endereço é
-  https://douglasproglima.github.io/copa-kart-metal/.
-- **Banco de produção:** o esquema está aplicado (run 50540925563), e o campeonato de 2027 está cadastrado: 28 pilotos
-  só com o apelido e as 7 etapas, com a Etapa 1 em 16/01/2027 às 18:00 (T3.1, falta o app publicado mostrar). O keep-alive
-  lê a produção uma vez por dia (#35).
-- **Última release:** `v0.2.1`, no commit 53d1edf da `main`. É a v0.2.0 (#51) mais três hotfixes, com o ok do dono:
-  o TLS do banco de sombra (#55), a saída do CLI fora do modo agente (#57), e a função `rls_auto_enable()` com o event
-  trigger `ensure_rls`, que a produção já tinha e que entraram por migration com a entrada `repair_applied` (#63,
-  DD-051). A #64 levou os três para a `develop`.
+- **Fase atual:** Fase 2 fechada com a `v1.0.0`. Fase 3 em andamento: a primeira etapa de verdade, em 16/01/2027 às
+  18:00. A `v1.0.1` leva o brasão maior (U11) e a correção do teste instável do axe.
+- **No ar:** a `v1.0.0`, em https://douglasproglima.github.io/copa-kart-metal/. O app lê o campeonato de 2027, com
+  as quatro telas, a abertura animada e a lista de confirmados.
+- **Banco de produção:** o esquema com a `stage_entries`, aplicado pela release (run 50574446320, com o clique do dono).
+  O campeonato de 2027 tem 30 pilotos só com o apelido, as 7 etapas, com a Etapa 1 em 16/01/2027 às 18:00, e os 28
+  confirmados da Etapa 1. O keep-alive lê a produção uma vez por dia (#35).
+- **Última release:** `v1.0.0`, no merge commit b7c741e da `main` (#109). A PR saiu da branch `release/v1.0.0`, com um
+  merge da `main` que resolveu o conflito do `docs/plano/deploy.md` e ficou com a árvore da `develop`. A `v0.2.1` está
+  no 53d1edf.
 - **Site de divulgação:** no ar em https://douglasproglima.github.io/copa-kart-metal-site/ (DD-055), com a `main`
   protegida pelo ruleset 30013909 e o check `check`.
 - **Fechamento obrigatório (DD-058):** a skill `/fechar-tarefa`, o hook que nega o `gh pr create` sem a seção
@@ -42,16 +39,16 @@ Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é s
 
 | Tarefa | Sessão | PR |
 |---|---|---|
-| O teste instável do axe da Classificação, aba Por etapa, no iPhone | Auxiliar | a abrir |
-| U11, o brasão maior na abertura (DD-060) | Auxiliar | a abrir |
+| U11, o brasão maior na abertura, com 75% da largura (DD-060) | Auxiliar | a abrir |
+| O teste instável do axe da Classificação, aba Por etapa, no iPhone | Desenvolvedor | a abrir |
+| Os prints da v1.0 no site de divulgação | Site | a abrir |
+| A marca da T1.4, depois do keep-alive agendado, e o `serve-pages` só com GET e HEAD | DevOps | a abrir |
 
-## O caminho até a v1.0
+## O caminho até a v1.0.1
 
-1. O teste instável e o U11.
-2. Uma beta com os dados reais de 2027, pelo túnel da DevOps, no Android do dono.
-3. Release `v1.0.0`, com o ok do dono. A release leva a migration da `stage_entries` (T2.9): criação de tabela, sem
-   dump, com o clique do dono no Environment `supabase-production`.
-4. Depois: a T3.1 fecha quando o app publicado mostrar a Etapa 1, e o site troca os prints pelos da v1.0.
+1. O U11 e o teste instável.
+2. Uma beta no Android do dono, com os dados reais.
+3. Release `v1.0.1`, com o ok do dono.
 
 ## Bloqueios
 
@@ -59,8 +56,8 @@ Nenhum.
 
 ## O que espera o dono
 
-- Testar a beta nova no Android.
-- O ok da release `v1.0.0` e o clique no Environment `supabase-production`.
+- Testar a beta da `v1.0.1` no Android, quando o U11 entrar.
+- Marcar no painel os dois confirmados que faltam na Etapa 1, quando o grupo fechar.
 - Até 11/01/2027: o horário da tomada de tempo e a volta mais rápida do DC (Fase 3, "A confirmar").
 
 ## Decisões recentes do dono
