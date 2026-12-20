@@ -15,5 +15,7 @@ export * from './format/plural';
 export * from './format/weight';
 export * from './format/stage-result';
 export * from './format/sao-paulo-time';
+export * from './stages/championship-over';
 export * from './stages/confirmed-drivers';
 export * from './stages/last-finished-stage';
+export * from './stages/podium';

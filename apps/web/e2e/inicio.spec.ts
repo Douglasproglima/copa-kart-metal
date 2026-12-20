@@ -238,6 +238,51 @@ test.describe('tela Início, com dados fabricados', () => {
     await expect(page.locator('.podium__after')).toHaveCount(0);
   });
 
+  test('names the podium "Campeões do campeonato" when the Final was cancelled, with "O campeonato terminou"', async ({
+    page,
+  }) => {
+    const finalCancelled = { ...finalRow(2, '2099-04-24T21:00:00+00:00'), status: 'cancelled' };
+    await serveStages(page, [stageRow(1, 'finished', null), finalCancelled], podiumLists);
+    await page.goto('inicio');
+    await expect(page.locator('.podium h2')).toHaveText('Campeões do campeonato');
+    await expect(page.locator('.next h2')).toHaveText('O campeonato terminou');
+    await expect(page.locator('.podium__after')).toHaveCount(0);
+  });
+
+  test('names the podium "Campeões do campeonato" at the end of a championship with no Final', async ({ page }) => {
+    await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'finished', null)], podiumLists);
+    await page.goto('inicio');
+    await expect(page.locator('.podium h2')).toHaveText('Campeões do campeonato');
+    await expect(page.locator('.podium__after')).toHaveCount(0);
+  });
+
+  test('draws one step per position, with the names that tie stacked and the "empate" tag, inside 320px', async ({
+    page,
+  }) => {
+    const names = ['Maximiliano-Alexandrino', 'Bartolomeu-Desembargador', 'Cristovao-Montenegrino'];
+    await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'upcoming', '2099-04-24T21:00:00+00:00')], {
+      drivers: names.map((nickname, index) => ({
+        id: index + 1,
+        nickname,
+        first_name: null,
+        photo_path: null,
+        draw_order: null,
+      })),
+      race_results: [resultOf(1, 1), resultOf(2, 1), resultOf(3, 3)],
+    });
+    await page.setViewportSize(narrowestViewport);
+    await page.goto('inicio');
+    await expect(page.locator('.podium__step--1 .podium__name')).toHaveText([
+      'Bartolomeu-Desembargador',
+      'Maximiliano-Alexandrino',
+    ]);
+    await expect(page.locator('.podium__step--1 .podium__tie')).toHaveText('empate');
+    await expect(page.locator('.podium__step--2')).toHaveCount(0);
+    await expect(page.locator('.podium__step--3 .podium__name')).toHaveText('Cristovao-Montenegrino');
+    await expect(page.locator('.podium__tie')).toHaveCount(1);
+    await expectNoHorizontalScroll(page);
+  });
+
   test('does not show the podium before the first stage is finished', async ({ page }) => {
     await serveStages(page, [stageRow(1, 'upcoming', '2099-04-24T21:00:00+00:00')]);
     await page.goto('inicio');

@@ -293,7 +293,7 @@ describe('Inicio', () => {
       expect(steps(root)).toEqual(['Ana 58 pts 1º', 'Beto 51 pts 2º', 'Caio 47 pts 3º']);
     });
 
-    describe('around the Final', () => {
+    describe('when the championship is over', () => {
       const final = (status: StoreStage['status']): StoreStage => ({
         ...FINISHED_2,
         id: 3,
@@ -305,29 +305,27 @@ describe('Inicio', () => {
       const heading = (root: HTMLElement) => podium(root)?.querySelector('h2')?.textContent;
       const subtitle = (root: HTMLElement) => podium(root)?.querySelector('.podium__after');
 
-      it('before the Final, says "Pódio até agora" and after which stage it is', async () => {
+      it('while a stage is still ahead, says "Pódio até agora" and after which stage it is', async () => {
         const root = await open(ready([FINISHED, FINISHED_2, final('upcoming')]), null, { rows });
         expect(heading(root)).toBe('Pódio até agora');
         expect(subtitle(root)?.textContent).toBe('Depois da Etapa 2');
       });
 
-      it('with the Final finished, says "Campeões do campeonato" and drops the subtitle, with nothing in its place', async () => {
-        const root = await open(ready([FINISHED, FINISHED_2, final('finished')]), null, { rows });
+      it.each([
+        ['with the Final finished', () => [FINISHED, FINISHED_2, final('finished')]],
+        ['with the Final cancelled', () => [FINISHED, FINISHED_2, final('cancelled')]],
+        ['with no Final in the championship', () => [FINISHED, FINISHED_2]],
+      ])('%s, says "Campeões do campeonato" and drops the subtitle, with nothing in its place', async (_, stages) => {
+        const root = await open(ready(stages()), null, { rows });
         expect(heading(root)).toBe('Campeões do campeonato');
         expect(subtitle(root)).toBeNull();
         expect(podium(root)?.textContent).not.toContain('Depois da');
       });
 
-      it('with the Final cancelled, keeps "Pódio até agora" and the subtitle', async () => {
+      it('says "O campeonato terminou" and "Campeões do campeonato" together, never "até agora"', async () => {
         const root = await open(ready([FINISHED, FINISHED_2, final('cancelled')]), null, { rows });
-        expect(heading(root)).toBe('Pódio até agora');
-        expect(subtitle(root)?.textContent).toBe('Depois da Etapa 2');
-      });
-
-      it('with no Final in the championship, keeps "Pódio até agora" and the subtitle', async () => {
-        const root = await open(ready([FINISHED, FINISHED_2]), null, { rows });
-        expect(heading(root)).toBe('Pódio até agora');
-        expect(subtitle(root)?.textContent).toBe('Depois da Etapa 2');
+        expect(root.querySelector('.next h2')?.textContent).toBe('O campeonato terminou');
+        expect(root.textContent).not.toContain('até agora');
       });
     });
 
@@ -352,10 +350,66 @@ describe('Inicio', () => {
       expect(podium(root)).toBeNull();
     });
 
-    it('keeps the position the standings gives to drivers who tie, with the same number', async () => {
-      const tied = [row(1, 'Ana', 58), row(2, 'Beto', 51), row(2, 'Caio', 51), row(4, 'Duda', 40)];
-      const root = await open(ready([FINISHED, NEXT]), NEXT, { rows: tied });
-      expect(steps(root)).toEqual(['Ana 58 pts 1º', 'Beto 51 pts 2º', 'Caio 51 pts 2º']);
+    describe('with a tie', () => {
+      const stepAt = (root: HTMLElement, position: number) => root.querySelector(`.podium__step--${String(position)}`);
+      const namesAt = (root: HTMLElement, position: number) =>
+        [...(stepAt(root, position)?.querySelectorAll('.podium__name') ?? [])].map((name) => name.textContent);
+      const positionsShown = (root: HTMLElement) =>
+        [...root.querySelectorAll('.podium__step')].map((step) => /--(\d)/.exec(step.className)?.[1]);
+      const openWith = (tied: PodiumRow[]) => open(ready([FINISHED, NEXT]), NEXT, { rows: tied });
+
+      it('puts the drivers who tie on one step, one name per line, in alphabetical order, with the points once', async () => {
+        const root = await openWith([row(1, 'Ana', 58), row(2, 'Caio', 51), row(2, 'Beto', 51), row(4, 'Duda', 40)]);
+        expect(namesAt(root, 2)).toEqual(['Beto', 'Caio']);
+        expect(stepAt(root, 2)?.querySelectorAll('.podium__points')).toHaveLength(1);
+        expect(steps(root)).toEqual(['Ana 58 pts 1º', 'Beto Caio 51 pts empate 2º']);
+      });
+
+      it('shows the "empate" tag only on a step with two names or more', async () => {
+        const root = await openWith([row(1, 'Ana', 58), row(2, 'Beto', 51), row(2, 'Caio', 51)]);
+        expect(root.querySelectorAll('.podium__tie')).toHaveLength(1);
+        expect(stepAt(root, 1)?.querySelector('.podium__tie')).toBeNull();
+        expect(stepAt(root, 2)?.querySelector('.podium__tie')?.textContent).toBe('empate');
+      });
+
+      it('leaves the 2nd step out when two drivers tie for 1st (1-1-3)', async () => {
+        const root = await openWith([row(1, 'Ana', 58), row(1, 'Beto', 58), row(3, 'Caio', 47)]);
+        expect(positionsShown(root)).toEqual(['1', '3']);
+      });
+
+      it('leaves the 3rd step out when two drivers tie for 2nd (1-2-2)', async () => {
+        const root = await openWith([row(1, 'Ana', 58), row(2, 'Beto', 51), row(2, 'Caio', 51)]);
+        expect(positionsShown(root)).toEqual(['1', '2']);
+      });
+
+      it('shows only the 1st step when everybody ties for 1st (1-1-1), with all the names', async () => {
+        const root = await openWith([row(1, 'Caio', 58), row(1, 'Ana', 58), row(1, 'Beto', 58)]);
+        expect(positionsShown(root)).toEqual(['1']);
+        expect(namesAt(root, 1)).toEqual(['Ana', 'Beto', 'Caio']);
+      });
+
+      it('keeps everybody who tied for 3rd and nobody from the 4th down (1-2-3-3-5)', async () => {
+        const root = await openWith([
+          row(1, 'Ana', 58),
+          row(2, 'Beto', 51),
+          row(3, 'Duda', 47),
+          row(3, 'Caio', 47),
+          row(5, 'Eva', 30),
+        ]);
+        expect(namesAt(root, 3)).toEqual(['Caio', 'Duda']);
+        expect(root.textContent).not.toContain('Eva');
+      });
+
+      it('does not limit the names on a step', async () => {
+        const many = Array.from({ length: 7 }, (_, index) => row(1, `Piloto ${String(index)}`, 58));
+        const root = await openWith(many);
+        expect(namesAt(root, 1)).toHaveLength(7);
+      });
+
+      it('does not change the title because of a tie', async () => {
+        const root = await openWith([row(1, 'Ana', 58), row(1, 'Beto', 58)]);
+        expect(podium(root)?.querySelector('h2')?.textContent).toBe('Pódio até agora');
+      });
     });
 
     it('shows only the drivers there are, when the championship has less than three', async () => {
