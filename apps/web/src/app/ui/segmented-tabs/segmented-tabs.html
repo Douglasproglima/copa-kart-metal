@@ -1,4 +1,11 @@
-<div class="tabs" role="tablist" [attr.aria-label]="label()">
+<div
+  class="tabs"
+  role="tablist"
+  [attr.aria-label]="label()"
+  [style.--ckm-tab-count]="tabs().length"
+  [style.--ckm-tab-index]="selectedIndex()"
+>
+  <span class="indicator" aria-hidden="true"></span>
   @for (tab of tabs(); track tab.id) {
     <button
       type="button"

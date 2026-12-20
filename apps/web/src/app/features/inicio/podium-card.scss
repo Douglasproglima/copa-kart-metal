@@ -188,22 +188,28 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .podium--playing {
+    --podium-wait: calc(min(var(--ckm-enter-index, 0), 8) * var(--ckm-card-enter-step) + var(--ckm-card-enter-delay));
+  }
+
   .podium--playing .podium__base {
     transform-origin: 50% 100%;
     animation: podium-rise 450ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+    animation-delay: var(--podium-wait);
   }
 
   .podium--playing .podium__step--2 .podium__base {
-    animation-delay: 150ms;
+    animation-delay: calc(var(--podium-wait) + 150ms);
   }
 
   .podium--playing .podium__step--1 .podium__base {
-    animation-delay: 300ms;
+    animation-delay: calc(var(--podium-wait) + 300ms);
   }
 
   .podium--playing .podium__names,
   .podium--playing .podium__points {
-    animation: podium-appear var(--ckm-duration-fast) var(--ckm-ease-out) 600ms both;
+    animation: podium-appear var(--ckm-duration-fast) var(--ckm-ease-out) both;
+    animation-delay: calc(var(--podium-wait) + 600ms);
   }
 }
 

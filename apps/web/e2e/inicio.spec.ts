@@ -390,7 +390,7 @@ test.describe('o pódio do Início com empate', () => {
     race_results: [result(1, 1, 1), result(1, 2, 2), result(2, 1, 1), result(2, 2, 2)],
     stage_entries: [],
   };
-  const elevatedBackground = 'rgb(42, 46, 52)';
+  const elevatedBackground = 'rgb(46, 52, 60)';
 
   test('writes the names of each step as a list, and puts a label behind each name that tied', async ({ page }) => {
     await serveTables(page, withATieForThird);
@@ -588,8 +588,28 @@ test.describe('o movimento do Início', () => {
       }),
     );
     expect(delays.map((step) => step.name.endsWith('podium-rise'))).toEqual([true, true, true]);
-    expect(delays.map((step) => step.delay)).toEqual(['0s', '0.15s', '0.3s']);
+    const seconds = delays.map((step) => Number.parseFloat(step.delay));
+    expect(seconds.map((delay) => Math.round((delay - seconds[0]) * 100) / 100)).toEqual([0, 0.15, 0.3]);
     expect(delays.map((step) => step.count)).toEqual(['1', '1', '1']);
+  });
+
+  test('waits for the card to come in before the steps rise, when the screen changes', async ({ page }) => {
+    await serveStages(page, inProgress, podiumLists);
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Etapas' }).click();
+    await expect(page).toHaveURL(/\/etapas$/);
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Início' }).click();
+    await expect(page).toHaveURL(/\/inicio$/);
+    const card = page.locator('.podium');
+    await expect(card).toHaveAttribute('data-enter', /\d+/);
+    await expect(card).toHaveClass(/podium--playing/);
+    const [cardDelay] = await computedOf(page, '.podium', 'animation-delay');
+    const [thirdDelay] = await computedOf(page, '.podium__step--3 .podium__base', 'animation-delay');
+    expect(cardDelay).not.toBe('0s');
+    expect(Number.parseFloat(thirdDelay)).toBeCloseTo(Number.parseFloat(cardDelay), 2);
+    const [firstDelay] = await computedOf(page, '.podium__step--1 .podium__base', 'animation-delay');
+    expect(Number.parseFloat(firstDelay)).toBeCloseTo(Number.parseFloat(cardDelay) + 0.3, 2);
   });
 
   test('does not fire fireworks on the "Pódio até agora"', async ({ page }) => {

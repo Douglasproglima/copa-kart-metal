@@ -3,3 +3,73 @@
 @use '@fontsource/oswald/latin-700.css' as oswald-700;
 @use '@fontsource/roboto-condensed/latin-400.css' as roboto-condensed-400;
 @use '@fontsource/roboto-condensed/latin-700.css' as roboto-condensed-700;
+
+ckm-app-header {
+  view-transition-name: ckm-header;
+}
+
+ckm-bottom-nav {
+  view-transition-name: ckm-nav;
+}
+
+.ckm-steel-card {
+  transition: transform var(--ckm-tilt-release-duration) ease-out;
+}
+
+.ckm-card-pressed {
+  transition-duration: var(--ckm-tilt-press-duration);
+}
+
+@keyframes ckm-card-in {
+  from {
+    opacity: 0;
+    transform: perspective(var(--ckm-card-enter-perspective)) translateY(var(--ckm-card-enter-depth))
+      rotateX(var(--ckm-card-enter-tilt)) scale(0.96);
+  }
+}
+
+@keyframes ckm-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--ckm-row-enter-distance)));
+  }
+}
+
+@keyframes ckm-screen-enter {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--ckm-slide-dir, 1) * var(--ckm-slide-distance)));
+  }
+}
+
+@keyframes ckm-screen-leave {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--ckm-slide-dir, 1) * var(--ckm-slide-distance) * -1));
+  }
+}
+
+::view-transition-group(*) {
+  animation: none;
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter] {
+    animation: ckm-card-in var(--ckm-card-enter-duration) var(--ckm-motion-ease) both;
+    animation-delay: calc(min(var(--ckm-enter-index, 0), 8) * var(--ckm-card-enter-step) + var(--ckm-card-enter-delay));
+  }
+
+  ::view-transition-old(root) {
+    animation: ckm-screen-leave var(--ckm-slide-leave-duration) ease-in both;
+  }
+
+  ::view-transition-new(root) {
+    animation: ckm-screen-enter var(--ckm-slide-enter-duration) var(--ckm-motion-ease) both;
+  }
+}
