@@ -18,9 +18,9 @@ describe('OfflineBanner', () => {
   it('tells the day and the hour of the data, in São Paulo time', async () => {
     fixture.componentRef.setInput('fetchedAt', new Date('2026-12-20T00:30:00Z'));
     await fixture.whenStable();
-    expect(text()).toContain('Sem internet. Mostrando os dados de');
+    expect(text()).toContain('Sem internet. Você está vendo os dados de');
     expect(text()).toContain('19/12');
-    expect(text()).toContain('21:30');
+    expect(text()).toContain('19/12, às 21:30');
   });
 
   describe('showing the copy of the data', () => {

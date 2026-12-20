@@ -37,7 +37,7 @@ edição.
 
 O app tem quatro telas, na barra inferior:
 
-- **Início:** o nome do campeonato, a próxima corrida, com o peso, a contagem regressiva e os pilotos confirmados, e, depois da primeira etapa concluída, o pódio até agora, com os três primeiros da classificação. Tocar em "N pilotos confirmados" abre a lista com o nome de cada piloto, e embaixo dela a hora da última mudança do admin.
+- **Início:** o nome do campeonato, a próxima corrida, com o peso, a contagem regressiva e os pilotos confirmados, e, depois da primeira etapa concluída, o pódio até agora, com os três primeiros da classificação, que depois da Final concluída vira "Campeões do campeonato". Tocar em "N pilotos confirmados" abre a lista com o nome de cada piloto, e embaixo dela a hora da última mudança do admin.
 - **Classificação:** a próxima corrida numa faixa de uma linha, a classificação geral, com o descarte aplicado e explicado em uma frase, com o link para as Regras, e o resultado de cada etapa, com o ouro, a prata e o bronze do pódio. A Geral diz de qual etapa são os bônus. Tocar num piloto abre, na
   própria lista, a posição, os pontos e os bônus dele em cada etapa, com a etapa descartada riscada.
 - **Etapas:** a lista das etapas do campeonato, com data, peso e situação. O card da próxima etapa tem a mesma lista de confirmados.
@@ -262,7 +262,7 @@ A lista que o piloto vê no card da próxima etapa vem da tabela `stage_entries`
 O app só mostra a lista da próxima etapa, a primeira `upcoming` com data.
 
 <p align="center">
-  <img src="docs/images/etapas-confirmados-390x844.png" alt="Card da próxima etapa na tela Etapas, com a lista dos 21 pilotos confirmados aberta e a linha Lista sujeita a alteração" width="360">
+  <img src="docs/images/etapas-confirmados-390x844.png" alt="Card da próxima etapa na tela Etapas, com a lista dos 21 pilotos confirmados aberta e a nota A lista pode mudar" width="360">
 </p>
 
 ### 7. Cancelar uma etapa

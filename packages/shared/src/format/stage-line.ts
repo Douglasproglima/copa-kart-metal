@@ -5,7 +5,7 @@ function resultOf(score: StageScore): string {
     case 'completed':
       return `${String(score.position)}º`;
     case 'not-completed':
-      return 'Não completou';
+      return 'Não terminou';
     case 'absent':
       return 'Faltou';
   }

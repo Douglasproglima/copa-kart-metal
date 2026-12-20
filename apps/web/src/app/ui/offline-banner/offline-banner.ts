@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-const dataMomentFormat = new Intl.DateTimeFormat('pt-BR', {
-  day: '2-digit',
-  month: '2-digit',
+const dataMomentTime = new Intl.DateTimeFormat('pt-BR', {
   hour: '2-digit',
   minute: '2-digit',
+  hourCycle: 'h23',
   timeZone: 'America/Sao_Paulo',
 });
 
@@ -20,6 +19,10 @@ const copyMomentTime = new Intl.DateTimeFormat('pt-BR', {
   hourCycle: 'h23',
   timeZone: 'America/Sao_Paulo',
 });
+
+function formatDataMoment(moment: Date): string {
+  return `${copyMomentDay.format(moment)}, às ${dataMomentTime.format(moment)}`;
+}
 
 function formatCopyMoment(moment: Date): string {
   const parts = copyMomentTime.formatToParts(moment);
@@ -43,6 +46,6 @@ export class OfflineBanner {
   });
   protected readonly dataMoment = computed(() => {
     const moment = this.fetchedAt();
-    return moment === null ? null : dataMomentFormat.format(moment);
+    return moment === null ? null : formatDataMoment(moment);
   });
 }

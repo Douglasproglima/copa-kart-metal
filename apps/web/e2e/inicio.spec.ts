@@ -146,7 +146,7 @@ test.describe('tela Início, com o seed', () => {
     await expect(items.first()).toHaveText('Ana Paula');
     await expect(page.locator('.confirmed__list')).not.toContainText('Piloto 18');
     await expect(page.locator('.confirmed__note')).toHaveText(
-      /^Lista sujeita a alteração\. Atualizada em \d{2}\/\d{2}, \d{1,2}h(\d{2})?\.$/,
+      /^A lista pode mudar\. Atualizada em \d{2}\/\d{2}, às \d{1,2}h(\d{2})?\.$/,
     );
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -210,6 +210,30 @@ test.describe('tela Início, com dados fabricados', () => {
     await expect(page.locator('.podium__name')).toHaveText(longNames);
     await expectNoHorizontalScroll(page);
     await page.screenshot({ path: testInfo.outputPath(`inicio-podio-320-${testInfo.project.name}.png`) });
+  });
+
+  const podiumLists = {
+    drivers: longNames.map((nickname, index) => ({
+      id: index + 1,
+      nickname,
+      first_name: null,
+      photo_path: null,
+      draw_order: null,
+    })),
+    race_results: longNames.map((_, index) => resultOf(index + 1, index + 1)),
+  };
+
+  test('names the podium "Pódio até agora" while the Final is not finished', async ({ page }) => {
+    await serveStages(page, [stageRow(1, 'finished', null), finalRow(2, '2099-04-24T21:00:00+00:00')], podiumLists);
+    await page.goto('inicio');
+    await expect(page.locator('.podium h2')).toHaveText('Pódio até agora');
+  });
+
+  test('names the podium "Campeões do campeonato" once the Final is finished', async ({ page }) => {
+    const finalFinished = { ...finalRow(2, '2099-04-24T21:00:00+00:00'), status: 'finished' };
+    await serveStages(page, [stageRow(1, 'finished', null), finalFinished], podiumLists);
+    await page.goto('inicio');
+    await expect(page.locator('.podium h2')).toHaveText('Campeões do campeonato');
   });
 
   test('does not show the podium before the first stage is finished', async ({ page }) => {

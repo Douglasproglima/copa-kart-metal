@@ -19,6 +19,11 @@ describe('InstallPrompt', () => {
     expect(element().textContent).not.toContain('Instalar');
   });
 
+  it('on Android invites the pilot to put the app on the home screen', async () => {
+    await render('android');
+    expect(element().textContent).toContain('Coloque o app na tela inicial do celular e abra com um toque.');
+  });
+
   it('on Android offers the install button and emits install', async () => {
     await render('android');
     let installs = 0;

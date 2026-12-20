@@ -31,7 +31,7 @@ const PODIUM_PLACES = ['gold', 'silver', 'bronze'] as const;
 const WITHOUT_DATE = 'Data a definir';
 
 const POLE_LABEL = `Pole +${String(POLE_BONUS)}`;
-const FASTEST_LAP_LABEL = `Volta + rápida +${String(FASTEST_LAP_BONUS)}`;
+const FASTEST_LAP_LABEL = `Volta mais rápida +${String(FASTEST_LAP_BONUS)}`;
 
 function lastFinishedStageNumber(input: StandingsInput): number | null {
   const numbers = input.stages.filter((stage) => stage.status === 'finished').map((stage) => stage.number);

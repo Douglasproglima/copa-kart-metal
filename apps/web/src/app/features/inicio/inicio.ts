@@ -11,6 +11,8 @@ import { Skeleton } from '../../ui/skeleton/skeleton';
 import { StageCard, toStageCardView } from '../../ui/stage-card/stage-card';
 
 const PODIUM_SIZE = 3;
+const PODIUM_HEADING = 'Pódio até agora';
+const CHAMPIONS_HEADING = 'Campeões do campeonato';
 
 @Component({
   selector: 'ckm-inicio',
@@ -57,7 +59,12 @@ export class Inicio {
     if (lastFinished === null || rows.length === 0) {
       return null;
     }
-    return { afterStageTitle: lastFinished.title, steps: rows.slice(0, PODIUM_SIZE) };
+    const finalFinished = finishedStages.some((stage) => stage.isFinal);
+    return {
+      heading: finalFinished ? CHAMPIONS_HEADING : PODIUM_HEADING,
+      afterStageTitle: lastFinished.title,
+      steps: rows.slice(0, PODIUM_SIZE),
+    };
   });
 
   protected readonly discardActive = computed(() => this.store.standings()?.discardActive ?? false);

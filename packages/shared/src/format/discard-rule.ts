@@ -12,12 +12,16 @@ function stagesCount(count: number): string {
   return count === 1 ? '1 etapa' : `${String(count)} etapas`;
 }
 
+export function describeDiscardedStages(discardedStages: number = DISCARDED_STAGES_PER_DRIVER): string {
+  return `${discardedSubject(discardedStages)} de cada piloto ${discardedVerb(discardedStages)}`;
+}
+
 export function describeDiscardRule(
   discardedStages: number = DISCARDED_STAGES_PER_DRIVER,
   minimumFinishedStages: number = MINIMUM_FINISHED_STAGES_FOR_DISCARD,
 ): string {
   return (
-    `${discardedSubject(discardedStages)} de cada piloto ${discardedVerb(discardedStages)} na soma. ` +
+    `${describeDiscardedStages(discardedStages)} na soma. ` +
     'Assim, quem faltou ou teve um dia ruim não fica para trás. A Final sempre conta. ' +
     `Isso vale depois de ${stagesCount(minimumFinishedStages)}.`
   );

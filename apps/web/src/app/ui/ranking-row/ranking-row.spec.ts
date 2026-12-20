@@ -67,10 +67,10 @@ describe('RankingRow', () => {
   });
 
   it('lists the bonuses of the last stage', async () => {
-    const root = await render({ bonuses: ['Pole +2', 'Volta + rápida +2'] });
+    const root = await render({ bonuses: ['Pole +2', 'Volta mais rápida +2'] });
     expect(Array.from(root.querySelectorAll('.bonus')).map((bonus) => bonus.textContent)).toEqual([
       'Pole +2',
-      'Volta + rápida +2',
+      'Volta mais rápida +2',
     ]);
   });
 

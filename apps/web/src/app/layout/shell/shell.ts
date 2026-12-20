@@ -62,7 +62,7 @@ export class Shell {
     const finishedNumbers = state.snapshot.stages
       .filter((stage) => stage.status === 'finished')
       .map((stage) => stage.stageNumber);
-    return finishedNumbers.length === 0 ? null : `Após a Etapa ${String(Math.max(...finishedNumbers))}`;
+    return finishedNumbers.length === 0 ? null : `Depois da Etapa ${String(Math.max(...finishedNumbers))}`;
   });
 
   protected readonly dataMoment = computed(() => {

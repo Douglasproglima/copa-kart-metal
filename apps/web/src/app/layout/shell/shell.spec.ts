@@ -106,7 +106,7 @@ describe('Shell', () => {
     await openFirstScreen();
     state.set(ready([stage(1, 'finished'), stage(3, 'finished'), stage(2, 'cancelled'), stage(4, 'upcoming')]));
     await fixture.whenStable();
-    expect(element().querySelector('.header__context')?.textContent).toContain('Após a Etapa 3');
+    expect(element().querySelector('.header__context')?.textContent).toContain('Depois da Etapa 3');
   });
 
   it('leaves the header context empty while no stage is finished', async () => {
@@ -121,7 +121,7 @@ describe('Shell', () => {
     state.set(ready([], new Date('2026-12-20T00:30:00Z')));
     window.dispatchEvent(new Event('offline'));
     await fixture.whenStable();
-    expect(text()).toContain('Sem internet. Mostrando os dados de');
+    expect(text()).toContain('Sem internet. Você está vendo os dados de');
     expect(text()).toContain('21:30');
     window.dispatchEvent(new Event('online'));
     await fixture.whenStable();

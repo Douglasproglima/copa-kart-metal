@@ -6,12 +6,9 @@
 } @else if (current.kind === 'error') {
   <ckm-error-state [reason]="current.reason" (retry)="retry()" />
 } @else if (current.kind === 'no-championship') {
-  <ckm-empty-state
-    heading="Sem campeonato por aqui"
-    text="Quando o campeonato for cadastrado, as etapas aparecem aqui."
-  />
+  <ckm-empty-state heading="Ainda sem campeonato" text="Assim que o campeonato começar, as etapas aparecem aqui." />
 } @else if (current.kind === 'no-stages') {
-  <ckm-empty-state heading="Sem etapas ainda" text="Assim que as etapas forem cadastradas, elas aparecem aqui." />
+  <ckm-empty-state heading="Sem etapas por enquanto" text="Quando as etapas forem marcadas, elas aparecem aqui." />
 } @else {
   <ol class="stages">
     @for (card of current.cards; track card.number) {

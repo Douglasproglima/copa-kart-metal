@@ -52,7 +52,7 @@
                       <span class="stage-points__bonus">{{ fastestLapLabel }}</span>
                     }
                     @if (score.discarded) {
-                      <span class="stage-points__tag">(descartada)</span>
+                      <span class="stage-points__tag">(descartada, não soma)</span>
                     }
                   </li>
                 }
@@ -88,7 +88,7 @@
             <span class="stage-row__identity">
               <span class="stage-row__name">{{ row.name }}</span>
               @if (row.position === null) {
-                <span class="stage-row__missing">Não completou</span>
+                <span class="stage-row__missing">Não terminou</span>
               }
               @if (row.pole) {
                 <span class="stage-row__bonus">{{ poleLabel }}</span>

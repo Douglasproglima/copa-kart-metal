@@ -115,7 +115,9 @@ describe('Inicio', () => {
 
   it('keeps the text under the title', async () => {
     const root = await open(ready([NEXT], { id: 2, name: 'Copa Exemplo 2027' }), NEXT);
-    expect(root.querySelector('.intro__text')?.textContent).toContain('Aqui você acompanha as etapas');
+    expect(root.querySelector('.intro__text')?.textContent).toContain(
+      'Aqui você vê as corridas do campeonato, quem ganhou cada uma e quem está na frente.',
+    );
   });
 
   it('shows the error state, and loads again when the driver touches retry', async () => {
@@ -231,7 +233,7 @@ describe('Inicio', () => {
         'Ana',
         'Zeca',
       ]);
-      expect(root.textContent.replace(/\s+/g, ' ')).toContain('Lista sujeita a alteração. Atualizada em 15/01, 21h.');
+      expect(root.textContent.replace(/\s+/g, ' ')).toContain('A lista pode mudar. Atualizada em 15/01, às 21h.');
     });
 
     it('leaves the confirmed line out when the stage has no entries', async () => {
@@ -264,6 +266,26 @@ describe('Inicio', () => {
       const root = await open(ready([FINISHED, FINISHED_2, NEXT]), NEXT, { rows });
       expect(podium(root)?.querySelector('h2')?.textContent).toBe('Pódio até agora');
       expect(steps(root)).toEqual(['Ana 58 pts 1º', 'Beto 51 pts 2º', 'Caio 47 pts 3º']);
+    });
+
+    it('turns the title into "Campeões do campeonato" once the Final is finished', async () => {
+      const finalFinished: StoreStage = { ...FINISHED_2, id: 3, stageNumber: 3, title: 'Final', isFinal: true };
+      const root = await open(ready([FINISHED, FINISHED_2, finalFinished]), null, { rows });
+      expect(podium(root)?.querySelector('h2')?.textContent).toBe('Campeões do campeonato');
+    });
+
+    it('keeps "Pódio até agora" while the Final is not finished, and for a championship with no Final', async () => {
+      const finalUpcoming: StoreStage = { ...NEXT, id: 3, stageNumber: 3, title: 'Final', isFinal: true };
+      const finalCancelled: StoreStage = { ...finalUpcoming, status: 'cancelled' };
+      for (const stages of [
+        [FINISHED, FINISHED_2, finalUpcoming],
+        [FINISHED, FINISHED_2, finalCancelled],
+        [FINISHED, FINISHED_2],
+      ]) {
+        const root = await open(ready(stages), null, { rows });
+        expect(podium(root)?.querySelector('h2')?.textContent).toBe('Pódio até agora');
+        TestBed.resetTestingModule();
+      }
     });
 
     it('says after which stage it is, using the last finished one', async () => {

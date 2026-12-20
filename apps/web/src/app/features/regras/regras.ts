@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
-  DISCARDED_STAGES_PER_DRIVER,
+  describeDiscardedStages,
   FASTEST_LAP_BONUS,
   MINIMUM_FINISHED_STAGES_FOR_DISCARD,
   POLE_BONUS,
@@ -21,10 +21,6 @@ type RulesView =
   | { readonly kind: 'table'; readonly table: PointsTable }
   | { readonly kind: 'lists'; readonly table: PointsTable };
 
-function discardedStagesText(count: number): string {
-  return count === 1 ? 'a pior etapa' : `as ${String(count)} piores etapas`;
-}
-
 @Component({
   selector: 'ckm-regras',
   imports: [EmptyState, ErrorState, Skeleton, WeightBadge],
@@ -38,7 +34,7 @@ export class Regras {
   protected readonly poleBonus = POLE_BONUS;
   protected readonly fastestLapBonus = FASTEST_LAP_BONUS;
   protected readonly minimumFinishedStages = MINIMUM_FINISHED_STAGES_FOR_DISCARD;
-  protected readonly discardedStages = discardedStagesText(DISCARDED_STAGES_PER_DRIVER);
+  protected readonly discardedStages = describeDiscardedStages();
 
   protected readonly view = computed<RulesView>(() => {
     const state = this.store.state();

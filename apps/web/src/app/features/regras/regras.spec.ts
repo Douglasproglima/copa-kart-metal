@@ -92,7 +92,7 @@ describe('Regras', () => {
   it('asks the pilot to check the connection when there is no internet', async () => {
     state.set({ status: 'error', error: 'network' });
     await fixture.whenStable();
-    expect(text()).toContain('Confira a conexão');
+    expect(text()).toContain('Veja se a internet do celular está ligada');
   });
 
   it('shows the empty state when there is no current championship', async () => {
@@ -103,7 +103,7 @@ describe('Regras', () => {
       updatedAt: new Date(),
     });
     await fixture.whenStable();
-    expect(text()).toContain('Sem campeonato por aqui');
+    expect(text()).toContain('Ainda sem campeonato');
   });
 
   it('builds a table with one column per weight, the final marked, and a row per driver', async () => {
@@ -148,10 +148,23 @@ describe('Regras', () => {
   });
 
   it('writes the bonus, the discard and the tie-break from the rule', () => {
-    expect(text()).toContain('Pole position: +2 pontos');
-    expect(text()).toContain('Volta mais rápida: +2 pontos');
-    expect(text()).toContain('descarta a pior etapa');
-    expect(text()).toContain('pelo menos 2 etapas concluídas');
+    expect(text()).toContain(
+      'Pole position, a melhor volta na tomada de tempo: +2 pontos, mesmo sem terminar a corrida.',
+    );
+    expect(text()).toContain('Volta mais rápida da corrida: +2 pontos, só para quem termina a corrida.');
+    expect(text()).toContain('Dá para ganhar os dois bônus na mesma corrida.');
+    expect(text()).toContain('A pior etapa de cada piloto não entra na soma.');
+    expect(text()).toContain('A Final sempre conta.');
+    expect(text()).toContain('O descarte só começa depois de 2 etapas feitas, sem contar a Final.');
     expect(text()).toContain('Sorteio feito pela organização');
+  });
+
+  it('writes the scoring and the tie-break in simple words', () => {
+    expect(text()).toContain('Se der número quebrado, arredonda: de meio ponto para cima sobe');
+    expect(text()).toContain('Quem falta ou não termina a corrida não ganha pontos de posição.');
+    expect(text()).toContain('Se dois ou mais pilotos terminam com os mesmos pontos, a lista abaixo decide, na ordem.');
+    expect(text()).toContain('Se o campeonato não tem Final, pula para o item seguinte.');
+    expect(text()).toContain('Quem chegou na frente na última etapa em que pelo menos um deles terminou a corrida.');
+    expect(text()).toContain('No desempate contam todas as etapas, até a descartada');
   });
 });

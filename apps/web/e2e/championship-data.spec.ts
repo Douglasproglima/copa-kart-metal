@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { rejectRestCallsWithoutApikey } from './support/supabase-rest';
 
-const contextOfSeed = 'Após a Etapa 3';
+const contextOfSeed = 'Depois da Etapa 3';
 
 test.describe('dados do campeonato no casco', () => {
   test.describe('sem service worker', () => {
@@ -31,6 +31,8 @@ test.describe('dados do campeonato no casco', () => {
     await page.reload();
 
     await expect(page.getByRole('banner')).toContainText(contextOfSeed);
-    await expect(page.getByText(/Sem internet\. Mostrando os dados de \d{2}\/\d{2}/)).toBeVisible();
+    await expect(
+      page.getByText(/Sem internet\. Você está vendo os dados de \d{2}\/\d{2}, às \d{2}:\d{2}/),
+    ).toBeVisible();
   });
 });

@@ -42,7 +42,7 @@ test.describe('tela Regras', () => {
       await page.setViewportSize(phoneViewport);
       await answerWithoutCurrentChampionship(page);
       await page.goto('regras');
-      await expect(page.getByRole('heading', { name: 'Sem campeonato por aqui' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Ainda sem campeonato' })).toBeVisible();
       await expect(page.getByAltText('Brasão da Copa Kart Metal')).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Bônus' })).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath(`estado-vazio-${testInfo.project.name}.png`) });

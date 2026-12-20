@@ -10,5 +10,5 @@ const listUpdatedAtFormat = new Intl.DateTimeFormat('pt-BR', {
 export function formatListUpdatedAt(date: Date): string {
   const parts = Object.fromEntries(listUpdatedAtFormat.formatToParts(date).map((part) => [part.type, part.value]));
   const minutes = parts['minute'] === '00' ? '' : parts['minute'];
-  return `${parts['day']}/${parts['month']}, ${parts['hour']}h${minutes}`;
+  return `${parts['day']}/${parts['month']}, às ${parts['hour']}h${minutes}`;
 }
