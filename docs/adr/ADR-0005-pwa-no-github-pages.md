@@ -23,6 +23,9 @@ Supabase pausa depois de dias sem requisição.
 - Um workflow agendado do GitHub Actions faz uma leitura simples com a chave publicável, para o projeto não pausar entre
   as etapas. Ele roda duas vezes por dia, fora da hora cheia (T1.4, DD-046). Duas, porque o GitHub pode atrasar ou
   descartar uma rodada agendada em hora de carga, como aconteceu em 20/12/2026 (#119).
+- O workflow do site, que publica a cópia dos dados (ADR-0012), também lê a produção duas vezes por dia, 6 h depois.
+  Ele é um segundo keep-alive no próprio GitHub, em outro repositório e em outros horários. O dono escolheu só o
+  GitHub, sem um agendador de fora (DD-046).
 - Garantia total só no plano pago ("Projects on paid plans aren't paused for inactivity", página de preços do
   Supabase). Nenhuma página do Supabase define o que conta como atividade: se o projeto pausar com as leituras verdes,
   a premissa caiu e o caminho é o plano pago.
