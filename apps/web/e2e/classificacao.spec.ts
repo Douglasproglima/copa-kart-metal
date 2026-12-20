@@ -120,6 +120,22 @@ test.describe('tela Classificação', () => {
     await expect(page.locator('ckm-discard-badge')).toHaveCount(1);
   });
 
+  test('explains the discard and leads to its section on the Regras screen, with the title below the header', async ({
+    page,
+  }) => {
+    await expect(page.locator('ckm-discard-badge .explanation')).toContainText('A Final sempre conta.');
+    await page.getByRole('link', { name: 'Como o descarte funciona' }).click();
+    await expect(page).toHaveURL(/\/regras#discard-title$/);
+    const title = page.locator('#discard-title');
+    await expect(title).toBeVisible();
+    const headerBottom = await page
+      .locator('ckm-app-header')
+      .evaluate((header) => header.getBoundingClientRect().bottom);
+    await expect
+      .poll(() => title.evaluate((element) => element.getBoundingClientRect().top))
+      .toBeGreaterThanOrEqual(headerBottom);
+  });
+
   test('shows the next race as a one-line strip with its weight', async ({ page }) => {
     const strip = page.getByLabel('Próxima corrida');
     await expect(strip).toContainText(/^Próxima: .+ · .+/);
