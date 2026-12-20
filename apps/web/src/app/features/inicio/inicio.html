@@ -42,10 +42,12 @@
       </div>
       <ol class="podium__steps">
         @for (step of podium.steps; track step.position) {
-          <li class="podium__step podium__step--{{ step.position }}">
-            @for (name of step.names; track name) {
-              <span class="podium__name">{{ name }}</span>
-            }
+          <li class="podium__step podium__step--{{ step.position }}" [class.podium__step--tied]="step.tied">
+            <ul class="podium__names">
+              @for (name of step.names; track name) {
+                <li class="podium__name">{{ name }}</li>
+              }
+            </ul>
             <span class="podium__points ckm-num">{{ step.total }} <span class="podium__unit">pts</span></span>
             @if (step.tied) {
               <span class="podium__tie">empate</span>
