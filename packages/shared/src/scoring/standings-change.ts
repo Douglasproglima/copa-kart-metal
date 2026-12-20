@@ -6,7 +6,7 @@ export interface StandingRowWithChange extends StandingRow {
   readonly change: number | null;
 }
 
-export interface StandingsWithChange {
+interface StandingsWithChange {
   readonly rows: readonly StandingRowWithChange[];
   readonly discardActive: boolean;
 }
@@ -23,8 +23,10 @@ function positionsByDriver(standings: Standings): Readonly<Record<string, number
   return Object.fromEntries(standings.rows.map((row) => [row.driverId, row.position]));
 }
 
-export function standingsWithChange(input: StandingsInput): StandingsWithChange {
-  const current = computeStandings(input);
+export function standingsWithChange(
+  input: StandingsInput,
+  current: Standings = computeStandings(input),
+): StandingsWithChange {
   const previousStageNumber = previousFinishedStageNumber(input);
   if (previousStageNumber === undefined) {
     return { discardActive: current.discardActive, rows: current.rows.map((row) => ({ ...row, change: null })) };

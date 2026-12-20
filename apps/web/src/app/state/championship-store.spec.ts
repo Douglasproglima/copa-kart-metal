@@ -354,7 +354,7 @@ describe('ChampionshipStore', () => {
     });
   });
 
-  describe('the upcoming stage without a date', () => {
+  describe('the featured stage, with or without a date', () => {
     const dated = { ...STAGE_ROWS[1], starts_at: '2027-01-30T21:00:00+00:00' };
     const undated = { ...STAGE_ROWS[1], id: 22, stage_number: 3, starts_at: null };
 
@@ -367,22 +367,25 @@ describe('ChampionshipStore', () => {
       flushTable('stage_entries', []);
     }
 
-    it('is the first upcoming stage with no date, when no stage has one', () => {
+    it('features the first upcoming stage with no date, and it is not the next one, when no stage has one', () => {
       load([STAGE_ROWS[0], undated, { ...undated, id: 23, stage_number: 4 }]);
       expect(store.nextStage()).toBeNull();
-      expect(store.undatedStage()?.stageNumber).toBe(3);
+      expect(store.featuredStage()?.stage.stageNumber).toBe(3);
+      expect(store.featuredStage()?.isNext).toBe(false);
     });
 
-    it('does not exist while a stage with a date is the next one, so only one stage is ever "next"', () => {
+    it('features the stage with a date as the next one, so only one stage is ever "next"', () => {
       load([STAGE_ROWS[0], dated, undated]);
       expect(store.nextStage()?.stageNumber).toBe(2);
-      expect(store.undatedStage()).toBeNull();
+      expect(store.featuredStage()?.stage.stageNumber).toBe(2);
+      expect(store.featuredStage()?.isNext).toBe(true);
     });
 
-    it('does not exist while loading, nor when every stage is done or cancelled', () => {
-      expect(store.undatedStage()).toBeNull();
+    it('features nothing while loading, nor when every stage is done or cancelled', () => {
+      expect(store.featuredStage()).toBeNull();
       load([STAGE_ROWS[0], { ...undated, status: 'cancelled' }]);
-      expect(store.undatedStage()).toBeNull();
+      expect(store.featuredStage()).toBeNull();
+      expect(store.nextStage()).toBeNull();
     });
   });
 

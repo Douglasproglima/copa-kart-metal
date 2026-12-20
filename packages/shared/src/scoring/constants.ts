@@ -3,7 +3,7 @@ export const BASE_POINTS_AT_POSITION_ZERO = 31;
 export const MINIMUM_BASE_POINTS = 1;
 
 export const WEIGHT_TENTHS_PER_UNIT = 10;
-export const HALF_UP_ROUNDING_OFFSET = 5;
+export const HALF_UP_ROUNDING_OFFSET = WEIGHT_TENTHS_PER_UNIT / 2;
 
 export const POLE_BONUS = 2;
 export const FASTEST_LAP_BONUS = 2;

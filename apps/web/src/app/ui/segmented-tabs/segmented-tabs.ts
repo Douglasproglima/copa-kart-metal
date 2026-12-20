@@ -5,6 +5,14 @@ export interface TabOption {
   readonly label: string;
 }
 
+export function tabElementId(tabId: string): string {
+  return `tab-${tabId}`;
+}
+
+export function panelElementId(tabId: string): string {
+  return `panel-${tabId}`;
+}
+
 @Component({
   selector: 'ckm-segmented-tabs',
   templateUrl: './segmented-tabs.html',
@@ -15,4 +23,6 @@ export class SegmentedTabs {
   readonly tabs = input.required<readonly TabOption[]>();
   readonly label = input.required<string>();
   readonly selected = model.required<string>();
+  protected readonly tabElementId = tabElementId;
+  protected readonly panelElementId = panelElementId;
 }

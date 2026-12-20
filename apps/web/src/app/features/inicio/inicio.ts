@@ -37,15 +37,15 @@ export class Inicio {
   });
 
   protected readonly featured = computed(() => {
-    const nextStage = this.store.nextStage();
-    const stage = nextStage ?? this.store.undatedStage();
-    if (stage === null) {
+    const featured = this.store.featuredStage();
+    if (featured === null) {
       return null;
     }
+    const { stage, isNext } = featured;
     const state = this.store.state();
     const confirmed = state.status === 'ready' ? confirmedDriversOf(stage.id, state.snapshot) : null;
     return {
-      card: toStageCardView(stage, { isNext: nextStage !== null, winnerName: null, confirmed }),
+      card: toStageCardView(stage, { isNext, winnerName: null, confirmed }),
       startsAt: stage.startsAt,
     };
   });

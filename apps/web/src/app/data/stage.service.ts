@@ -5,6 +5,7 @@ import { isStageStatus, WEIGHT_TENTHS_PER_UNIT, type StageStatus } from '@copa-k
 import { Tables } from '@copa-kart-metal/shared/src/database.types';
 import { InvalidDataError } from './invalid-data-error';
 import { Fetched, readTable } from './supabase-rest';
+import { orderQueryOf } from './table-order';
 
 export interface Stage {
   readonly id: number;
@@ -30,7 +31,7 @@ export class StageService {
     return readTable<StageRow>(this.http, 'stages', {
       championship_id: `eq.${String(championshipId)}`,
       select: 'id,stage_number,title,location,starts_at,status,weight,is_final',
-      order: 'stage_number',
+      order: orderQueryOf('stages'),
     }).pipe(map(({ data, fetchedAt }) => ({ data: data.map(toStage), fetchedAt })));
   }
 }
