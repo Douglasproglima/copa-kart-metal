@@ -96,13 +96,10 @@
   </ul>
 </section>
 
-<section class="rule" aria-labelledby="discard-title">
-  <h2 id="discard-title" class="section-title">Descarte</h2>
+<section class="rule" [attr.aria-labelledby]="discardTitleId">
+  <h2 [id]="discardTitleId" class="section-title">Descarte</h2>
   <ul>
-    <li>
-      {{ discardedStages }} na soma. Assim, quem faltou ou teve um dia ruim não fica para trás. A pior é a que deu menos
-      pontos, contando o bônus, e o bônus dela também sai.
-    </li>
+    <li>{{ discardPurpose }} A pior é a que deu menos pontos, contando o bônus, e o bônus dela também sai.</li>
     <li>A Final sempre conta.</li>
     <li>
       Se o piloto faltou a uma etapa, ela vale 0 e é a que sai. Se duas etapas empatam como a pior, sai a de número

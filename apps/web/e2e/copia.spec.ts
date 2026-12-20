@@ -13,7 +13,7 @@ import { localSupabaseRestUrl, serveTables } from './support/supabase-rest';
 
 const phoneViewport = { width: 390, height: 844 };
 const failures: readonly DatabaseFailure[] = [540, 503, 'network'];
-const copyNotice = 'Mostrando os dados de 19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.';
+const copyNotice = 'Mostrando os dados de 19/12 às 09:00. Os mais novos aparecem assim que o sistema voltar.';
 
 test.use({ serviceWorkers: 'block' });
 

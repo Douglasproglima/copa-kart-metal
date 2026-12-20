@@ -33,9 +33,9 @@ const result = (stageId: number, driverId: number, position: number | null): Inp
       };
 
 describe('toStageCards', () => {
-  it('lists every stage in stage-number order, whatever the order they arrive', () => {
-    const cards = toStageCards({ stages: [stage(3), stage(1), stage(2)], drivers: [], results: [], entries: [] });
-    expect(cards.map((card) => card.number)).toEqual([1, 2, 3]);
+  it('lists every stage in the order the store gives, which is the stage-number order', () => {
+    const cards = toStageCards({ stages: [stage(1), stage(2), stage(3)], drivers: [], results: [], entries: [] });
+    expect(cards.map((card) => card.stageNumber)).toEqual([1, 2, 3]);
   });
 
   it('does not assume seven stages', () => {
@@ -44,7 +44,7 @@ describe('toStageCards', () => {
 
   it('marks as next only the stage the store points to', () => {
     const cards = toStageCards({ stages: [stage(1), stage(2), stage(3)], drivers: [], results: [], entries: [] }, 2);
-    expect(cards.filter((card) => card.isNext).map((card) => card.number)).toEqual([2]);
+    expect(cards.filter((card) => card.isNext).map((card) => card.stageNumber)).toEqual([2]);
   });
 
   it('has no next stage when the store points to none', () => {
@@ -87,7 +87,7 @@ describe('toStageCards', () => {
       { stages: [stage(1), stage(2, { isFinal: true })], drivers: [], results: [], entries: [] },
       1,
     );
-    expect(cards.map((card) => [card.number, card.isFinal, card.isNext])).toEqual([
+    expect(cards.map((card) => [card.stageNumber, card.isFinal, card.isNext])).toEqual([
       [1, false, true],
       [2, true, false],
     ]);

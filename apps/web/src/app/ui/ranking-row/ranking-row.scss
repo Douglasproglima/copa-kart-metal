@@ -11,7 +11,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: var(--ckm-position-badge-size) 3rem 1fr auto;
+  grid-template-columns: var(--ckm-position-badge-size) var(--ckm-ranking-change-width) 1fr auto;
   gap: var(--ckm-space-3);
   align-items: center;
   width: 100%;
@@ -26,7 +26,7 @@
 }
 
 .row--stage {
-  grid-template-columns: 2.5rem 1fr auto;
+  grid-template-columns: var(--ckm-ranking-stage-position-width) 1fr auto;
   width: auto;
   cursor: default;
 }

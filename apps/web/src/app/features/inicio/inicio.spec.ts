@@ -257,7 +257,7 @@ describe('Inicio', () => {
         'Ana',
         'Zeca',
       ]);
-      expect(root.textContent.replace(/\s+/g, ' ')).toContain('A lista pode mudar. Atualizada em 15/01, às 21h.');
+      expect(root.textContent.replace(/\s+/g, ' ')).toContain('A lista pode mudar. Atualizada em 15/01 às 21:00.');
     });
 
     it('leaves the confirmed line out when the stage has no entries', async () => {

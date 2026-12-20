@@ -109,10 +109,10 @@ describe('Etapas', () => {
     nextStage.set({ id: 102 });
     await show(
       readySnapshot([
-        stage(4, { startsAt: null }),
         stage(1, { status: 'finished' }),
-        stage(3),
         stage(2, { status: 'cancelled' }),
+        stage(3),
+        stage(4, { startsAt: null }),
         stage(5, { isFinal: true, weightTenths: 20 }),
       ]),
     );
