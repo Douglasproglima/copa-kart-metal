@@ -69,6 +69,7 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] U4 · O detalhe do piloto mostra a posição e o bônus de cada etapa (DD-056) · Desenvolvedor · #91 · 19/12/2026
 - [x] U7 · O selo do peso fica cinza na etapa cancelada (DD-056) · Desenvolvedor · #100 · 19/12/2026
 - [x] A3 · A versão `1.0.0` nos `package.json` (DD-056) · Desenvolvedor · #86 · 19/12/2026
+- [ ] U9 · O brasão da abertura bem maior, com a imagem refeita para o tamanho novo (DD-060) · Desenvolvedor
 - [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
 
 ## Fase 3: a primeira etapa de verdade (16/01/2027)
