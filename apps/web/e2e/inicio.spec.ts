@@ -33,7 +33,7 @@ async function serveStages(page: Page, stages: object[], lists: ServedLists = {}
   const tables: Record<string, object[]> = {
     championships: [{ id: 1, name: 'Copa do teste' }],
     stages,
-    drivers: lists.drivers ?? [{ id: 1, nickname: 'Piloto 01', photo_path: null, draw_order: null }],
+    drivers: lists.drivers ?? [{ id: 1, nickname: 'Piloto 01', first_name: null, photo_path: null, draw_order: null }],
     race_results: lists.race_results ?? [],
   };
   await page.route(`${localSupabaseRestUrl}/*`, async (route) => {
@@ -73,7 +73,7 @@ test.describe('tela Início, com o seed', () => {
     const podiumNames = await podium.locator('.podium__name').allTextContents();
     await page.goto('classificacao');
     await expect(page.locator('ckm-ranking-row').first()).toBeVisible();
-    const standingsNames = await page.locator('ckm-ranking-row .nickname').allTextContents();
+    const standingsNames = await page.locator('ckm-ranking-row .name').allTextContents();
     expect(podiumNames).toEqual(standingsNames.slice(0, 3));
   });
 
@@ -143,7 +143,7 @@ test.describe('tela Início, com o seed', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const items = page.locator('.confirmed__list li');
     await expect(items).toHaveCount(21);
-    await expect(items.first()).toHaveText('Piloto 01');
+    await expect(items.first()).toHaveText('Ana Paula');
     await expect(page.locator('.confirmed__list')).not.toContainText('Piloto 18');
     await expect(page.locator('.confirmed__note')).toHaveText(
       /^Lista sujeita a alteração\. Atualizada em \d{2}\/\d{2}, \d{1,2}h(\d{2})?\.$/,
@@ -183,7 +183,7 @@ test.describe('tela Início, com o seed', () => {
 });
 
 test.describe('tela Início, com dados fabricados', () => {
-  const longNicknames = ['Maximiliano-Alexandrino', 'Bartolomeu-Desembargador', 'Cristovao-Montenegrino'];
+  const longNames = ['Maximiliano-Alexandrino', 'Bartolomeu-Desembargador', 'Cristovao-Montenegrino'];
   const resultOf = (driverId: number, position: number) => ({
     stage_id: 1,
     driver_id: driverId,
@@ -196,17 +196,18 @@ test.describe('tela Início, com dados fabricados', () => {
 
   test('keeps the podium inside the screen at 320px, with long nicknames', async ({ page }, testInfo) => {
     await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'upcoming', '2099-04-24T21:00:00+00:00')], {
-      drivers: longNicknames.map((nickname, index) => ({
+      drivers: longNames.map((nickname, index) => ({
         id: index + 1,
         nickname,
+        first_name: null,
         photo_path: null,
         draw_order: null,
       })),
-      race_results: longNicknames.map((_, index) => resultOf(index + 1, index + 1)),
+      race_results: longNames.map((_, index) => resultOf(index + 1, index + 1)),
     });
     await page.setViewportSize(narrowestViewport);
     await page.goto('inicio');
-    await expect(page.locator('.podium__name')).toHaveText(longNicknames);
+    await expect(page.locator('.podium__name')).toHaveText(longNames);
     await expectNoHorizontalScroll(page);
     await page.screenshot({ path: testInfo.outputPath(`inicio-podio-320-${testInfo.project.name}.png`) });
   });

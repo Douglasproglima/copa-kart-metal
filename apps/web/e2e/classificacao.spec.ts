@@ -2,7 +2,9 @@ import { test, expect, type APIRequestContext } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {
   computeStandings,
+  driverName,
   describeStageScore,
+  type DriverNameParts,
   type RaceResultInput,
   type StandingsInput,
 } from '@copa-kart-metal/shared';
@@ -24,7 +26,8 @@ interface StageRow {
 
 interface DriverRow {
   readonly id: number;
-  readonly nickname: string;
+  readonly nickname: string | null;
+  readonly first_name: string | null;
   readonly draw_order: number | null;
 }
 
@@ -59,7 +62,7 @@ async function seedStandingsInput(request: APIRequestContext): Promise<Standings
   const filter = `championship_id=eq.${String(championship.id)}`;
   const [stages, drivers, results] = await Promise.all([
     read<StageRow>(request, `stages?${filter}&select=id,stage_number,status,weight,is_final`),
-    read<DriverRow>(request, `drivers?${filter}&select=id,nickname,draw_order&order=id`),
+    read<DriverRow>(request, `drivers?${filter}&select=id,nickname,first_name,draw_order&order=id`),
     read<ResultRow>(
       request,
       `race_results?${filter}&select=stage_id,driver_id,completed,finish_position,pole,fastest_lap`,
@@ -75,7 +78,7 @@ async function seedStandingsInput(request: APIRequestContext): Promise<Standings
     })),
     drivers: drivers.map((driver) => ({
       id: String(driver.id),
-      nickname: driver.nickname,
+      name: driverName({ nickname: driver.nickname, firstName: driver.first_name } as DriverNameParts),
       drawOrder: driver.draw_order,
     })),
     results: results.map(toResultInput),
@@ -96,7 +99,7 @@ test.describe('tela Classificação', () => {
     const expected = computeStandings(await seedStandingsInput(request)).rows.slice(0, rowsChecked);
     const rows = page.locator('ckm-ranking-row');
     for (const [index, row] of expected.entries()) {
-      await expect(rows.nth(index).locator('.nickname')).toHaveText(row.nickname);
+      await expect(rows.nth(index).locator('.name')).toHaveText(row.name);
       await expect(rows.nth(index).locator('.points')).toContainText(String(row.total));
       await expect(rows.nth(index).locator('.position')).toContainText(`${String(row.position)}º`);
     }
@@ -187,7 +190,13 @@ test.describe('empate sem sorteio', () => {
     weight: 1.0,
     is_final: false,
   });
-  const driverRow = (id: number, nickname: string) => ({ id, nickname, photo_path: null, draw_order: null });
+  const driverRow = (id: number, nickname: string) => ({
+    id,
+    nickname,
+    first_name: null,
+    photo_path: null,
+    draw_order: null,
+  });
   const resultRow = (stageId: number, driverId: number, position: number | null) => ({
     stage_id: stageId,
     driver_id: driverId,
