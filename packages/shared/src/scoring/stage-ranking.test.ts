@@ -15,12 +15,12 @@ describe('stageRanking', () => {
 
   it('lists the drivers who completed first, by position, with the weighted points and the bonus', () => {
     expect(ranking.slice(0, 2)).toEqual([
-      { driverId: 'A', nickname: 'A', position: 1, points: 44, pole: false, fastestLap: true },
-      { driverId: 'B', nickname: 'B', position: 2, points: 40, pole: true, fastestLap: false },
+      { driverId: 'A', name: 'A', position: 1, points: 44, pole: false, fastestLap: true },
+      { driverId: 'B', name: 'B', position: 2, points: 40, pole: true, fastestLap: false },
     ]);
   });
 
-  it('lists after them who did not complete, the pole bonus first, then by nickname, including who has no row', () => {
+  it('lists after them who did not complete, the pole bonus first, then by name, including who has no row', () => {
     expect(ranking.slice(2).map((row) => [row.driverId, row.position, row.points])).toEqual([
       ['D', null, 2],
       ['C', null, 0],

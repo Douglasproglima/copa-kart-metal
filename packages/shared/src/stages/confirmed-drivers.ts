@@ -7,15 +7,15 @@ export interface StageEntryInput {
 
 export interface EntryDriver {
   readonly id: string;
-  readonly nickname: string;
+  readonly name: string;
 }
 
 export interface ConfirmedDrivers {
-  readonly nicknames: readonly string[];
+  readonly names: readonly string[];
   readonly updatedAt: Date;
 }
 
-const nicknameOrder = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
+const nameOrder = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
 
 export function confirmedDriversOfStage(
   stageId: string,
@@ -26,11 +26,11 @@ export function confirmedDriversOfStage(
   if (!stageEntries.some((entry) => entry.confirmed)) {
     return null;
   }
-  const nicknameByDriverId = new Map(drivers.map((driver) => [driver.id, driver.nickname]));
-  const nicknames = stageEntries
+  const nameByDriverId = new Map(drivers.map((driver) => [driver.id, driver.name]));
+  const names = stageEntries
     .filter((entry) => entry.confirmed)
-    .flatMap((entry) => nicknameByDriverId.get(entry.driverId) ?? [])
-    .sort(nicknameOrder.compare);
+    .flatMap((entry) => nameByDriverId.get(entry.driverId) ?? [])
+    .sort(nameOrder.compare);
   const lastChange = Math.max(...stageEntries.map((entry) => entry.updatedAt.getTime()));
-  return { nicknames, updatedAt: new Date(lastChange) };
+  return { names, updatedAt: new Date(lastChange) };
 }

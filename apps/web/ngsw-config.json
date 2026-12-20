@@ -21,7 +21,7 @@
   "dataGroups": [
     {
       "name": "supabase-rest",
-      "version": 1,
+      "version": 2,
       "urls": ["https://xndueknsmytkbqqvrlqr.supabase.co/rest/v1/**", "http://127.0.0.1:15321/rest/v1/**"],
       "cacheConfig": {
         "strategy": "freshness",

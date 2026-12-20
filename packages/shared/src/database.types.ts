@@ -33,8 +33,9 @@ export type Database = {
           championship_id: number;
           created_at: string;
           draw_order: number | null;
+          first_name: string | null;
           id: number;
-          nickname: string;
+          nickname: string | null;
           photo_path: string | null;
           updated_at: string;
         };
@@ -43,8 +44,9 @@ export type Database = {
           championship_id: number;
           created_at?: string;
           draw_order?: number | null;
+          first_name?: string | null;
           id?: never;
-          nickname: string;
+          nickname?: string | null;
           photo_path?: string | null;
           updated_at?: string;
         };
@@ -52,8 +54,9 @@ export type Database = {
           championship_id?: number;
           created_at?: string;
           draw_order?: number | null;
+          first_name?: string | null;
           id?: never;
-          nickname?: string;
+          nickname?: string | null;
           photo_path?: string | null;
           updated_at?: string;
         };

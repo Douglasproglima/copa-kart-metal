@@ -41,7 +41,7 @@
       <ol class="podium__steps">
         @for (step of podium.steps; track step.driverId) {
           <li class="podium__step podium__step--{{ step.position }}">
-            <span class="podium__name">{{ step.nickname }}</span>
+            <span class="podium__name">{{ step.name }}</span>
             <span class="podium__points ckm-num">{{ step.total }} <span class="podium__unit">pts</span></span>
             <span class="podium__base ckm-num">{{ step.position }}º</span>
           </li>

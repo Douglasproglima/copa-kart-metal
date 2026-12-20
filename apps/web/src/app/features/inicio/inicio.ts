@@ -42,7 +42,7 @@ export class Inicio {
     const state = this.store.state();
     const confirmed = state.status === 'ready' ? confirmedDriversOf(stage.id, state.snapshot) : null;
     return {
-      card: toStageCardView(stage, { isNext: true, winnerNickname: null, confirmed }),
+      card: toStageCardView(stage, { isNext: true, winnerName: null, confirmed }),
       startsAt: stage.startsAt,
     };
   });

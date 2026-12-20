@@ -90,7 +90,7 @@ function toRows(clusters: readonly (readonly DriverStanding[])[]): readonly Stan
     const position = FIRST_PLACE + clusters.slice(0, index).flat().length;
     return cluster.map((standing) => ({
       driverId: standing.driver.id,
-      nickname: standing.driver.nickname,
+      name: standing.driver.name,
       position,
       tied: cluster.length > 1,
       total: standing.total,

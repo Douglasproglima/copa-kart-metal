@@ -11,7 +11,7 @@ export interface StageCardView {
   readonly isFinal: boolean;
   readonly status: 'upcoming' | 'finished' | 'cancelled';
   readonly isNext: boolean;
-  readonly winnerNickname: string | null;
+  readonly winnerName: string | null;
   readonly confirmed: ConfirmedDrivers | null;
 }
 
@@ -29,7 +29,7 @@ export function toStageCardView(
   stage: StageLike,
   situation: {
     readonly isNext: boolean;
-    readonly winnerNickname: string | null;
+    readonly winnerName: string | null;
     readonly confirmed?: ConfirmedDrivers | null;
   },
 ): StageCardView {
@@ -42,7 +42,7 @@ export function toStageCardView(
     isFinal: stage.isFinal,
     status: stage.status,
     isNext: situation.isNext,
-    winnerNickname: situation.winnerNickname,
+    winnerName: situation.winnerName,
     confirmed: situation.confirmed ?? null,
   };
 }
@@ -65,7 +65,7 @@ export class StageCard {
   });
   protected readonly highlighted = computed(() => this.stage().isNext);
   protected readonly listOpen = signal(false);
-  protected readonly confirmedCount = computed(() => this.stage().confirmed?.nicknames.length ?? 0);
+  protected readonly confirmedCount = computed(() => this.stage().confirmed?.names.length ?? 0);
   protected readonly confirmedLabel = computed(() =>
     this.confirmedCount() === 1 ? 'piloto confirmado' : 'pilotos confirmados',
   );
@@ -83,12 +83,12 @@ export class StageCard {
     return startsAt === null ? 'Data a definir' : formatStageDate(startsAt);
   });
   protected readonly statusText = computed(() => {
-    const { status, winnerNickname, isNext } = this.stage();
+    const { status, winnerName, isNext } = this.stage();
     if (status === 'cancelled') {
       return 'Cancelada';
     }
     if (status === 'finished') {
-      return winnerNickname === null ? 'Concluída' : `Vencedor: ${winnerNickname}`;
+      return winnerName === null ? 'Concluída' : `Vencedor: ${winnerName}`;
     }
     return isNext ? 'Próxima corrida' : 'Em breve';
   });

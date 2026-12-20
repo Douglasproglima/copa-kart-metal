@@ -14,7 +14,7 @@ export class RankingRow {
   readonly position = input.required<number>();
   readonly tied = input(false);
   readonly change = input<number | null>(null);
-  readonly nickname = input.required<string>();
+  readonly name = input.required<string>();
   readonly points = input.required<number>();
   readonly bonuses = input<readonly string[]>([]);
   readonly expanded = input(false);

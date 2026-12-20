@@ -24,7 +24,7 @@ function snapshotOf(stages: readonly StageSeed[], driverCount: number): Champion
     })),
     drivers: Array.from({ length: driverCount }, (_, index) => ({
       id: index + 1,
-      nickname: `Piloto ${String(index + 1)}`,
+      name: `Piloto ${String(index + 1)}`,
       photoPath: null,
       drawOrder: null,
     })),

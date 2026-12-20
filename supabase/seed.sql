@@ -81,3 +81,18 @@ join public.championships on championships.id = stages.championship_id and champ
 join public.drivers on drivers.championship_id = stages.championship_id
 where stages.stage_number = 5
   and substring(drivers.nickname from '\d+')::integer <= 22;
+
+update public.drivers
+set first_name = 'Carlos'
+from public.championships
+where drivers.championship_id = championships.id and championships.is_current and drivers.nickname = 'Piloto 05';
+
+update public.drivers
+set nickname = null, first_name = 'Ana Paula'
+from public.championships
+where drivers.championship_id = championships.id and championships.is_current and drivers.nickname = 'Piloto 09';
+
+update public.drivers
+set nickname = 'Trovão Cabeludo', first_name = 'Clêniwton'
+from public.championships
+where drivers.championship_id = championships.id and championships.is_current and drivers.nickname = 'Piloto 12';

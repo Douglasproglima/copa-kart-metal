@@ -16,6 +16,6 @@ export function confirmedDriversOf(stageId: number, { drivers, entries }: Entrie
       confirmed: entry.confirmed,
       updatedAt: entry.updatedAt,
     })),
-    drivers.map((driver) => ({ id: String(driver.id), nickname: driver.nickname })),
+    drivers.map((driver) => ({ id: String(driver.id), name: driver.name })),
   );
 }

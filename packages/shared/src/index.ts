@@ -9,4 +9,5 @@ export * from './format/countdown';
 export * from './format/stage-line';
 export * from './format/list-updated-at';
 export * from './format/discard-rule';
+export * from './format/driver-name';
 export * from './stages/confirmed-drivers';

@@ -5,7 +5,7 @@ export function stage(number: number, overrides: Partial<StageInput> = {}): Stag
 }
 
 export function driver(id: string, drawOrder: number | null = null): DriverInput {
-  return { id, nickname: id, drawOrder };
+  return { id, name: id, drawOrder };
 }
 
 export function completed(driverId: string, stageNumber: number, position: number): CompletedResult {

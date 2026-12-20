@@ -69,6 +69,7 @@ ckm-weight-badge {
 }
 
 .card__status {
+  overflow-wrap: anywhere;
   margin: var(--ckm-space-2) 0 0;
   font-family: var(--ckm-font-heading);
   font-weight: var(--ckm-font-weight-bold);
