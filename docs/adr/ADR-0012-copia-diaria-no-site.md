@@ -3,7 +3,8 @@
 - Estado: aceito
 - Data: 2026-12-20
 
-O dono aceitou a cópia, gerada duas vezes por dia, no ritmo do keep-alive, e pediu que ela more no repositório do site, e não num repositório novo (DD-066).
+O dono aceitou a cópia, gerada duas vezes por dia, no ritmo do keep-alive, e pediu que ela more no repositório do
+site, e não num repositório novo (DD-066).
 
 ## Contexto
 
