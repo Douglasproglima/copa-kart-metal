@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { failTheConfirmedDriversRead, localSupabaseRestUrl } from './support/supabase-rest';
+import { readLineBreaks } from './support/line-breaks';
+import { failTheConfirmedDriversRead, localSupabaseRestUrl, serveTables } from './support/supabase-rest';
 import { expectNoHorizontalScroll } from './support/horizontal-scroll';
 
 const phoneViewport = { width: 390, height: 844 };
@@ -345,5 +346,111 @@ test.describe('tela Início, com a leitura dos confirmados falhando', () => {
     await expect(page.getByRole('link', { name: 'Ver a classificação' })).toBeVisible();
     await expect(page.getByRole('button', { name: /pilotos confirmados/ })).toHaveCount(0);
     await expect(page.getByText('NÃO DEU PARA CARREGAR', { exact: false })).toHaveCount(0);
+  });
+});
+
+test.describe('o pódio do Início com empate', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  const stage = (id: number, status: string) => ({
+    id,
+    stage_number: id,
+    title: `Etapa ${String(id)}`,
+    location: null,
+    starts_at: status === 'upcoming' ? '2099-01-01T21:00:00+00:00' : null,
+    status,
+    weight: 1.0,
+    is_final: false,
+  });
+  const driver = (id: number, nickname: string, firstName: string | null) => ({
+    id,
+    nickname,
+    first_name: firstName,
+    photo_path: null,
+    draw_order: null,
+  });
+  const result = (stageId: number, driverId: number, position: number) => ({
+    stage_id: stageId,
+    driver_id: driverId,
+    completed: true,
+    finish_position: position,
+    pole: false,
+    fastest_lap: false,
+    kart_number: null,
+  });
+  const withATieForThird = {
+    championships: [{ id: 1, name: 'Copa do teste' }],
+    stages: [stage(1, 'finished'), stage(2, 'finished'), stage(3, 'upcoming')],
+    drivers: [
+      driver(1, 'Trovão Cabeludo', 'Wellington'),
+      driver(2, 'Dinamite', null),
+      driver(3, 'Faísca', null),
+      driver(4, 'Relâmpago', 'Rui'),
+    ],
+    race_results: [result(1, 1, 1), result(1, 2, 2), result(2, 1, 1), result(2, 2, 2)],
+    stage_entries: [],
+  };
+  const elevatedBackground = 'rgb(42, 46, 52)';
+
+  test('writes the names of each step as a list, and puts a label behind each name that tied', async ({ page }) => {
+    await serveTables(page, withATieForThird);
+    await page.setViewportSize(phoneViewport);
+    await page.goto('inicio');
+    const tiedNames = page.locator('.podium__step--tied .podium__name');
+    await expect(tiedNames).toHaveText(['Faísca', 'Relâmpago (Rui)']);
+    for (const name of await tiedNames.all()) {
+      expect(await name.evaluate((item) => getComputedStyle(item).backgroundColor)).toBe(elevatedBackground);
+    }
+    const single = page.locator('.podium__step--1 .podium__name');
+    expect(await single.evaluate((item) => getComputedStyle(item).backgroundColor)).not.toBe(elevatedBackground);
+    await expect(page.locator('.podium__step--3 ul.podium__names > li')).toHaveCount(2);
+  });
+
+  test('keeps every name whole, with no ")" alone on a line, at 390px and at 320px', async ({ page }, testInfo) => {
+    await serveTables(page, withATieForThird);
+    for (const width of [390, 360, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('inicio');
+      await expect(page.locator('.podium__name').first()).toBeVisible();
+      expect(await readLineBreaks(page, '.podium__name')).toEqual({ brokenWords: [], lonelyClosingParentheses: [] });
+      await expectNoHorizontalScroll(page);
+      await page
+        .locator('.podium')
+        .screenshot({ path: testInfo.outputPath(`podio-empate-${String(width)}-${testInfo.project.name}.png`) });
+    }
+  });
+
+  test('turns the steps into a list from 1st to 3rd, each step across the card, when the card is narrow', async ({
+    page,
+  }) => {
+    await serveTables(page, withATieForThird);
+    await page.setViewportSize(narrowestViewport);
+    await page.goto('inicio');
+    await expect(page.locator('.podium__base')).toHaveCount(3);
+    const bases = await page
+      .locator('.podium__base')
+      .evaluateAll((items) =>
+        items.map((item) => ({ top: item.getBoundingClientRect().top, text: item.textContent.trim() })),
+      );
+    expect(bases.sort((first, second) => first.top - second.top).map((base) => base.text)).toEqual(['1º', '2º', '3º']);
+    const cardBox = await page.locator('.podium').boundingBox();
+    const baseBox = await page.locator('.podium__step--1 .podium__base').boundingBox();
+    expect(baseBox?.width ?? 0).toBeGreaterThan((cardBox?.width ?? 0) - 64);
+    const tiedBox = await page.locator('.podium__step--3 .podium__name').first().boundingBox();
+    expect(Math.abs((tiedBox?.width ?? 0) - (baseBox?.width ?? 1))).toBeLessThanOrEqual(1);
+  });
+
+  test('keeps every name whole and nothing scrolling with the system font at 32px', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'android', 'O Page.setFontSizes do CDP só existe no Chromium');
+    await serveTables(page, withATieForThird);
+    await page.setViewportSize(phoneViewport);
+    const session = await page.context().newCDPSession(page);
+    await session.send('Page.enable');
+    await session.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
+    await page.goto('inicio');
+    await expect(page.locator('.podium__name').first()).toBeVisible();
+    expect(await readLineBreaks(page, '.podium__name')).toEqual({ brokenWords: [], lonelyClosingParentheses: [] });
+    await expectNoHorizontalScroll(page);
+    await page.locator('.podium').screenshot({ path: testInfo.outputPath('podio-empate-fonte-32-android.png') });
   });
 });

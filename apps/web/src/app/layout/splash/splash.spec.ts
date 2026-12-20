@@ -46,6 +46,18 @@ describe('Splash', () => {
     expect(Math.max(...startsInAnySecond)).toBeLessThanOrEqual(3);
   });
 
+  it('puts the crest over a track, with the flag, the trophy, the tire and the helmet floating around it', async () => {
+    const { root } = await open(false, false);
+    expect(root.querySelector('ckm-scenery-floor')).not.toBeNull();
+    expect(root.querySelector('.splash__world')?.getAttribute('aria-hidden')).toBe('true');
+    expect(root.querySelectorAll('ckm-scenery-object')).toHaveLength(4);
+  });
+
+  it('lights the four exhausts of the crest', async () => {
+    const { root } = await open(false, false);
+    expect(root.querySelector('.splash__crest-box ckm-splash-fire')).not.toBeNull();
+  });
+
   it('does not fade while it is not leaving', async () => {
     const { root, gone } = await open(false, false);
     expect(root.querySelector('.splash--leaving')).toBeNull();

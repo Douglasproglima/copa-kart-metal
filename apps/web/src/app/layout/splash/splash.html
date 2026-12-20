@@ -5,24 +5,36 @@
   aria-label="Carregando"
   (transitionend)="onTransitionEnd($event)"
 >
-  <div class="splash__stage" [style.--ckm-splash-crest-ratio]="crestRatio">
-    <div class="splash__crest-box">
-      <img class="splash__crest" [src]="crestPath" [attr.width]="crestWidth" [attr.height]="crestHeight" alt="" />
-      <span
-        class="splash__shine"
-        aria-hidden="true"
-        [style.mask-image]="crestMask"
-        [style.-webkit-mask-image]="crestMask"
-      ></span>
+  <div class="splash__world" aria-hidden="true">
+    <ckm-scenery-floor />
+    <div class="splash__objects">
+      @for (object of objects; track object.kind) {
+        <ckm-scenery-object [kind]="object.kind" [placement]="object.placement" />
+      }
     </div>
-    @for (spark of sparks; track spark.x) {
-      <span
-        class="splash__spark"
-        [class.splash__spark--alternate]="spark.alternate"
-        aria-hidden="true"
-        [style.--spark-x]="spark.x"
-        [style.--spark-delay]="spark.delay"
-      ></span>
-    }
+  </div>
+  <div class="splash__scene">
+    <div class="splash__stage" [style.--ckm-splash-crest-ratio]="crestRatio">
+      <div class="splash__crest-box">
+        <img class="splash__crest" [src]="crestPath" [attr.width]="crestWidth" [attr.height]="crestHeight" alt="" />
+        <span
+          class="splash__shine"
+          aria-hidden="true"
+          [style.mask-image]="crestMask"
+          [style.-webkit-mask-image]="crestMask"
+        ></span>
+        <ckm-splash-fire />
+      </div>
+      <ckm-splash-crest-shade />
+      @for (spark of sparks; track spark.x) {
+        <span
+          class="splash__spark"
+          [class.splash__spark--alternate]="spark.alternate"
+          aria-hidden="true"
+          [style.--spark-x]="spark.x"
+          [style.--spark-delay]="spark.delay"
+        ></span>
+      }
+    </div>
   </div>
 </div>

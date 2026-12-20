@@ -44,18 +44,19 @@ O app tem quatro telas, na barra inferior:
 - **Regras:** os pontos por posição e o regulamento.
 
 <p align="center">
-  <img src="docs/images/podio-empate-390x844.png" alt="Card do pódio no Início, com dois pilotos empatados no 2º degrau, um nome por linha e o selo empate" width="360">
+  <img src="docs/images/podio-empate-390x844.png" alt="Card do pódio no Início, com dois pilotos empatados no 2º degrau, cada nome numa etiqueta, e o selo empate" width="360">
 </p>
 
 Os pontos, o descarte e o desempate são calculados no próprio aparelho, a partir dos dados brutos do campeonato.
 
-Ao abrir, o app mostra o brasão numa animação em 3D, por pelo menos 4 s, e fica nela até os dados chegarem. Quem pede
-menos movimento no aparelho vê o brasão parado e entra direto.
+Ao abrir, o app mostra o brasão numa animação em 3D, por pelo menos 4 s, e fica nela até os dados chegarem. O brasão
+flutua sobre a pista quadriculada, com a sombra no chão, e o capacete, o pneu, a bandeira e o troféu flutuam nos cantos.
+Fogo sai dos quatro escapamentos do brasão. Quem pede menos movimento no aparelho vê tudo parado e entra direto.
 
 <p align="center">
-  <img src="docs/images/abertura-quadro-1.png" alt="Abertura do app, primeiro quadro: o brasão inclinado, com o brilho laranja" width="140">
-  <img src="docs/images/abertura-quadro-2.png" alt="Abertura do app, segundo quadro: o brasão com o feixe de luz e as faíscas" width="140">
-  <img src="docs/images/abertura-quadro-3.png" alt="Abertura do app, terceiro quadro: o brasão de frente, antes de sumir" width="140">
+  <img src="docs/images/abertura-quadro-1.png" alt="Abertura do app, primeiro quadro: o brasão inclinado sobre a pista, com os quatro objetos nos cantos" width="140">
+  <img src="docs/images/abertura-quadro-2.png" alt="Abertura do app, segundo quadro: o brasão com o fogo saindo dos escapamentos" width="140">
+  <img src="docs/images/abertura-quadro-3.png" alt="Abertura do app, terceiro quadro: o brasão flutuando, antes de sumir" width="140">
 </p>
 
 ## Instalar no celular

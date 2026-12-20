@@ -1,0 +1,103 @@
+$fade-in-delay: 600ms;
+$fade-in-duration: 500ms;
+$spark-size: 0.1875rem;
+$spark-rise: -5.6rem;
+$lick-low-scale-x: 0.86;
+$lick-low-scale-y: 0.78;
+$lick-low-opacity: 0.75;
+$lick-mid-scale-x: 1.02;
+$lick-mid-scale-y: 1.08;
+$lick-high-scale-x: 0.92;
+$lick-high-scale-y: 1.22;
+$lick-high-opacity: 0.86;
+$lick-sway: 5%;
+$lick-lean: 4%;
+
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.defs {
+  position: absolute;
+}
+
+.flame {
+  position: absolute;
+  left: calc(var(--flame-x) - var(--flame-width) / 2);
+  top: calc(var(--flame-y) - var(--flame-height));
+  width: var(--flame-width);
+  height: var(--flame-height);
+  transform-origin: 50% 100%;
+  transform: rotate(var(--flame-angle));
+  mix-blend-mode: screen;
+}
+
+.spark {
+  position: absolute;
+  left: var(--spark-x);
+  top: var(--spark-y);
+  display: none;
+  width: $spark-size;
+  height: $spark-size;
+  border-radius: var(--ckm-radius-full);
+  background-color: var(--ckm-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host {
+    opacity: 0;
+    animation: fire-in $fade-in-duration var(--ckm-ease-out) $fade-in-delay forwards;
+  }
+
+  .flame {
+    animation: flame-lick var(--flame-cycle) ease-in-out var(--flame-delay) infinite alternate;
+  }
+
+  .spark {
+    display: block;
+    opacity: 0;
+    animation: spark-rise var(--spark-cycle) linear var(--spark-delay) infinite;
+  }
+}
+
+@keyframes fire-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes flame-lick {
+  0% {
+    transform: rotate(var(--flame-angle)) scale($lick-low-scale-x, $lick-low-scale-y) translateX(-$lick-sway);
+    opacity: $lick-low-opacity;
+  }
+
+  55% {
+    transform: rotate(var(--flame-angle)) scale($lick-mid-scale-x, $lick-mid-scale-y) translateX($lick-lean);
+    opacity: 1;
+  }
+
+  100% {
+    transform: rotate(var(--flame-angle)) scale($lick-high-scale-x, $lick-high-scale-y) translateX(-$lick-sway * 0.5);
+    opacity: $lick-high-opacity;
+  }
+}
+
+@keyframes spark-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--spark-drift), $spark-rise);
+  }
+}

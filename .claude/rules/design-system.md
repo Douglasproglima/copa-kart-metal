@@ -88,8 +88,11 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 9. O `prefers-reduced-motion` do `tokens.css` não se sobrescreve.
 10. Conteúdo e barra inferior limitados a `var(--ckm-container-max)` (480 px), centralizados no desktop. Nada de rolagem
     horizontal a partir de 320 px de largura.
-11. No máximo um elemento com brilho (`glow`) por tela. Vale também para a abertura: lá, o brilho é o laranja que
-    pulsa atrás do brasão.
+11. Um brilho fixo por tela (DD-077). O brilho fixo é o de um elemento que fica na tela enquanto ela está aberta, como
+    o card da próxima etapa. Não contam:
+    - o que é passageiro: a abertura, com o laranja que pulsa, o fogo nos escapamentos e a luz da pista, e os fogos
+      dos Campeões, que somem sozinhos;
+    - o cenário: a luz laranja atrás da pista no topo do Início.
 
 Proibido também: laranja como texto pequeno sobre `--ckm-bg-elevated` (4,38:1), `muted` sobre `elevated`, e
 `--ckm-border-steel` como borda de controle. Controle usa `--ckm-border-input`.
@@ -134,13 +137,15 @@ mostra, passa pelo Planejador antes.
 | `ckm-discard-badge` | Selo "Descarte ativo" | Um selo só, no topo da lista Geral, quando o descarte já vale (DD-030). Não se repete na linha. No detalhe do piloto, a etapa descartada aparece riscada |
 | `ckm-stage-card` | Uma etapa: o número, a palavra "Etapa" ou "Final", data, local, peso e situação | Ver abaixo |
 | `ckm-countdown` | Contagem até a próxima etapa, em dias, horas e minutos | Atualiza a cada 60 s. Sem animação com `prefers-reduced-motion` |
-| `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. O brasão é o destaque da tela: 75% da largura, e no desktop o limite é a altura, até 60% dela, sem o teto de 22rem (DD-060). Fica 4 s a cada vez que o app abre (DD-057), ou até o primeiro dado chegar, se demorar mais, e sai com um fade de 0,4 s. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima |
+| `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. Desde o V2 (#178, DD-076): o fogo nos quatro escapamentos do brasão (`ckm-splash-fire`), com faíscas subindo, entra 0,6 s depois do brasão e sai com o fade. O fogo dos olhos da caveira não existe, por decisão do dono. O brasão flutua sobre a pista em perspectiva (`ckm-scenery-floor`), com a sombra no chão encolhendo quando ele sobe, e o capacete, o pneu, a bandeira e o troféu (`ckm-scenery-object`) flutuam nos cantos. O `perspective` mora no `.splash__scene`, com `overflow: hidden`: sem ele, as chamas laterais passavam da borda em 320 px. O movimento é só por `transform` e `opacity`, e o ciclo mais curto, o do miolo da chama, é de 1,04 s. A abertura é passageira e não conta na regra 11 (DD-077). O brasão é o destaque da tela: 75% da largura, e no desktop o limite é a altura, até 60% dela, sem o teto de 22rem (DD-060). Fica 4 s a cada vez que o app abre (DD-057), ou até o primeiro dado chegar, se demorar mais, e sai com um fade de 0,4 s. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima, com as chamas, os objetos e a pista desenhados e parados |
 | `ckm-skeleton` | Bloco de carregando | Sem brilho com `prefers-reduced-motion` |
 | `ckm-empty-state` | Tela sem dados | O brasão, um título e um texto (DD-021). Sem botão: nenhuma tela tinha uma ação para oferecer, e a entrada saiu (A-027) |
 | `ckm-offline-banner` | Sem internet, ou os dados da cópia | Sem internet: "Sem internet. Mostrando os dados de [quando]". Com o Supabase fora do ar e a cópia lida, no mesmo lugar e pela entrada `copyOf`: "Mostrando os dados de 19/12 às 09:00. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia no fuso de São Paulo (ADR-0012, DD-066). A data com a hora dos dois avisos sai do `formatDateTime` de `packages/shared/src/format/` (DD-074) |
 | `ckm-error-state` | Erro, com o botão "Tentar de novo" | Só quando o Supabase e a cópia falham. A entrada `reason` é obrigatória e é o `LoadError` de `packages/shared/`, o mesmo tipo da store, com os quatro motivos (A-018, A-036, DD-070, DD-073). `network`: "Sem internet." e "Confira a conexão e toque em Tentar de novo.". `server`: "O sistema do campeonato não respondeu." e "Tente de novo em alguns minutos.". `paused`: "Os dados do campeonato estão fora do ar agora." e "Tente de novo mais tarde.". `invalid-data`, quando o banco ou a cópia trazem um dado que o app não entende: "Os dados do campeonato têm um erro." e "Avise o organizador da Copa para corrigir." |
 | `ckm-update-banner` | Versão nova pronta | "Nova versão disponível" e o botão "Atualizar" |
 | `ckm-install-prompt` | Como instalar | No Android, o aviso do navegador. No Safari do iPhone, o passo a passo do Compartilhar |
+| `ckm-scenery-floor` | A pista quadriculada em perspectiva, em `ui/scenery/` (V2, #178) | Sem entrada. As cores vêm de `--ckm-bg-canvas` e `--ckm-bg-elevated`. A pista anda um quadrado a cada 0,7 s, só com `prefers-reduced-motion: no-preference`. Usada na abertura e, no V3, no topo do Início |
+| `ckm-scenery-object` | Um objeto com volume que flutua, em `ui/scenery/` (V2, #178) | Entradas `kind` (`tire`, `helmet`, `flag` ou `trophy`) e `placement`, com a posição, o tamanho, o tempo e a inclinação. O desenho é SVG decorativo, com `aria-hidden`, e as cores ficam no próprio desenho. Cada instância tem ids de degradê próprios, para dois objetos iguais na página não se pisarem. Cada objeto sobe e desce em 7,6 a 10 s, ida e volta, com a sombra no chão. Com `prefers-reduced-motion`, fica parado no lugar, com a sombra |
 
 ### `ckm-ranking-row`
 
@@ -194,19 +199,28 @@ ordem alfabética é a do texto da tela.
   quando nenhuma etapa está `upcoming` e pelo menos uma está `finished`, pelo `isChampionshipOver` de
   `packages/shared/src/stages/`. A mesma função troca o card da próxima etapa por "O campeonato terminou".
 - Um degrau por posição, e não por piloto (DD-073). Os degraus saem do `podiumSteps` de `packages/shared/src/stages/`:
-  - entram todos os pilotos com posição de 1 a 3, sem corte. Os empatados ficam no mesmo degrau, um nome por linha,
-    em ordem alfabética do texto da tela;
+  - entram todos os pilotos com posição de 1 a 3, sem corte. Os empatados ficam no mesmo degrau, em ordem
+    alfabética do texto da tela;
   - a coluna sai da posição: o 1º no meio, o 2º à esquerda e o 3º à direita. A posição que o empate pula deixa a
     coluna vazia, e o 1º fica sempre no meio;
   - não há limite de nomes. O card cresce para baixo, nunca para o lado.
 - Em cada degrau, de cima para baixo:
-  - o nome de cada piloto em Oswald 700 `base`, que quebra a linha e nunca corta;
+  - os nomes numa lista (`<ul>`), para o leitor de tela dizer quantos empataram. Cada nome em Oswald 700 `base`,
+    que quebra a linha e nunca corta. No degrau com empate, cada nome fica numa etiqueta com fundo
+    `--ckm-bg-elevated` e raio `sm`, para dois nomes não se lerem como um só (DD-075, A-046);
   - os pontos em Oswald 700 `xl`, `--ckm-text-primary` e `.ckm-num`, com o "pts" em Roboto Condensed 400 `sm` e
     `--ckm-text-secondary`. Aparecem uma vez, porque quem empatou tem os mesmos pontos;
   - o selo "empate", só no degrau com dois nomes ou mais: pílula com borda `--ckm-border-input`, texto
     `--ckm-text-primary` em `sm`;
   - a base com "1º", "2º" ou "3º", em ouro, prata ou bronze, com o texto em `--ckm-on-podium`. A altura diz a posição
     (5rem, 3,75rem e 2,75rem), e o número diz também, além da cor (regra 4).
+- Quando o card tem até 18rem por dentro (`@container`, sem JavaScript), os degraus viram uma lista do 1º ao 3º
+  (DD-075):
+  - cada degrau tem a faixa da posição em cima, na altura de `--ckm-position-badge-size`, e o nome na largura toda;
+  - a ordem do HTML já é a da leitura, e a coluna do meio do pódio é só visual;
+  - vira lista em 320 px com a fonte padrão e com a fonte do sistema grande. Em 360 e 390 px, fica em degraus;
+  - o limite de 18rem saiu da medida do U13 (#171): com 14rem, em 320 px, o ")" de "(Wellington)" descia sozinho
+    para a linha de baixo (A-047).
 
 ### `ckm-weight-badge`
 
@@ -263,7 +277,7 @@ O pack de ilustrações não entra no app (DD-021).
 - [ ] Sem rolagem horizontal em 320 px. Centralizada em 480 px no desktop.
 - [ ] Os três estados: carregando, com os dados (do Supabase, da cópia ou do cache sem internet), e erro, quando o
   Supabase e a cópia falham.
-- [ ] No máximo um brilho na tela.
+- [ ] Um brilho fixo na tela, no máximo (regra 11).
 - [ ] O axe em 390x844 sem violação `critical` nem de contraste (ADR-0007).
 - [ ] Pontos inteiros, iguais aos de `packages/shared`.
 
