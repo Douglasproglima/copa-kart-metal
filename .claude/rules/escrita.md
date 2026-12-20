@@ -22,7 +22,7 @@ código, comando nem flag.
 ## Texto da tela
 
 - Fala com os amigos da pista, com leveza, sem gíria que só um entende.
-- Mensagem de erro diz o que aconteceu e o que fazer: "Sem internet. Mostrando a classificação de ontem, 21h."
+- Mensagem de erro diz o que aconteceu e o que fazer: "Sem internet. Mostrando a classificação de 19/12 às 21:00."
 - Botão diz a ação: "Ver etapa", não "Clique aqui".
 
 ## Antes de entregar texto
