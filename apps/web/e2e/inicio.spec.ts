@@ -24,12 +24,17 @@ function finalRow(id: number, startsAt: string) {
   return { ...stageRow(id, 'upcoming', startsAt), title: 'Final', weight: 2.0, is_final: true };
 }
 
-async function serveStages(page: Page, stages: object[]): Promise<void> {
+interface ServedLists {
+  readonly drivers?: object[];
+  readonly race_results?: object[];
+}
+
+async function serveStages(page: Page, stages: object[], lists: ServedLists = {}): Promise<void> {
   const tables: Record<string, object[]> = {
     championships: [{ id: 1, name: 'Copa do teste' }],
     stages,
-    drivers: [{ id: 1, nickname: 'Piloto 01', photo_path: null, draw_order: null }],
-    race_results: [],
+    drivers: lists.drivers ?? [{ id: 1, nickname: 'Piloto 01', photo_path: null, draw_order: null }],
+    race_results: lists.race_results ?? [],
   };
   await page.route(`${localSupabaseRestUrl}/*`, async (route) => {
     const table = new URL(route.request().url()).pathname.split('/').pop() ?? '';
@@ -56,6 +61,29 @@ test.describe('tela Início, com o seed', () => {
     await expect(card).toContainText('13/03 às 18:00');
     await expect(card.locator('ckm-weight-badge')).toContainText('Peso 1,5x');
     await expect(card.locator('ckm-countdown [role="timer"]')).toHaveAttribute('aria-label', /^Faltam \d+ dias?, /);
+  });
+
+  test('shows the podium of the standings after the last finished stage, in the order of the Classificação', async ({
+    page,
+  }) => {
+    const podium = page.locator('.podium');
+    await expect(podium.getByRole('heading', { level: 2 })).toHaveText('Pódio até agora');
+    await expect(podium).toContainText('Depois da Etapa 3');
+    await expect(podium.locator('.podium__base')).toHaveText(['1º', '2º', '3º']);
+    const podiumNames = await podium.locator('.podium__name').allTextContents();
+    await page.goto('classificacao');
+    await expect(page.locator('ckm-ranking-row').first()).toBeVisible();
+    const standingsNames = await page.locator('ckm-ranking-row .nickname').allTextContents();
+    expect(podiumNames).toEqual(standingsNames.slice(0, 3));
+  });
+
+  test('puts the podium below the next stage and above the discard badge, with a single glow on the screen', async ({
+    page,
+  }) => {
+    const top = async (selector: string) => (await page.locator(selector).first().boundingBox())?.y ?? 0;
+    expect(await top('.next')).toBeLessThan(await top('.podium'));
+    expect(await top('.podium')).toBeLessThan(await top('ckm-discard-badge'));
+    await expect(page.locator('.ckm-steel-card--active')).toHaveCount(1);
   });
 
   test('uses the name of the current championship, from the database, as the title', async ({ page }) => {
@@ -132,6 +160,41 @@ test.describe('tela Início, com o seed', () => {
 });
 
 test.describe('tela Início, com dados fabricados', () => {
+  const longNicknames = ['Maximiliano-Alexandrino', 'Bartolomeu-Desembargador', 'Cristovao-Montenegrino'];
+  const resultOf = (driverId: number, position: number) => ({
+    stage_id: 1,
+    driver_id: driverId,
+    completed: true,
+    finish_position: position,
+    pole: false,
+    fastest_lap: false,
+    kart_number: null,
+  });
+
+  test('keeps the podium inside the screen at 320px, with long nicknames', async ({ page }, testInfo) => {
+    await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'upcoming', '2099-04-24T21:00:00+00:00')], {
+      drivers: longNicknames.map((nickname, index) => ({
+        id: index + 1,
+        nickname,
+        photo_path: null,
+        draw_order: null,
+      })),
+      race_results: longNicknames.map((_, index) => resultOf(index + 1, index + 1)),
+    });
+    await page.setViewportSize(narrowestViewport);
+    await page.goto('inicio');
+    await expect(page.locator('.podium__name')).toHaveText(longNicknames);
+    await expectNoHorizontalScroll(page);
+    await page.screenshot({ path: testInfo.outputPath(`inicio-podio-320-${testInfo.project.name}.png`) });
+  });
+
+  test('does not show the podium before the first stage is finished', async ({ page }) => {
+    await serveStages(page, [stageRow(1, 'upcoming', '2099-04-24T21:00:00+00:00')]);
+    await page.goto('inicio');
+    await expect(page.locator('.next')).toBeVisible();
+    await expect(page.locator('.podium')).toHaveCount(0);
+  });
+
   test('says "Data a definir", with no countdown, for an upcoming stage without a date', async ({ page }) => {
     await serveStages(page, [stageRow(1, 'finished', null), stageRow(2, 'upcoming', null)]);
     await page.goto('inicio');
