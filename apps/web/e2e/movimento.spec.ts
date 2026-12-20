@@ -129,7 +129,10 @@ test.describe('o movimento do app', () => {
     await page.getByRole('tab', { name: 'Por etapa' }).click();
     const transitionProperty = await indicator.evaluate((element) => getComputedStyle(element).transitionProperty);
     expect(transitionProperty).toBe('transform');
-    await waitForTransitionsToSettle(page);
+    const selectedTab = await page.getByRole('tab', { name: 'Por etapa' }).boundingBox();
+    await expect
+      .poll(async () => (await indicator.boundingBox())?.x, { timeout: 5000 })
+      .toBeCloseTo(selectedTab?.x ?? 0, 0);
     const after = await indicator.boundingBox();
     expect((after?.x ?? 0) - (before?.x ?? 0)).toBeGreaterThan(100);
     expect(after?.width).toBeCloseTo(before?.width ?? 0, 0);
