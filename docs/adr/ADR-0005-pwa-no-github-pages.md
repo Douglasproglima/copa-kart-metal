@@ -32,7 +32,7 @@ Supabase pausa depois de dias sem requisição.
 
 ## Alternativas descartadas
 
-- **Só reativar no painel quando pausar**: no dia da corrida, o app abriria com dado velho até o dono reativar.
+- **Só reativar no painel quando pausar**: no dia da corrida, o app mostraria a tela de erro até o dono reativar.
 - **Domínio próprio**: dispensável em 2027.
 - **Plano pago**: o dono preferiu o grátis reforçado em 20/12/2026.
 
@@ -42,3 +42,7 @@ Supabase pausa depois de dias sem requisição.
   no Playwright (`.claude/rules/testes.md`).
 - O GitHub desliga workflow agendado em repositório público depois de 60 dias sem atividade. O keep-alive precisa de
   vigia (achado A-007).
+- O cache do service worker não cobre o projeto pausado. A estratégia `freshness` só usa o cache quando a rede falha ou
+  passa do `timeout`, e o projeto pausado responde com um erro HTTP, que chega ao app como veio. Medido no
+  `ngsw-worker.js` do `@angular/service-worker` 22.3.4, pelo Planejador e pela DevOps em 20/12/2026. Quem cobre esse
+  caso é a cópia dos dados publicada com o site (ADR-0012).

@@ -85,7 +85,8 @@ Uma mudança de tabela, coluna ou view muda um contrato. A PR que muda prova, el
 - A integração nativa do Supabase com o GitHub fica desligada (DD-044).
 - O plano grátis pausa o projeto depois de dias sem nenhuma requisição (conferir o prazo no plano vigente). Um workflow
   de keep-alive faz uma leitura duas vezes por dia para isso não acontecer (ADR-0005, DD-046). Se pausar mesmo assim, o
-  dono reativa no painel, e o app mostra o cache enquanto isso.
+  dono reativa no painel. Enquanto isso, o app mostra a cópia dos dados publicada com o site (ADR-0012). O cache do
+  service worker não entra, porque o projeto pausado responde com erro HTTP, e não com falha de rede.
 
 ## Código no servidor
 

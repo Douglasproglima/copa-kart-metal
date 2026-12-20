@@ -53,7 +53,8 @@ DD-047). O plano tem o detalhe de cada job; este ADR guarda a decisão.
   - a aprovação de deploy pela API (`pending_deployments`) está negada no `.claude/settings.json`. Sessão nenhuma
     aprova deploy;
   - o `db reset` com `--remote` também está negado, e o `db push` e o `db dump` pedem confirmação.
-- Se o keep-alive for desligado e ninguém perceber, o projeto pausa, e o app mostra o cache até o dono reativar.
+- Se o keep-alive for desligado e ninguém perceber, o projeto pausa. Até o dono reativar, o app mostra a cópia dos
+  dados publicada com o site (ADR-0012), e não o cache do service worker.
 
 ## O que a `v0.2.0` ensinou
 
