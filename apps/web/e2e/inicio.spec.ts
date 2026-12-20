@@ -82,6 +82,39 @@ test.describe('tela Início, com o seed', () => {
     expect(standingsHeight).toBeLessThan(oneLineBadgeMaxHeight);
   });
 
+  test('says how many are confirmed on the next stage and opens the list with the update time', async ({ page }) => {
+    const toggle = page.getByRole('button', { name: /pilotos confirmados/ });
+    await expect(toggle).toContainText('21 pilotos confirmados');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const items = page.locator('.confirmed__list li');
+    await expect(items).toHaveCount(21);
+    await expect(items.first()).toHaveText('Piloto 01');
+    await expect(page.locator('.confirmed__list')).not.toContainText('Piloto 18');
+    await expect(page.locator('.confirmed__note')).toHaveText(
+      /^Lista sujeita a alteração\. Atualizada em \d{2}\/\d{2}, \d{1,2}h(\d{2})?\.$/,
+    );
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(items.first()).toBeHidden();
+  });
+
+  test('keeps the open list free of contrast and critical violations at 390x844, with no horizontal scroll at 320px', async ({
+    page,
+  }, testInfo) => {
+    await page.getByRole('button', { name: /pilotos confirmados/ }).click();
+    await expect(page.locator('.confirmed__list li').first()).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    const blocking = violations.filter(
+      (violation) => violation.id === 'color-contrast' || violation.impact === 'critical',
+    );
+    expect(blocking.map((violation) => violation.id)).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath('inicio-confirmados-' + testInfo.project.name + '.png') });
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expectNoHorizontalScroll(page);
+  });
+
   test('has no contrast or critical accessibility violations at 390x844, and no horizontal scroll at 320px', async ({
     page,
   }, testInfo) => {

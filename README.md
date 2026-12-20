@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/tela-inicio.png" alt="Tela Início, com a próxima corrida e a contagem regressiva" width="200">
+  <img src="docs/images/tela-inicio.png" alt="Tela Início, com a próxima corrida, a contagem regressiva e a lista dos pilotos confirmados aberta" width="200">
   <img src="docs/images/tela-classificacao.png" alt="Tela Classificação, aba Geral, com a variação de posição e os bônus" width="200">
   <img src="docs/images/etapas-390x844.png" alt="Tela Etapas, com o cartão de cada etapa" width="200">
   <img src="docs/images/regras-390x844.png" alt="Tela Regras, com a tabela de pontos por peso" width="200">
@@ -37,10 +37,10 @@ edição.
 
 O app tem quatro telas, na barra inferior:
 
-- **Início:** o nome do campeonato, a próxima corrida, com o peso e a contagem regressiva.
+- **Início:** o nome do campeonato, a próxima corrida, com o peso, a contagem regressiva e os pilotos confirmados. Tocar em "N pilotos confirmados" abre a lista com os apelidos, e embaixo dela a hora da última mudança do admin.
 - **Classificação:** a classificação geral, com o descarte aplicado, e o resultado de cada etapa. Tocar num piloto abre, na
   própria lista, a posição, os pontos e os bônus dele em cada etapa, com a etapa descartada riscada.
-- **Etapas:** a lista das etapas do campeonato, com data, peso e situação.
+- **Etapas:** a lista das etapas do campeonato, com data, peso e situação. O card da próxima etapa tem a mesma lista de confirmados.
 - **Regras:** os pontos por posição e o regulamento.
 
 Os pontos, o descarte e o desempate são calculados no próprio aparelho, a partir dos dados brutos do campeonato.
@@ -107,7 +107,7 @@ O banco local sobe com `npm run db:start` e precisa do Docker. O passo a passo e
 ## Guia do admin
 
 O admin lança tudo pelo Table Editor do painel do Supabase. O app só lê. Quatro tabelas importam:
-`championships`, `drivers`, `stages` e `race_results`.
+`championships`, `drivers`, `stages`, `race_results` e `stage_entries`.
 
 Para treinar sem tocar nos dados de verdade, suba o banco local com `npm run db:start` e abra o Studio em
 `http://127.0.0.1:15323`. Ele já vem com dois campeonatos de exemplo, com nomes fictícios.
@@ -237,17 +237,33 @@ De onde vem cada dado:
 Só depois de lançar todas as linhas, mude o `status` da etapa para `finished`. Etapa `upcoming` ou `cancelled` não
 pontua, mesmo com resultado lançado.
 
-### 6. Cancelar uma etapa
+### 6. Confirmar os pilotos de uma etapa
+
+A lista que o piloto vê no card da próxima etapa vem da tabela `stage_entries`, uma linha por piloto e etapa:
+
+- `championship_id`, `stage_id` e `driver_id`: o campeonato, a etapa e o piloto. A etapa e o piloto têm de ser do mesmo campeonato, senão o banco recusa.
+- `confirmed`: começa em `TRUE`. Quem confirmou presença fica com `TRUE`.
+- Para tirar um piloto da lista, **não apague a linha**: mude o `confirmed` dele para `FALSE`. Assim a hora da última mudança também vale para quem saiu.
+- A hora que o app mostra, em "Atualizada em 15/01, 21h", é a da última linha que o admin mexeu naquela etapa, no horário de Brasília. Ela muda sozinha.
+- Etapa sem nenhuma linha confirmada não mostra a linha dos confirmados no card.
+
+O app só mostra a lista da próxima etapa, a primeira `upcoming` com data.
+
+<p align="center">
+  <img src="docs/images/etapas-confirmados-390x844.png" alt="Card da próxima etapa na tela Etapas, com a lista dos 21 pilotos confirmados aberta e a linha Lista sujeita a alteração" width="360">
+</p>
+
+### 7. Cancelar uma etapa
 
 Mude o `status` para `cancelled`. A etapa continua na lista, não pontua e não conta para o descarte.
 
-### 7. Registrar o sorteio
+### 8. Registrar o sorteio
 
 O sorteio de desempate só acontece quando dois ou mais pilotos empatam em tudo. Registre o resultado no `draw_order` de
 cada empatado: 1 fica na frente, 2 em seguida, e o número não se repete no campeonato. Enquanto algum dos empatados estiver
 sem número, a apuração os mantém na mesma posição.
 
-### 8. Se o projeto pausar
+### 9. Se o projeto pausar
 
 O plano grátis do Supabase pausa o projeto depois de dias sem uso. Para reativar, abra o painel, entre no projeto e use o
 botão de restaurar.
