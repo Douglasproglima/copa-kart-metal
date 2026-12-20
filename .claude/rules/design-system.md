@@ -144,16 +144,26 @@ mostra, passa pelo Planejador antes.
 
 ### `ckm-ranking-row`
 
-- `position`: número a partir de 1. Pilotos empatados sem sorteio têm a mesma posição e o selo "empate" (DD-015).
-- `delta`: a variação contra a classificação depois da etapa concluída anterior (DD-016). Sem etapa anterior, não há
-  seta. O `aria-label` diz "Subiu 2 posições", "Caiu 1 posição" ou "Manteve a posição".
+- `variant`: `standings`, o padrão, ou `stage`.
+  - `standings`, na Geral: a linha é um `<button>` com `aria-expanded`, mostra a variação e tem o fundo plano,
+    `--ckm-bg-surface`;
+  - `stage`, na aba Por etapa: a linha simples, sem botão e sem variação, com o `.ckm-steel-card`. Quem a usa é o
+    `ckm-stage-ranking-tab`, o componente da aba em `features/classificacao/` (A-017, A-023).
+- `position`: número a partir de 1, ou `null`. Com `null`, o selo fica vazio: é o piloto que faltou ou não terminou a
+  etapa. Pilotos empatados sem sorteio têm a mesma posição e o selo "empate" (`tied`, DD-015).
+- `change`: a variação contra a classificação depois da etapa concluída anterior (DD-016). Só na `standings`. Com
+  `null`, sem etapa anterior, não há seta. O `aria-label` diz "Subiu 2 posições", "Caiu 1 posição" ou "Manteve a
+  posição".
+- `note`: "Faltou" ou "Não terminou", o texto do `describeStageResult` de `packages/shared/src/format/`, ao lado do
+  nome. É o mesmo texto da Geral e da aba Por etapa (A-017).
 - `name`: o nome do piloto, como sai do `driverName` de `packages/shared/src/format/` (DD-067). "Apelido (Nome)",
   ou só o apelido, ou só o primeiro nome. Nunca o sobrenome. Nome longo quebra a linha, sem cortar.
 - `points`: inteiro, com o sufixo "pts".
 - `bonuses`: "Pole +2" e "Volta + rápida +2", em `--ckm-accent` (DD-029). Na Geral, são os da última etapa concluída
   (DD-031).
 - Selo: "empate". O "Descarte ativo" não vai na linha (DD-030).
-- Tocar na linha abre, na própria lista, os pontos do piloto em cada etapa, com a descartada riscada (DD-032).
+- Na `standings`, tocar na linha abre, na própria lista, os pontos do piloto em cada etapa, com a descartada riscada
+  (DD-032). A tela diz se está aberta pela entrada `expanded` e ouve o toque pela saída `toggled`.
 - Selo da posição de 34 x 34 px (`--ckm-position-badge-size`): ouro, prata e bronze no pódio, com o texto em
   `--ckm-on-podium`. Os demais, transparentes com borda `steel`.
 - Sem destaque de "usuário logado": o app não tem login.
@@ -260,7 +270,7 @@ direita.
 | Os tokens | §3, §4 e §5 | Nada. Os valores são os do `tokens.css` v1.1.0 |
 | As regras que não se quebram | §2 e o "Proibido" do §3 | Largura mínima de 320 px, e não 360 (ADR-0007) |
 | `.ckm-steel-card`, `ckm-button` | §6.1 e §6.2 | O botão ficou só com `primary` e `ghost`, numa altura só (A-027) |
-| `ckm-ranking-row` | §6.3 | Posição sem teto de 30. Selo "empate" (DD-015). Variação contra a etapa concluída anterior (DD-016). Saiu o `highlight` de usuário logado. A entrada `pilotName` virou `nickname`, e depois `name`, com o apelido e o primeiro nome (DD-067) |
+| `ckm-ranking-row` | §6.3 | Posição sem teto de 30. Selo "empate" (DD-015). Variação contra a etapa concluída anterior (DD-016). Saiu o `highlight` de usuário logado. A entrada `pilotName` virou `nickname`, e depois `name`, com o apelido e o primeiro nome (DD-067). O `delta` virou `change`. Entraram o `variant`, para a aba Por etapa usar a mesma linha, e o `note`, com "Faltou" e "Não terminou" (A-017) |
 | `ckm-weight-badge` | §6.4 | Vírgula no peso (DD-018). Final por `is_final`, não por peso 2,0 (ADR-0001). A Final sem brilho (DD-052) |
 | `ckm-discard-badge` | §6.5 | A Final, e não a "Etapa 7", nunca é descartada (ADR-0008). Um selo só, no topo da Geral, e não na linha (DD-030) |
 | `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001). Só a próxima etapa com `--active` (DD-052). O número e, ao lado, "Etapa" ou "Final", sem o título repetido (DD-064) |
