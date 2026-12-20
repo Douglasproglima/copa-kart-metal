@@ -110,7 +110,7 @@ Da auditoria de UX e UI da `develop`, antes da `v1.0.0` (DD-056):
 - [ ] U5 · O card "Próxima corrida" da Classificação ocupa espaço demais · Desenvolvedor
 - [ ] U6 · As cores do pódio na aba Por etapa, e "na última etapa" junto dos bônus da Geral · Desenvolvedor
 - [ ] U8 · O número grande e o título "Etapa N" repetem a mesma informação · Desenvolvedor
-- [ ] D2 · Tokens sem uso saem ou viram reserva anotada no `tokens.css`. Candidatos: `border-rivet`, `danger-strong`,
+- [ ] D2 · Tokens sem uso saem ou viram reserva anotada no `tokens.css`. Candidatos: `danger-strong`,
   `duration-base`, `font-size-display`, `radius-lg`, `radius-full`, `shadow-amber-glow`, `text-muted` e `z-toast` ·
   Desenvolvedor, com o Planejador no `design-system.md`
 - [ ] D3 e D4 · Tokens para o `letter-spacing: 0.06em`, que se repete, e para os tamanhos `1.5rem`, `12rem` e

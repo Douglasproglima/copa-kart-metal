@@ -24,6 +24,7 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 | `--ckm-bg-surface` | `#1E2228` | Cards, cabeçalho, barra inferior | |
 | `--ckm-bg-elevated` | `#2A2E34` | Topo de tabela, card em destaque | |
 | `--ckm-border-steel` | `#3A3F45` | Borda decorativa | 1,50:1 |
+| `--ckm-border-rivet` | `#525860` | Fundo do selo de peso da etapa cancelada, com texto `--ckm-text-primary` (5,85:1) | 2,22:1 |
 | `--ckm-border-input` | `#6B7280` | Borda de controle | 3,30:1 |
 | `--ckm-primary` | `#FF5A1F` | Laranja: ação, aba ativa, Final | 5,12:1 |
 | `--ckm-primary-hover` e `--ckm-primary-pressed` | `#FF7A45` e `#E04810` | Hover e toque | |
@@ -152,6 +153,9 @@ mostra, passa pelo Planejador antes.
 - Fundo `--ckm-accent` e texto `--ckm-on-accent`.
 - Na Final, fundo `--ckm-primary` e texto `--ckm-on-primary`, sem brilho (DD-052). O selo laranja é o destaque da
   Final. Ela vem de `is_final` da etapa, nunca de um peso fixo.
+- Na etapa cancelada, fundo `--ckm-border-rivet` e texto `--ckm-text-primary`, com 5,85:1. Vale também para a Final
+  cancelada: o selo fica cinza, e não laranja. O cinza diz que o peso não contou, e o selo "Cancelada" do card diz em
+  palavras.
 
 ### `ckm-stage-card`
 
