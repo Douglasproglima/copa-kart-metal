@@ -160,9 +160,9 @@ Plano: `docs/plano/v1.2.0.md`. Os efeitos esperam o voto do dono no protótipo. 
 - [x] V2 · O fogo nos escapamentos e a pista na abertura (E1 e E6a, DD-076) · Auxiliar · #178 · 20/12/2026
 - [x] V3 · Os fogos dos campeões, os degraus subindo e a pista no Início (E2a, E2b e E6b, DD-076) · Auxiliar,
   depois do U13, do V1 e do V2 · #180 · 20/12/2026
-- [ ] V4 · O brasão com o fogo na faixa do Início, no lugar do capacete, do troféu e da bandeira (mudança do E6b,
-  DD-078) · Auxiliar
-- [ ] Release `v1.2.0`, com o ok do dono · Orquestrador
+- [x] V4 · O brasão com o fogo na faixa do Início, no lugar do capacete, do troféu e da bandeira (mudança do E6b,
+  DD-078) · Auxiliar · #189 · 20/12/2026
+- [x] Release `v1.2.0`, com o ok do dono · Orquestrador · #191 · 20/12/2026
 
 ## Mudanças no roadmap
 
