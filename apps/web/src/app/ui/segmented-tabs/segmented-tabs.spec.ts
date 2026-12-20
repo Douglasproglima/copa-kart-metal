@@ -43,4 +43,27 @@ describe('SegmentedTabs', () => {
     await fixture.whenStable();
     expect(tabs(root).map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'true']);
   });
+
+  describe('the sliding background of the selected tab', () => {
+    const indicator = (root: HTMLElement) => root.querySelector<HTMLElement>('.indicator');
+    const position = (root: HTMLElement) => {
+      const style = indicator(root)?.parentElement?.style;
+      return [style?.getPropertyValue('--ckm-tab-count'), style?.getPropertyValue('--ckm-tab-index')];
+    };
+
+    it('is one element, hidden from the screen reader, that the tabs sit on top of', async () => {
+      const root = (await render('general')).nativeElement as HTMLElement;
+      expect(root.querySelectorAll('.indicator')).toHaveLength(1);
+      expect(indicator(root)?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('says how many tabs there are and which one is selected, so the CSS slides it to the right place', async () => {
+      const fixture = await render('general');
+      const root = fixture.nativeElement as HTMLElement;
+      expect(position(root)).toEqual(['2', '0']);
+      tabs(root)[1].click();
+      await fixture.whenStable();
+      expect(position(root)).toEqual(['2', '1']);
+    });
+  });
 });

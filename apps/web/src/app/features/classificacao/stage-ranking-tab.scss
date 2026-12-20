@@ -29,3 +29,10 @@
   padding: 0;
   list-style: none;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .list > li {
+    animation: ckm-row-in var(--ckm-row-enter-duration) var(--ckm-motion-ease) both;
+    animation-delay: calc(min(var(--ckm-row-index, 0), 12) * var(--ckm-row-enter-step));
+  }
+}

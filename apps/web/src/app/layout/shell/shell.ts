@@ -1,6 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { NavigationCancel, NavigationEnd, NavigationError, Router, RouterOutlet } from '@angular/router';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+  Router,
+  RouterOutlet,
+} from '@angular/router';
 import { filter, map, take } from 'rxjs';
 import { ChampionshipStore } from '../../state/championship-store';
 import { AppHeader } from '../../ui/app-header/app-header';
@@ -11,8 +18,10 @@ import { UpdateBanner } from '../../ui/update-banner/update-banner';
 import { ConnectivityService } from '../pwa/connectivity.service';
 import { InstallService } from '../pwa/install.service';
 import { UpdateService } from '../pwa/update.service';
+import { PrefersReducedMotion } from '../splash/prefers-reduced-motion';
 import { Splash } from '../splash/splash';
 import { SplashTimer } from '../splash/splash-timer';
+import { attachCardEntrance, attachCardTilt } from './card-motion';
 
 @Component({
   selector: 'ckm-shell',
@@ -75,5 +84,24 @@ export class Shell {
 
   constructor() {
     this.store.ensureLoaded();
+    this.moveTheCards();
+  }
+
+  private moveTheCards(): void {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const reducedMotion = inject(PrefersReducedMotion);
+    const isReducedMotion = (): boolean => reducedMotion.enabled;
+    const stopTilt = attachCardTilt(host, isReducedMotion);
+    const entrance = attachCardEntrance(host, () => isReducedMotion() || !this.splashGone());
+    const navigation = inject(Router)
+      .events.pipe(filter((event) => event instanceof NavigationStart))
+      .subscribe(() => {
+        entrance.restart();
+      });
+    inject(DestroyRef).onDestroy(() => {
+      stopTilt();
+      entrance.stop();
+      navigation.unsubscribe();
+    });
   }
 }
