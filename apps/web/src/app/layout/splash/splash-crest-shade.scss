@@ -1,4 +1,3 @@
-$float-duration: 4600ms;
 $smallest-scale: 0.72;
 $faintest-opacity: 0.45;
 
@@ -12,7 +11,7 @@ $faintest-opacity: 0.45;
 
 @media (prefers-reduced-motion: no-preference) {
   :host {
-    animation: shade-shrink $float-duration ease-in-out infinite alternate;
+    animation: shade-shrink var(--ckm-splash-float-duration) ease-in-out infinite alternate;
   }
 }
 

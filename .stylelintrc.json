@@ -6,7 +6,9 @@
     "declaration-property-value-disallowed-list": {
       "/^(margin|padding|gap|row-gap|column-gap)(-.+)?$/": ["/\\d+(\\.\\d+)?px/"],
       "/^font-size$/": ["/\\d+(\\.\\d+)?px/"],
-      "/^font-family$/": ["/^(?!var\\(--ckm-)/"]
+      "/^font-family$/": ["/^(?!var\\(--ckm-)/"],
+      "/^(animation|transition)(-.+)?$/": ["/(^|[^\\w.-])\\d*\\.?\\d+m?s\\b/", "/cubic-bezier\\(/"],
+      "/^\\$/": ["/(^|[^\\w.-])\\d*\\.?\\d+m?s\\b/", "/cubic-bezier\\(/"]
     }
   }
 }

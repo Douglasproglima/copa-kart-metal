@@ -84,6 +84,17 @@
   --ckm-ranking-change-width: 3rem;
   --ckm-ranking-stage-position-width: 2.5rem;
   --ckm-skeleton-duration: 1400ms;
+  --ckm-scenery-road-duration: 1400ms;
+  --ckm-splash-float-duration: 4600ms;
+  --ckm-splash-fire-delay: 600ms;
+  --ckm-splash-fire-fade-duration: 500ms;
+  --ckm-podium-rise-duration: 450ms;
+  --ckm-podium-rise-ease: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  --ckm-podium-step-delay: 150ms;
+  --ckm-podium-text-delay: 600ms;
+  --ckm-fireworks-particle-duration: 800ms;
+  --ckm-fireworks-fall-duration: 1300ms;
+  --ckm-fireworks-ease: cubic-bezier(0.12, 0.7, 0.3, 1);
   --ckm-nav-label-min: 12px;
   --ckm-nav-label-max: 16px;
   --ckm-nav-height: 4rem;
