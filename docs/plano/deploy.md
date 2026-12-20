@@ -574,7 +574,7 @@ com a chave publicável conta. O ADR-0005 parte dessa premissa desde a T1.4. Se 
 verdes, a premissa caiu, e o caminho é o plano pago.
 
 Para o dia em que o banco estiver fora, o dono escolheu uma cópia diária dos dados, publicada pelo Pages do
-repositório do site. O plano dela é do Planejador (ADR-0012).
+repositório do site, e o app passa a lê-la quando o Supabase falha (ADR-0012).
 
 ### O alerta por e-mail
 
@@ -646,7 +646,8 @@ O que se faz:
 3. Uma vigia que não depende do workflow agendado: o Orquestrador roda `gh workflow list --all` uma vez por mês e
    confere que o `keep-alive.yml` não está como `disabled_inactivity`. A conferência entra no `docs/ESTADO.md`. Se
    estiver desligado, o comando que liga de novo é o `gh workflow enable keep-alive.yml`.
-4. Se pausar mesmo assim, o dono reativa no painel. Enquanto isso, o app provavelmente não mostra o cache.
+4. Se pausar mesmo assim, o dono reativa no painel. Enquanto isso, o cache do service worker provavelmente não
+   aparece (seção abaixo), e quem cobre é a cópia diária no Pages do site (ADR-0012).
 
 ### O cache com o projeto pausado
 
@@ -660,7 +661,8 @@ classificação. O `championship-store.ts` supõe que esse erro é o status 540.
 a produção pausada. Também não se provou num celular. A cópia guardada some depois de 7 dias pelo `maxAge`.
 
 O ADR-0005 diz que o app mostra o cache com o projeto pausado. O achado foi passado ao Orquestrador. A saída de
-emergência que o dono escolheu, a cópia diária dos dados (ADR-0012), cobre esse caso.
+emergência é a cópia diária em JSON no Pages do site, que o app lê quando o Supabase falha com 540, 5xx ou erro de
+rede (ADR-0012).
 
 ## O roteiro nos celulares do dono (T2.7)
 
