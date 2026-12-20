@@ -27,10 +27,11 @@ const crest = {
 const icons = [
   { name: 'icon-192.png', size: 192, source: crest },
   { name: 'icon-512.png', size: 512, source: crest },
-  { name: 'icon-maskable-512.png', size: 512, source: appArt },
   { name: 'apple-touch-icon.png', size: 180, source: appArt },
   { name: 'favicon-32.png', size: 32, source: monogram },
 ];
+
+const maskableIcon = { name: 'icon-maskable-512.png', size: 512, limitInBytes: 100 * 1024 };
 
 const forbiddenMarkers = ['c2pa', 'jumb', 'Exif', 'caBX', 'XML:com.adobe.xmp'];
 const faviconSvgLimitInBytes = 2048;
@@ -78,6 +79,26 @@ for (const icon of icons) {
 }
 
 await browser.close();
+
+const maskableBuffer = readFileSync(join(outputDirectory, maskableIcon.name));
+const maskableSize = readPngSize(maskableBuffer);
+if (maskableSize.width !== maskableIcon.size || maskableSize.height !== maskableIcon.size) {
+  problems.push(
+    `${maskableIcon.name}: expected ${maskableIcon.size}x${maskableIcon.size}, got ${maskableSize.width}x${maskableSize.height}`,
+  );
+}
+if (maskableBuffer.length > maskableIcon.limitInBytes) {
+  problems.push(`${maskableIcon.name}: ${maskableBuffer.length} bytes, limit ${maskableIcon.limitInBytes}`);
+}
+const maskableMarkers = findForbiddenMarkers(maskableBuffer);
+if (maskableMarkers.length > 0) {
+  problems.push(`${maskableIcon.name}: contains ${maskableMarkers.join(', ')}`);
+}
+rows.push({
+  file: `icons/${maskableIcon.name}`,
+  dimension: `${maskableSize.width}x${maskableSize.height}`,
+  bytes: maskableBuffer.length,
+});
 
 const faviconBytes = statSync(join(publicDirectory, 'favicon.svg')).size;
 if (faviconBytes >= faviconSvgLimitInBytes) {
