@@ -113,7 +113,7 @@ protótipos de U2, U3, U5, U6 e U8, este com uma mudança (DD-064), e pediu os t
   número repetido (DD-064). Abaixo de 320 px, o selo do peso deixa de cobrir o texto · Desenvolvedor · #117 · 20/12/2026
 - [ ] U5 e U6 · Na Classificação, a próxima corrida vira uma faixa de uma linha, a aba Por etapa ganha as cores do
   pódio, e a Geral diz de qual etapa são os bônus (DD-064) · Desenvolvedor
-- [ ] U2 · O pódio no Início, depois da primeira etapa concluída (DD-064) · Desenvolvedor
+- [x] U2 · O pódio no Início, depois da primeira etapa concluída (DD-064) · Desenvolvedor · #122 · 20/12/2026
 - [ ] U3 · O selo "Descarte ativo" com uma frase simples e o link para a seção Descarte da tela Regras (DD-064 e
   DD-065) · Desenvolvedor
 - [ ] T1 · Otimizar o `icon-maskable-512.png`, de 427 KB, com a margem de segurança do maskable · Desenvolvedor

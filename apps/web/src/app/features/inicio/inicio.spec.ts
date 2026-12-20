@@ -27,6 +27,20 @@ const NEXT: StoreStage = {
 };
 const FINISHED: StoreStage = { ...NEXT, id: 1, stageNumber: 1, title: 'Etapa 1', startsAt: null, status: 'finished' };
 
+interface PodiumRow {
+  readonly driverId: string;
+  readonly nickname: string;
+  readonly position: number;
+  readonly total: number;
+}
+
+const row = (position: number, nickname: string, total: number): PodiumRow => ({
+  driverId: nickname,
+  nickname,
+  position,
+  total,
+});
+
 type StoreState =
   | { status: 'loading' }
   | { status: 'error'; error: 'network' | 'paused' | 'server' }
@@ -55,12 +69,12 @@ describe('Inicio', () => {
   async function open(
     state: StoreState,
     next: StoreStage | null,
-    options: { discardActive?: boolean } = {},
+    options: { discardActive?: boolean; rows?: readonly PodiumRow[] } = {},
   ): Promise<HTMLElement> {
     const store = {
       state: signal(state),
       nextStage: signal(next),
-      standings: signal({ rows: [], discardActive: options.discardActive ?? false }),
+      standings: signal({ rows: options.rows ?? [], discardActive: options.discardActive ?? false }),
       load,
       ensureLoaded,
     };
@@ -232,6 +246,67 @@ describe('Inicio', () => {
       expect(root.querySelector('button[aria-expanded]')?.textContent.replace(/\s+/g, ' ')).toContain(
         '1 piloto confirmado',
       );
+    });
+  });
+
+  describe('the podium so far', () => {
+    const FINISHED_2: StoreStage = { ...FINISHED, id: 2, stageNumber: 2, title: 'Etapa 2' };
+    const rows = [row(1, 'Ana', 58), row(2, 'Beto', 51), row(3, 'Caio', 47), row(4, 'Duda', 40)];
+    const podium = (root: HTMLElement) => root.querySelector('.podium');
+    const steps = (root: HTMLElement) =>
+      [...root.querySelectorAll('.podium__step')].map((step) =>
+        [...step.children].map((part) => part.textContent).join(' '),
+      );
+
+    it('shows the first three of the standings, in the order 1st, 2nd and 3rd, with points and position', async () => {
+      const root = await open(ready([FINISHED, FINISHED_2, NEXT]), NEXT, { rows });
+      expect(podium(root)?.querySelector('h2')?.textContent).toBe('Pódio até agora');
+      expect(steps(root)).toEqual(['Ana 58 pts 1º', 'Beto 51 pts 2º', 'Caio 47 pts 3º']);
+    });
+
+    it('says after which stage it is, using the last finished one', async () => {
+      const root = await open(ready([FINISHED_2, FINISHED, NEXT]), NEXT, { rows });
+      expect(podium(root)?.textContent).toContain('Depois da Etapa 2');
+    });
+
+    it('does not show before the first stage is finished, even with a standings in hand', async () => {
+      const root = await open(ready([NEXT]), NEXT, { rows });
+      expect(podium(root)).toBeNull();
+    });
+
+    it('does not count a cancelled stage as a finished one', async () => {
+      const cancelled: StoreStage = { ...FINISHED, status: 'cancelled' };
+      const root = await open(ready([cancelled, NEXT]), NEXT, { rows });
+      expect(podium(root)).toBeNull();
+    });
+
+    it('does not show when the standings has no driver', async () => {
+      const root = await open(ready([FINISHED, NEXT]), NEXT, { rows: [] });
+      expect(podium(root)).toBeNull();
+    });
+
+    it('keeps the position the standings gives to drivers who tie, with the same number', async () => {
+      const tied = [row(1, 'Ana', 58), row(2, 'Beto', 51), row(2, 'Caio', 51), row(4, 'Duda', 40)];
+      const root = await open(ready([FINISHED, NEXT]), NEXT, { rows: tied });
+      expect(steps(root)).toEqual(['Ana 58 pts 1º', 'Beto 51 pts 2º', 'Caio 51 pts 2º']);
+    });
+
+    it('shows only the drivers there are, when the championship has less than three', async () => {
+      const root = await open(ready([FINISHED, NEXT]), NEXT, { rows: rows.slice(0, 2) });
+      expect(steps(root)).toEqual(['Ana 58 pts 1º', 'Beto 51 pts 2º']);
+    });
+
+    it('sits below the next stage and above the discard badge, and does not glow', async () => {
+      const root = await open(ready([FINISHED, NEXT]), NEXT, { rows, discardActive: true });
+      const order = [...root.children].map((child) => child.className.split(' ')[0] || child.tagName.toLowerCase());
+      expect(order.indexOf('next')).toBeLessThan(order.indexOf('podium'));
+      expect(order.indexOf('podium')).toBeLessThan(order.indexOf('discard'));
+      expect(podium(root)?.classList.contains('ckm-steel-card--active')).toBe(false);
+    });
+
+    it('shows after the championship is over too', async () => {
+      const root = await open(ready([FINISHED]), null, { rows });
+      expect(podium(root)).not.toBeNull();
     });
   });
 });

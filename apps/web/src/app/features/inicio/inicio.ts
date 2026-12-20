@@ -10,6 +10,8 @@ import { ErrorState } from '../../ui/error-state/error-state';
 import { Skeleton } from '../../ui/skeleton/skeleton';
 import { StageCard, toStageCardView } from '../../ui/stage-card/stage-card';
 
+const PODIUM_SIZE = 3;
+
 @Component({
   selector: 'ckm-inicio',
   imports: [Countdown, DiscardBadge, EmptyState, ErrorState, RouterLink, Skeleton, StageCard],
@@ -43,6 +45,19 @@ export class Inicio {
       card: toStageCardView(stage, { isNext: true, winnerNickname: null, confirmed }),
       startsAt: stage.startsAt,
     };
+  });
+
+  protected readonly podium = computed(() => {
+    const finishedStages = this.stages().filter((stage) => stage.status === 'finished');
+    const rows = this.store.standings()?.rows ?? [];
+    const lastFinished = finishedStages.reduce<(typeof finishedStages)[number] | null>(
+      (latest, stage) => (latest === null || stage.stageNumber > latest.stageNumber ? stage : latest),
+      null,
+    );
+    if (lastFinished === null || rows.length === 0) {
+      return null;
+    }
+    return { afterStageTitle: lastFinished.title, steps: rows.slice(0, PODIUM_SIZE) };
   });
 
   protected readonly discardActive = computed(() => this.store.standings()?.discardActive ?? false);

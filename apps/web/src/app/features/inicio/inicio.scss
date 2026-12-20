@@ -36,6 +36,112 @@ section.next {
   color: var(--ckm-text-secondary);
 }
 
+section.podium {
+  margin-bottom: var(--ckm-space-4);
+  padding: var(--ckm-space-4);
+}
+
+.podium__heading {
+  margin: 0;
+  font-size: var(--ckm-font-size-xl);
+}
+
+.podium__after {
+  margin: var(--ckm-space-1) 0 var(--ckm-space-4);
+  color: var(--ckm-text-secondary);
+  font-size: var(--ckm-font-size-sm);
+}
+
+.podium__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--ckm-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.podium__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  grid-row: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.podium__step:nth-child(1) {
+  grid-column: 2;
+}
+
+.podium__step:nth-child(2) {
+  grid-column: 1;
+}
+
+.podium__step:nth-child(3) {
+  grid-column: 3;
+}
+
+.podium__name {
+  max-width: 100%;
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-base);
+  overflow-wrap: anywhere;
+}
+
+.podium__points {
+  margin-bottom: var(--ckm-space-2);
+  color: var(--ckm-text-primary);
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-xl);
+}
+
+.podium__unit {
+  color: var(--ckm-text-secondary);
+  font-family: var(--ckm-font-body);
+  font-weight: var(--ckm-font-weight-regular);
+  font-size: var(--ckm-font-size-sm);
+}
+
+.podium__base {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  border-radius: var(--ckm-radius-sm) var(--ckm-radius-sm) 0 0;
+  color: var(--ckm-on-podium);
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-xl);
+}
+
+.podium__step:nth-child(1) .podium__base {
+  min-height: 5rem;
+}
+
+.podium__step:nth-child(2) .podium__base {
+  min-height: 3.75rem;
+}
+
+.podium__step:nth-child(3) .podium__base {
+  min-height: 2.75rem;
+}
+
+.podium__step--1 .podium__base {
+  background-color: var(--ckm-podium-gold);
+}
+
+.podium__step--2 .podium__base {
+  background-color: var(--ckm-podium-silver);
+}
+
+.podium__step--3 .podium__base {
+  background-color: var(--ckm-podium-bronze);
+}
+
 .discard {
   margin: 0 0 var(--ckm-space-4);
 }
