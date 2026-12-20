@@ -462,8 +462,11 @@ const fireworksLimitInMilliseconds = 2500;
 const allowedMotionProperties = ['transform', 'opacity', 'offset', 'easing', 'composite', 'computedOffset'];
 const motionNames = [
   'scenery-road',
-  'scenery-float',
-  'scenery-shade',
+  'crest-float',
+  'shade-shrink',
+  'flame-lick',
+  'spark-rise',
+  'fire-in',
   'podium-rise',
   'podium-appear',
   'burst-fall',
@@ -496,6 +499,14 @@ async function motionOf(page: Page): Promise<MotionReport[]> {
         };
       });
   }, motionNames);
+}
+
+async function verticalSpan(page: Page, selector: string): Promise<{ top: number; bottom: number }> {
+  const box = await page.locator(selector).boundingBox();
+  if (box === null) {
+    throw new Error(`${selector} is not on the screen`);
+  }
+  return { top: box.y, bottom: box.y + box.height };
 }
 
 async function waitForTheOpeningToEnd(page: Page): Promise<void> {
@@ -537,15 +548,53 @@ test.describe('o movimento do Início', () => {
     await page.setViewportSize(phoneViewport);
   });
 
-  test('puts the track and three floating objects behind the title, in a band of 230px', async ({ page }) => {
+  test('puts the crest with fire in its exhausts over the track, above the title, in a band of 230px', async ({
+    page,
+  }) => {
     await serveStages(page, inProgress, podiumLists);
     await page.goto('inicio');
     await waitForTheOpeningToEnd(page);
     const hero = page.locator('ckm-inicio-hero');
     expect(Math.round((await hero.boundingBox())?.height ?? 0)).toBe(heroHeightInPixels);
     await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Copa do teste');
-    await expect(hero.locator('.object')).toHaveCount(3);
+    await expect(hero.locator('.crest')).toBeVisible();
+    await expect(hero.locator('ckm-crest-fire .flame')).toHaveCount(8);
     await expect(hero.locator('.track')).toBeVisible();
+    const crest = await verticalSpan(page, 'ckm-inicio-hero .crest-box');
+    const title = await verticalSpan(page, 'ckm-inicio-hero .title');
+    expect(crest.bottom).toBeLessThanOrEqual(title.top + 1);
+  });
+
+  test('uses the very same crest file as the opening, so the browser takes it from the cache', async ({ page }) => {
+    await serveStages(page, inProgress, podiumLists);
+    await page.goto('inicio', { waitUntil: 'commit' });
+    const opening = page.locator('.splash img.splash__crest');
+    await expect(opening).toBeVisible();
+    const openingSource = await opening.evaluate((image) => (image as HTMLImageElement).currentSrc);
+    await waitForTheOpeningToEnd(page);
+    const heroSource = await page
+      .locator('ckm-inicio-hero img.crest')
+      .evaluate((image) => (image as HTMLImageElement).currentSrc);
+    expect(openingSource).toContain('brasao-abertura.webp');
+    expect(heroSource).toBe(openingSource);
+  });
+
+  test('keeps the whole title inside the band, under the crest, with the system font at 32px', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'android', 'O Page.setFontSizes do CDP só existe no Chromium');
+    await serveStages(page, inProgress, podiumLists);
+    const session = await page.context().newCDPSession(page);
+    await session.send('Page.enable');
+    await session.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
+    await page.goto('inicio');
+    await waitForTheOpeningToEnd(page);
+    const hero = await verticalSpan(page, 'ckm-inicio-hero');
+    const title = await verticalSpan(page, 'ckm-inicio-hero .title');
+    const crest = await verticalSpan(page, 'ckm-inicio-hero .crest-box');
+    expect(title.bottom).toBeLessThanOrEqual(hero.bottom + 1);
+    expect(crest.bottom).toBeLessThanOrEqual(title.top + 1);
+    await expectNoHorizontalScroll(page);
   });
 
   test('gives the podium card a gradient line on top, from orange to amber, that does not glow', async ({ page }) => {
@@ -651,7 +700,8 @@ test.describe('o movimento do Início', () => {
     await waitForTheOpeningToEnd(page);
     const animations = await motionOf(page);
     const names = new Set(animations.map((animation) => motionNames.find((name) => animation.name.endsWith(name))));
-    expect(names.has('scenery-road') && names.has('scenery-float') && names.has('scenery-shade')).toBe(true);
+    expect(names.has('scenery-road') && names.has('crest-float') && names.has('shade-shrink')).toBe(true);
+    expect(names.has('flame-lick') && names.has('spark-rise')).toBe(true);
     expect(names.has('podium-rise') && names.has('podium-appear')).toBe(true);
     const forbidden = animations.flatMap((animation) =>
       animation.properties.filter((property) => !allowedMotionProperties.includes(property)),
@@ -676,10 +726,11 @@ test.describe('o movimento do Início', () => {
     await page.goto('inicio');
     await waitForTheOpeningToEnd(page);
     const states = async () => ({
-      objects: await computedOf(page, 'ckm-inicio-hero .object', 'animation-play-state'),
+      crest: await computedOf(page, 'ckm-inicio-hero .crest-box', 'animation-play-state'),
+      flames: [...new Set(await computedOf(page, 'ckm-inicio-hero .flame', 'animation-play-state'))],
       track: await computedOf(page, 'ckm-inicio-hero .track', 'animation-play-state'),
     });
-    expect(await states()).toEqual({ objects: ['running', 'running', 'running'], track: ['running'] });
+    expect(await states()).toEqual({ crest: ['running'], flames: ['running'], track: ['running'] });
     const changeVisibility = (state: 'hidden' | 'visible') =>
       page.evaluate((next) => {
         Object.defineProperty(document, 'visibilityState', { value: next, configurable: true });
@@ -687,10 +738,10 @@ test.describe('o movimento do Início', () => {
       }, state);
     await changeVisibility('hidden');
     await expect(page.locator('ckm-inicio-hero')).toHaveClass(/hero--paused/);
-    expect(await states()).toEqual({ objects: ['paused', 'paused', 'paused'], track: ['paused'] });
+    expect(await states()).toEqual({ crest: ['paused'], flames: ['paused'], track: ['paused'] });
     await changeVisibility('visible');
     await expect(page.locator('ckm-inicio-hero')).not.toHaveClass(/hero--paused/);
-    expect(await states()).toEqual({ objects: ['running', 'running', 'running'], track: ['running'] });
+    expect(await states()).toEqual({ crest: ['running'], flames: ['running'], track: ['running'] });
   });
 
   test('keeps the band and the fireworks inside 320px, with no horizontal scroll', async ({ page }) => {
@@ -699,10 +750,9 @@ test.describe('o movimento do Início', () => {
     await page.goto('inicio');
     await waitForTheOpeningToEnd(page);
     await expectNoHorizontalScroll(page);
-    const boxes = await page
-      .locator('ckm-inicio-hero .object')
-      .evaluateAll((objects) => objects.map((object) => object.getBoundingClientRect().toJSON() as DOMRect));
-    expect(boxes.every((box) => box.left >= 0 && box.right <= narrowestViewport.width)).toBe(true);
+    const crest = await page.locator('ckm-inicio-hero .crest-box').boundingBox();
+    expect(crest?.x ?? -1).toBeGreaterThanOrEqual(0);
+    expect((crest?.x ?? 0) + (crest?.width ?? 0)).toBeLessThanOrEqual(narrowestViewport.width);
   });
 
   test('has no contrast or critical accessibility violations with the band and the fireworks, at 390x844', async ({
@@ -740,7 +790,8 @@ test.describe('o Início para quem pede menos movimento', () => {
     });
     await page.goto('inicio');
     await expect(page.locator('.podium h2')).toHaveText('Campeões do campeonato');
-    await expect(page.locator('ckm-inicio-hero .object')).toHaveCount(3);
+    await expect(page.locator('ckm-inicio-hero .crest')).toBeVisible();
+    await expect(page.locator('ckm-inicio-hero .flame')).toHaveCount(8);
     await expect(page.locator('ckm-inicio-hero .track')).toBeVisible();
     await expect(page.locator('.podium__base').first()).toBeVisible();
     await expect(page.locator('ckm-fireworks')).toBeHidden();

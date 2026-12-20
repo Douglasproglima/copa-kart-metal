@@ -11,7 +11,8 @@ $faintest-opacity: 0.45;
 
 @media (prefers-reduced-motion: no-preference) {
   :host {
-    animation: shade-shrink var(--ckm-splash-float-duration) ease-in-out infinite alternate;
+    animation: shade-shrink var(--ckm-crest-float-duration) ease-in-out infinite alternate;
+    animation-play-state: var(--ckm-scenery-play-state, running);
   }
 }
 

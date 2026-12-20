@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expectNoHorizontalScroll } from './support/horizontal-scroll';
 import { waitForTransitionsToSettle, waitUntilNothingMoves } from './support/transitions';
 
-const bandAnimationNames = ['scenery-road', 'scenery-float', 'scenery-shade'];
+const bandAnimationNames = ['scenery-road', 'crest-float', 'shade-shrink', 'flame-lick', 'spark-rise'];
 const phoneViewport = { width: 390, height: 844 };
 const maxTiltDegrees = 6;
 const cardStepInMilliseconds = 70;

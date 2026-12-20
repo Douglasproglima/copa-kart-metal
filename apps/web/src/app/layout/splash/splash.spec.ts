@@ -55,7 +55,7 @@ describe('Splash', () => {
 
   it('lights the four exhausts of the crest', async () => {
     const { root } = await open(false, false);
-    expect(root.querySelector('.splash__crest-box ckm-splash-fire')).not.toBeNull();
+    expect(root.querySelector('.splash__crest-box ckm-crest-fire')).not.toBeNull();
   });
 
   it('does not fade while it is not leaving', async () => {

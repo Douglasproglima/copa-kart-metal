@@ -262,9 +262,7 @@ test.describe('abertura para quem pede menos movimento', () => {
     await expect(page.locator('.splash .track')).toBeVisible();
     expect(await effectAnimations(page)).toEqual([]);
     await expect(page.locator('.splash .spark').first()).toBeHidden();
-    const fireOpacity = await page
-      .locator('.splash ckm-splash-fire')
-      .evaluate((fire) => getComputedStyle(fire).opacity);
+    const fireOpacity = await page.locator('.splash ckm-crest-fire').evaluate((fire) => getComputedStyle(fire).opacity);
     expect(fireOpacity).toBe('1');
   });
 

@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
+let nextInstance = 0;
+
 interface Exhaust {
   readonly x: number;
   readonly y: number;
@@ -45,12 +47,17 @@ export const FIRE_SPARKS: readonly FireSpark[] = [
 ];
 
 @Component({
-  selector: 'ckm-splash-fire',
-  templateUrl: './splash-fire.html',
-  styleUrl: './splash-fire.scss',
+  selector: 'ckm-crest-fire',
+  templateUrl: './crest-fire.html',
+  styleUrl: './crest-fire.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SplashFire {
+export class CrestFire {
+  private readonly instance = nextInstance++;
+
+  protected readonly outerFlameId = `crest-flame-outer-${String(this.instance)}`;
+  protected readonly coreFlameId = `crest-flame-core-${String(this.instance)}`;
+
   protected readonly flames = FLAMES;
   protected readonly sparks = FIRE_SPARKS;
 }

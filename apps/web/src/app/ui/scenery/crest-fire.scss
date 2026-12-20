@@ -47,17 +47,20 @@ $lick-lean: 4%;
 @media (prefers-reduced-motion: no-preference) {
   :host {
     opacity: 0;
-    animation: fire-in var(--ckm-splash-fire-fade-duration) var(--ckm-ease-out) var(--ckm-splash-fire-delay) forwards;
+    animation: fire-in var(--ckm-crest-fire-fade-duration) var(--ckm-ease-out) var(--ckm-crest-fire-delay) forwards;
+    animation-play-state: var(--ckm-scenery-play-state, running);
   }
 
   .flame {
     animation: flame-lick var(--flame-cycle) ease-in-out var(--flame-delay) infinite alternate;
+    animation-play-state: var(--ckm-scenery-play-state, running);
   }
 
   .spark {
     display: block;
     opacity: 0;
     animation: spark-rise var(--spark-cycle) linear var(--spark-delay) infinite;
+    animation-play-state: var(--ckm-scenery-play-state, running);
   }
 }
 

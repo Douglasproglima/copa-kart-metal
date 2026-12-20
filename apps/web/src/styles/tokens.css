@@ -85,9 +85,9 @@
   --ckm-ranking-stage-position-width: 2.5rem;
   --ckm-skeleton-duration: 1400ms;
   --ckm-scenery-road-duration: 1400ms;
-  --ckm-splash-float-duration: 4600ms;
-  --ckm-splash-fire-delay: 600ms;
-  --ckm-splash-fire-fade-duration: 500ms;
+  --ckm-crest-float-duration: 4600ms;
+  --ckm-crest-fire-delay: 600ms;
+  --ckm-crest-fire-fade-duration: 500ms;
   --ckm-podium-rise-duration: 450ms;
   --ckm-podium-rise-ease: cubic-bezier(0.2, 0.9, 0.25, 1.15);
   --ckm-podium-step-delay: 150ms;
