@@ -3,6 +3,9 @@ import { PrefersReducedMotion } from './prefers-reduced-motion';
 
 export const SPLASH_FADE_FALLBACK_MS = 1000;
 
+const CREST_WIDTH = 766;
+const CREST_HEIGHT = 915;
+
 interface Spark {
   readonly x: string;
   readonly delay: string;
@@ -28,6 +31,9 @@ export class Splash {
   readonly gone = output();
 
   protected readonly sparks = SPARKS;
+  protected readonly crestWidth = CREST_WIDTH;
+  protected readonly crestHeight = CREST_HEIGHT;
+  protected readonly crestRatio = CREST_WIDTH / CREST_HEIGHT;
   protected readonly crestMask = 'url(brand/brasao-abertura.webp)';
 
   private readonly reducedMotion = inject(PrefersReducedMotion);

@@ -15,7 +15,6 @@
 }
 
 .splash__stage {
-  --ckm-splash-crest-ratio: 0.837;
   --ckm-splash-crest-width: min(
     calc(100vw * var(--ckm-splash-crest-width-share)),
     calc(100vh * var(--ckm-splash-crest-height-share) * var(--ckm-splash-crest-ratio))
@@ -29,13 +28,12 @@
 .splash__crest-box {
   position: relative;
   width: var(--ckm-splash-crest-width);
-  aspect-ratio: 766 / 915;
 }
 
 .splash__crest {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
 }
 
 .splash__shine,
