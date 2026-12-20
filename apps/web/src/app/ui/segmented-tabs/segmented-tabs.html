@@ -5,9 +5,9 @@
       role="tab"
       class="tab"
       [class.tab--selected]="tab.id === selected()"
-      [id]="'tab-' + tab.id"
+      [id]="tabElementId(tab.id)"
       [attr.aria-selected]="tab.id === selected()"
-      [attr.aria-controls]="'panel-' + tab.id"
+      [attr.aria-controls]="panelElementId(tab.id)"
       (click)="selected.set(tab.id)"
     >
       {{ tab.label }}
