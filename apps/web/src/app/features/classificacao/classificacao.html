@@ -11,9 +11,14 @@
     text="Assim que o campeonato começar, a classificação aparece aqui."
   />
 } @else if (standings(); as general) {
-  <ckm-segmented-tabs label="Tipo de classificação" [tabs]="tabs" [(selected)]="selectedTab" />
+  <ckm-segmented-tabs
+    label="Tipo de classificação"
+    [tabs]="tabs"
+    [selected]="selectedTab()"
+    (selectedChange)="chooseTab($event)"
+  />
 
-  @if (nextStage(); as next) {
+  @if (nextRace(); as next) {
     <section class="next ckm-steel-card" aria-label="Próxima corrida">
       <p class="next__text">Próxima: {{ next.title }} · {{ next.when }}</p>
       <ckm-weight-badge [weightTenths]="next.weightTenths" [isFinal]="next.isFinal" />
@@ -64,43 +69,12 @@
     </div>
   } @else {
     <div role="tabpanel" id="panel-by-stage" aria-labelledby="tab-by-stage">
-      <label class="stage-choice">
-        <span class="stage-choice__label">Etapa</span>
-        <select
-          #stageSelect
-          class="stage-choice__select"
-          [value]="stageNumber()"
-          (change)="chooseStage(stageSelect.value)"
-        >
-          @for (stage of finishedStages(); track stage.id) {
-            <option [value]="stage.stageNumber" [selected]="stage.stageNumber === stageNumber()">
-              {{ stage.title }}
-            </option>
-          }
-        </select>
-      </label>
-      <ol class="list">
-        @for (row of stageRows(); track row.driverId) {
-          <li class="stage-row ckm-steel-card">
-            <span class="stage-row__position ckm-num" [class]="podiumClass(row.position)">{{
-              row.position === null ? '' : row.position + 'º'
-            }}</span>
-            <span class="stage-row__identity">
-              <span class="stage-row__name">{{ row.name }}</span>
-              @if (row.position === null) {
-                <span class="stage-row__missing">Não terminou</span>
-              }
-              @if (row.pole) {
-                <span class="stage-row__bonus">{{ poleLabel }}</span>
-              }
-              @if (row.fastestLap) {
-                <span class="stage-row__bonus">{{ fastestLapLabel }}</span>
-              }
-            </span>
-            <span class="stage-row__points ckm-num">{{ row.points }} <span class="stage-row__unit">pts</span></span>
-          </li>
-        }
-      </ol>
+      <ckm-stage-ranking-tab
+        [stages]="finishedStages()"
+        [chosenStageNumber]="shownStageNumber()"
+        [rows]="stageRows()"
+        (stageChosen)="chooseStage($event)"
+      />
     </div>
   }
 } @else {

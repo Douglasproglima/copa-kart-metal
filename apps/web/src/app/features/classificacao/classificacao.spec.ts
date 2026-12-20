@@ -76,10 +76,16 @@ describe('Classificacao', () => {
   const ensureLoaded = vi.fn();
 
   async function open(state: StoreState, input: StandingsInput | null, next: StoreStage | null): Promise<HTMLElement> {
+    const stages = state.status === 'ready' ? state.snapshot.stages : [];
+    const finished = stages.filter((stage) => stage.status === 'finished');
+    const undated =
+      next === null ? stages.find((stage) => stage.status === 'upcoming' && stage.startsAt === null) : null;
     const store = {
       state: signal(state),
       standingsInput: signal(input),
       nextStage: signal(next),
+      undatedStage: signal(undated ?? null),
+      lastFinishedStage: signal(finished.sort((first, second) => second.stageNumber - first.stageNumber).at(0) ?? null),
       load,
       ensureLoaded,
     };
@@ -250,10 +256,38 @@ describe('Classificacao', () => {
       select.dispatchEvent(new Event('change'));
     }
     await fixture.whenStable();
-    const rows = Array.from(root.querySelectorAll('.stage-row'));
-    expect(rows.map((row) => row.querySelector('.stage-row__name')?.textContent)).toEqual(['Ana', 'Beto', 'Caio']);
+    const rows = Array.from(root.querySelectorAll('#panel-by-stage ckm-ranking-row'));
+    expect(rows.map((row) => row.querySelector('.name')?.textContent)).toEqual(['Ana', 'Beto', 'Caio']);
     expect(rows[1].textContent).toContain('Pole +2');
-    expect(rows[2].textContent).toContain('Não terminou');
+    expect(rows[2].querySelector('.note')?.textContent).toBe('Não terminou');
+  });
+
+  it('says "Faltou" on the by-stage tab for the driver who has no result in the stage, and not "Não terminou"', async () => {
+    const withoutCaioInStage1: StandingsInput = {
+      ...INPUT,
+      results: INPUT.results.filter((result) => !(result.driverId === '3' && result.stageId === '10')),
+    };
+    const root = await open(readyState({ id: 2 }, [...FINISHED_STAGES, NEXT_STAGE]), withoutCaioInStage1, NEXT_STAGE);
+    root.querySelector<HTMLButtonElement>('#tab-by-stage')?.click();
+    await fixture.whenStable();
+    const select = root.querySelector<HTMLSelectElement>('select');
+    if (select) {
+      select.value = '1';
+      select.dispatchEvent(new Event('change'));
+    }
+    await fixture.whenStable();
+    const caio = Array.from(root.querySelectorAll('#panel-by-stage ckm-ranking-row')).at(-1);
+    expect(caio?.querySelector('.name')?.textContent).toBe('Caio');
+    expect(caio?.querySelector('.note')?.textContent).toBe('Faltou');
+  });
+
+  it('uses the same row as the general tab on the by-stage tab, with nothing to open', async () => {
+    const root = await openReady();
+    root.querySelector<HTMLButtonElement>('#tab-by-stage')?.click();
+    await fixture.whenStable();
+    expect(root.querySelectorAll('#panel-by-stage ckm-ranking-row')).toHaveLength(3);
+    expect(root.querySelector('#panel-by-stage button')).toBeNull();
+    expect(root.querySelector('#panel-by-stage [aria-expanded]')).toBeNull();
   });
 
   it('gives the 1st, 2nd and 3rd of the by-stage tab the gold, silver and bronze badge, and the others a plain one', async () => {
@@ -265,9 +299,9 @@ describe('Classificacao', () => {
     const root = await open(readyState({ id: 2 }, [...FINISHED_STAGES, NEXT_STAGE]), withFourth, NEXT_STAGE);
     root.querySelector<HTMLButtonElement>('#tab-by-stage')?.click();
     await fixture.whenStable();
-    const badges = Array.from(root.querySelectorAll('.stage-row__position'));
+    const badges = Array.from(root.querySelectorAll('#panel-by-stage .position'));
     expect(badges.map((badge) => badge.textContent.trim())).toEqual(['1º', '2º', '3º', '4º']);
-    expect(badges.map((badge) => /stage-row__position--(\w+)/.exec(badge.className)?.[1] ?? null)).toEqual([
+    expect(badges.map((badge) => /position--(\w+)/.exec(badge.className)?.[1] ?? null)).toEqual([
       'gold',
       'silver',
       'bronze',
@@ -285,8 +319,8 @@ describe('Classificacao', () => {
       select.dispatchEvent(new Event('change'));
     }
     await fixture.whenStable();
-    const last = Array.from(root.querySelectorAll('.stage-row')).at(-1);
-    expect(last?.querySelector('.stage-row__position')?.textContent.trim()).toBe('');
-    expect(last?.querySelector('.stage-row__position')?.className).not.toMatch(/--(gold|silver|bronze)/);
+    const last = Array.from(root.querySelectorAll('#panel-by-stage ckm-ranking-row')).at(-1);
+    expect(last?.querySelector('.position')?.textContent.trim()).toBe('');
+    expect(last?.querySelector('.position')?.className).not.toMatch(/--(gold|silver|bronze)/);
   });
 });
