@@ -153,8 +153,8 @@ Plano: `docs/plano/v1.2.0.md`. Os efeitos esperam o voto do dono no protótipo. 
   A-031, A-033, A-036 a A-040, A-043 e A-044) · Desenvolvedor · #165 · 20/12/2026
 - [x] R2 · Um formato só de "dia e hora", as Etapas, as Regras e o CSS sem o que a segunda auditoria achou (A-029,
   A-031, A-032, A-034, A-035, A-041 a A-044) · Desenvolvedor · #163 · 20/12/2026
-- [ ] U1 · O pódio com empate e com a fonte grande, com a separação que o dono escolher (A-046 e A-047) ·
-  depois do voto do dono
+- [ ] U13 · O pódio com empate e com a fonte grande: cada nome numa etiqueta e, com o card estreito, a lista
+  (A-046, A-047 e DD-075) · Desenvolvedor
 - [ ] Os efeitos visuais aprovados pelo dono, com a DD da `v1.2.0` · a dividir depois do voto
 - [ ] Release `v1.2.0`, com o ok do dono · Orquestrador
 
