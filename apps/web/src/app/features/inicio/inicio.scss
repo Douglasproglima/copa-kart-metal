@@ -94,6 +94,15 @@ section.podium {
 .podium__points {
   margin-bottom: var(--ckm-space-2);
   color: var(--ckm-text-primary);
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-xl);
+}
+
+.podium__unit {
+  color: var(--ckm-text-secondary);
+  font-family: var(--ckm-font-body);
+  font-weight: var(--ckm-font-weight-regular);
   font-size: var(--ckm-font-size-sm);
 }
 
