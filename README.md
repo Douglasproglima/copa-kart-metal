@@ -300,6 +300,28 @@ de erro.
   <img src="docs/images/aviso-copia.png" alt="Tela Início com o aviso de que os dados vêm da cópia, e a hora dela" width="360">
 </p>
 
+## DevOps
+
+O que publica o app, aplica as mudanças do banco e mantém tudo de pé. O detalhe de cada peça está no
+[`docs/plano/deploy.md`](docs/plano/deploy.md).
+
+| Ferramenta | Para que serve |
+|---|---|
+| GitHub Actions, `ci.yml` | Roda lint, formato, testes, build, e2e, os testes do banco e o `npm audit` em toda PR |
+| GitHub Actions, `deploy.yml` | A cada release na `main`: aplica as migrations, publica o app e confere o endereço no ar |
+| GitHub Pages | Hospeda o app em `douglasproglima.github.io/copa-kart-metal/` |
+| Environment `supabase-production` | Segura a migration até o dono aprovar na tela do GitHub. É onde fica a senha do banco |
+| Supabase CLI | Confere o banco de produção contra as migrations e aplica as novas |
+| cron-job.org | Lê o banco duas vezes por dia, para o plano grátis do Supabase não pausar o projeto |
+| GitHub Actions, `keep-alive.yml` | A mesma leitura, pelo GitHub. Fica no repositório para quando o agendamento do GitHub voltar a rodar |
+| Pages do `copa-kart-metal-site` | Publica a cópia dos dados que o app mostra quando o Supabase está fora do ar. O admin roda depois de fechar cada etapa |
+| Dependabot | Avisa toda semana das versões novas de pacotes e de actions |
+| Cloudflare Tunnel (`cloudflared`) | Abre um link temporário para o dono testar uma versão no celular antes da release |
+| actionlint | Confere os workflows na máquina, antes de cada PR que mexe neles |
+
+Nenhuma chave secreta fica no repositório. A senha do banco existe só no Environment do GitHub, e a chave que o app
+usa é a publicável, que é pública por desenho: quem protege os dados é a RLS do Supabase.
+
 ## Limitações
 
 - O app só lê. O resultado de cada etapa é digitado à mão pelo admin, no painel do Supabase. Não há importação do site do
