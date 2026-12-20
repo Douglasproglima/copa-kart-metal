@@ -12,6 +12,7 @@ const baseStage: StageCardView = {
   status: 'upcoming',
   isNext: false,
   winnerNickname: null,
+  confirmed: null,
 };
 
 describe('StageCard', () => {
@@ -125,5 +126,56 @@ describe('StageCard', () => {
   it.each(['upcoming', 'finished'] as const)('keeps the amber weight badge on a %s stage', async (status) => {
     await render({ status });
     expect(element().querySelector('ckm-weight-badge .badge--cancelled')).toBeNull();
+  });
+
+  describe('the confirmed drivers', () => {
+    const confirmed = {
+      nicknames: ['Ana', 'Beto', 'Zeca'],
+      updatedAt: new Date('2027-01-16T00:00:00Z'),
+    };
+    const toggle = () => element().querySelector<HTMLButtonElement>('button.confirmed__toggle');
+    const list = () => element().querySelector<HTMLElement>('.confirmed__list');
+
+    it('says how many are confirmed, in a button of the right size to tap', async () => {
+      await render({ isNext: true, confirmed });
+      expect(toggle()?.textContent.replace(/\s+/g, ' ').trim()).toContain('3 pilotos confirmados');
+    });
+
+    it('says "piloto confirmado", in the singular, for one driver', async () => {
+      await render({ isNext: true, confirmed: { ...confirmed, nicknames: ['Ana'] } });
+      expect(toggle()?.textContent).toContain('1');
+      expect(toggle()?.textContent).toContain('piloto confirmado');
+      expect(toggle()?.textContent).not.toContain('pilotos');
+    });
+
+    it('starts with the list closed', async () => {
+      await render({ isNext: true, confirmed });
+      expect(toggle()?.getAttribute('aria-expanded')).toBe('false');
+      expect(element().querySelector<HTMLElement>('#confirmed-list-3')?.hidden).toBe(true);
+    });
+
+    it('opens the list with the nicknames in order and the update time, and closes it again', async () => {
+      await render({ isNext: true, confirmed });
+      toggle()?.click();
+      await fixture.whenStable();
+      expect(toggle()?.getAttribute('aria-expanded')).toBe('true');
+      expect(toggle()?.getAttribute('aria-controls')).toBe('confirmed-list-3');
+      expect(element().querySelector<HTMLElement>('#confirmed-list-3')?.hidden).toBe(false);
+      expect(Array.from(list()?.querySelectorAll('li') ?? []).map((item) => item.textContent)).toEqual([
+        'Ana',
+        'Beto',
+        'Zeca',
+      ]);
+      expect(text()).toContain('Lista sujeita a alteração. Atualizada em 15/01, 21h.');
+      toggle()?.click();
+      await fixture.whenStable();
+      expect(toggle()?.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('shows no confirmed line for a stage without a list', async () => {
+      await render({ isNext: true, confirmed: null });
+      expect(toggle()).toBeNull();
+      expect(text()).not.toContain('confirmados');
+    });
   });
 });

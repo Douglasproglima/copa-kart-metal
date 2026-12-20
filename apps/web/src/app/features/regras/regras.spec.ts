@@ -29,6 +29,7 @@ function snapshotOf(stages: readonly StageSeed[], driverCount: number): Champion
       drawOrder: null,
     })),
     results: [],
+    entries: [],
   };
 }
 
@@ -92,7 +93,7 @@ describe('Regras', () => {
   it('shows the empty state when there is no current championship', async () => {
     state.set({
       status: 'ready',
-      snapshot: { championship: null, stages: [], drivers: [], results: [] },
+      snapshot: { championship: null, stages: [], drivers: [], results: [], entries: [] },
       updatedAt: new Date(),
     });
     await fixture.whenStable();

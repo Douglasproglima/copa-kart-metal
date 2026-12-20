@@ -62,13 +62,71 @@
   display: none;
 }
 
+.confirmed {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border-top: 1px solid var(--ckm-border-steel);
+  padding-top: var(--ckm-space-2);
+}
+
+.confirmed__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ckm-space-3);
+  width: 100%;
+  min-height: var(--ckm-touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ckm-text-primary);
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-base);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: start;
+  cursor: pointer;
+}
+
+.confirmed__count {
+  color: var(--ckm-accent);
+  font-size: var(--ckm-font-size-xl);
+}
+
+.confirmed__arrow {
+  flex-shrink: 0;
+  color: var(--ckm-text-secondary);
+}
+
+.confirmed__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: var(--ckm-space-4);
+  color: var(--ckm-text-primary);
+}
+
+.confirmed__list li {
+  padding-block: var(--ckm-space-1);
+  overflow-wrap: anywhere;
+}
+
+.confirmed__note {
+  margin: var(--ckm-space-3) 0 0;
+  color: var(--ckm-text-secondary);
+  font-size: var(--ckm-font-size-sm);
+}
+
 @container (max-width: 17rem) {
   .card {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
       'number badge'
       'body body'
-      'extra extra';
+      'extra extra'
+      'confirmed confirmed';
   }
 
   .card__number {
@@ -86,5 +144,9 @@
 
   .card__extra {
     grid-area: extra;
+  }
+
+  .confirmed {
+    grid-area: confirmed;
   }
 }

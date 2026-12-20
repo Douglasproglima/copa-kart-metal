@@ -1,6 +1,7 @@
 begin;
-select plan(18);
+select plan(22);
 
+delete from public.stage_entries;
 delete from public.race_results;
 delete from public.stages;
 delete from public.drivers;
@@ -20,6 +21,8 @@ values (100, 1, 1, 'Stage 1');
 
 insert into public.race_results (championship_id, stage_id, driver_id, completed, finish_position)
 values (1, 100, 10, true, 1);
+
+insert into public.stage_entries (championship_id, stage_id, driver_id) values (1, 100, 10);
 
 set local role anon;
 
@@ -46,6 +49,14 @@ select throws_ok(
 );
 select throws_ok($$ update public.race_results set pole = true $$, '42501', null, 'anon cannot update race_results');
 select throws_ok($$ delete from public.race_results $$, '42501', null, 'anon cannot delete race_results');
+
+select is((select count(*) from public.stage_entries), 1::bigint, 'anon reads stage_entries');
+select throws_ok(
+  $$ insert into public.stage_entries (championship_id, stage_id, driver_id) values (1, 100, 10) $$,
+  '42501', null, 'anon cannot insert stage_entries'
+);
+select throws_ok($$ update public.stage_entries set confirmed = false $$, '42501', null, 'anon cannot update stage_entries');
+select throws_ok($$ delete from public.stage_entries $$, '42501', null, 'anon cannot delete stage_entries');
 
 select throws_ok(
   $$ insert into storage.objects (bucket_id, name) values ('driver-photos', 'intruder.png') $$,

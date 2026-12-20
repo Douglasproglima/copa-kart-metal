@@ -30,10 +30,21 @@ const FINISHED: StoreStage = { ...NEXT, id: 1, stageNumber: 1, title: 'Etapa 1',
 type StoreState =
   | { status: 'loading' }
   | { status: 'error'; error: 'network' | 'paused' | 'server' }
-  | { status: 'ready'; snapshot: { championship: object | null; stages: readonly StoreStage[] }; updatedAt: Date };
+  | { status: 'ready'; snapshot: StoreSnapshot; updatedAt: Date };
 
-function ready(stages: readonly StoreStage[], championship: object | null = { id: 2 }): StoreState {
-  return { status: 'ready', snapshot: { championship, stages }, updatedAt: new Date() };
+interface StoreSnapshot {
+  readonly championship: object | null;
+  readonly stages: readonly StoreStage[];
+  readonly drivers: readonly { id: number; nickname: string }[];
+  readonly entries: readonly { stageId: number; driverId: number; confirmed: boolean; updatedAt: Date }[];
+}
+
+function ready(
+  stages: readonly StoreStage[],
+  championship: object | null = { id: 2 },
+  lists: Pick<StoreSnapshot, 'drivers' | 'entries'> = { drivers: [], entries: [] },
+): StoreState {
+  return { status: 'ready', snapshot: { championship, stages, ...lists }, updatedAt: new Date() };
 }
 
 describe('Inicio', () => {
@@ -181,5 +192,46 @@ describe('Inicio', () => {
 
   it('shows no discard badge while the discard is not active', async () => {
     expect((await open(ready([NEXT]), NEXT)).querySelector('ckm-discard-badge')).toBeNull();
+  });
+
+  describe('the confirmed drivers on the card of the next stage', () => {
+    const drivers = [
+      { id: 1, nickname: 'Zeca' },
+      { id: 2, nickname: 'Ana' },
+    ];
+    const at = new Date('2027-01-16T00:00:00Z');
+
+    it('says how many are confirmed and opens the list with the update time', async () => {
+      const entries = [
+        { stageId: 5, driverId: 1, confirmed: true, updatedAt: at },
+        { stageId: 5, driverId: 2, confirmed: true, updatedAt: at },
+      ];
+      const root = await open(ready([NEXT], { id: 2 }, { drivers, entries }), NEXT);
+      const toggle = root.querySelector<HTMLButtonElement>('button[aria-expanded]');
+      expect(toggle?.textContent.replace(/\s+/g, ' ')).toContain('2 pilotos confirmados');
+      toggle?.click();
+      await fixture.whenStable();
+      expect([...root.querySelectorAll('.confirmed__list li')].map((item) => item.textContent)).toEqual([
+        'Ana',
+        'Zeca',
+      ]);
+      expect(root.textContent.replace(/\s+/g, ' ')).toContain('Lista sujeita a alteração. Atualizada em 15/01, 21h.');
+    });
+
+    it('leaves the confirmed line out when the stage has no entries', async () => {
+      const root = await open(ready([NEXT], { id: 2 }, { drivers, entries: [] }), NEXT);
+      expect(root.querySelector('button[aria-expanded]')).toBeNull();
+    });
+
+    it('does not count the driver who was unchecked', async () => {
+      const entries = [
+        { stageId: 5, driverId: 1, confirmed: true, updatedAt: at },
+        { stageId: 5, driverId: 2, confirmed: false, updatedAt: at },
+      ];
+      const root = await open(ready([NEXT], { id: 2 }, { drivers, entries }), NEXT);
+      expect(root.querySelector('button[aria-expanded]')?.textContent.replace(/\s+/g, ' ')).toContain(
+        '1 piloto confirmado',
+      );
+    });
   });
 });

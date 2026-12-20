@@ -27,7 +27,7 @@ const stage = (
 const ready = (stages: ChampionshipSnapshot['stages'], updatedAt = new Date()): ChampionshipState => ({
   status: 'ready',
   updatedAt,
-  snapshot: { championship: { id: 1, name: 'Copa' }, stages, drivers: [], results: [] },
+  snapshot: { championship: { id: 1, name: 'Copa' }, stages, drivers: [], results: [], entries: [] },
 });
 
 describe('Shell', () => {

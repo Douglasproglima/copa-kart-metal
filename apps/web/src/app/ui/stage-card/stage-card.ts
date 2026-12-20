@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { formatStageDate } from '@copa-kart-metal/shared';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { formatListUpdatedAt, formatStageDate, type ConfirmedDrivers } from '@copa-kart-metal/shared';
 import { WeightBadge } from '../weight-badge/weight-badge';
 
 export interface StageCardView {
@@ -12,6 +12,7 @@ export interface StageCardView {
   readonly status: 'upcoming' | 'finished' | 'cancelled';
   readonly isNext: boolean;
   readonly winnerNickname: string | null;
+  readonly confirmed: ConfirmedDrivers | null;
 }
 
 interface StageLike {
@@ -26,7 +27,11 @@ interface StageLike {
 
 export function toStageCardView(
   stage: StageLike,
-  situation: { readonly isNext: boolean; readonly winnerNickname: string | null },
+  situation: {
+    readonly isNext: boolean;
+    readonly winnerNickname: string | null;
+    readonly confirmed?: ConfirmedDrivers | null;
+  },
 ): StageCardView {
   return {
     number: stage.stageNumber,
@@ -38,6 +43,7 @@ export function toStageCardView(
     status: stage.status,
     isNext: situation.isNext,
     winnerNickname: situation.winnerNickname,
+    confirmed: situation.confirmed ?? null,
   };
 }
 
@@ -53,6 +59,20 @@ export class StageCard {
   readonly headingLevel = input(3);
 
   protected readonly highlighted = computed(() => this.stage().isNext);
+  protected readonly listOpen = signal(false);
+  protected readonly confirmedCount = computed(() => this.stage().confirmed?.nicknames.length ?? 0);
+  protected readonly confirmedLabel = computed(() =>
+    this.confirmedCount() === 1 ? 'piloto confirmado' : 'pilotos confirmados',
+  );
+  protected readonly confirmedListId = computed(() => `confirmed-list-${String(this.stage().number)}`);
+  protected readonly confirmedUpdatedAt = computed(() => {
+    const confirmed = this.stage().confirmed;
+    return confirmed === null ? '' : formatListUpdatedAt(confirmed.updatedAt);
+  });
+  protected toggleList(): void {
+    this.listOpen.update((open) => !open);
+  }
+
   protected readonly startText = computed(() => {
     const startsAt = this.stage().startsAt;
     return startsAt === null ? 'Data a definir' : formatStageDate(startsAt);
