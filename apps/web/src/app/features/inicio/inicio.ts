@@ -1,26 +1,53 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { APP_TITLE } from '../../layout/page-title.strategy';
+import { ChampionshipStore } from '../../state/championship-store';
+import { confirmedDriversOf } from '../../state/confirmed-drivers';
+import { Countdown } from '../../ui/countdown/countdown';
+import { DiscardBadge } from '../../ui/discard-badge/discard-badge';
+import { EmptyState } from '../../ui/empty-state/empty-state';
+import { ErrorState } from '../../ui/error-state/error-state';
+import { Skeleton } from '../../ui/skeleton/skeleton';
+import { StageCard, toStageCardView } from '../../ui/stage-card/stage-card';
 
 @Component({
   selector: 'ckm-inicio',
-  template: `
-    <section class="ckm-steel-card intro">
-      <h1>O campeonato dos amigos do Metal</h1>
-      <p>Aqui você acompanha as etapas do campeonato de kart, o resultado de cada uma e a classificação dos pilotos.</p>
-    </section>
-  `,
-  styles: `
-    .intro {
-      padding: var(--ckm-space-4);
-    }
-    h1 {
-      margin: 0 0 var(--ckm-space-3);
-      font-size: var(--ckm-font-size-2xl);
-    }
-    p {
-      margin: 0;
-      color: var(--ckm-text-secondary);
-    }
-  `,
+  imports: [Countdown, DiscardBadge, EmptyState, ErrorState, RouterLink, Skeleton, StageCard],
+  templateUrl: './inicio.html',
+  styleUrl: './inicio.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Inicio {}
+export class Inicio {
+  protected readonly store = inject(ChampionshipStore);
+
+  protected readonly title = computed(() => {
+    const state = this.store.state();
+    return state.status === 'ready' && state.snapshot.championship !== null
+      ? state.snapshot.championship.name
+      : APP_TITLE;
+  });
+
+  protected readonly stages = computed(() => {
+    const state = this.store.state();
+    return state.status === 'ready' ? state.snapshot.stages : [];
+  });
+
+  protected readonly featured = computed(() => {
+    const stage = this.store.nextStage() ?? this.stages().find((candidate) => candidate.status === 'upcoming');
+    if (stage === undefined) {
+      return null;
+    }
+    const state = this.store.state();
+    const confirmed = state.status === 'ready' ? confirmedDriversOf(stage.id, state.snapshot) : null;
+    return {
+      card: toStageCardView(stage, { isNext: true, winnerNickname: null, confirmed }),
+      startsAt: stage.startsAt,
+    };
+  });
+
+  protected readonly discardActive = computed(() => this.store.standings()?.discardActive ?? false);
+
+  constructor() {
+    this.store.ensureLoaded();
+  }
+}

@@ -8,12 +8,25 @@ const sourceDirectory = join(rootDirectory, 'scripts', 'assets');
 const publicDirectory = join(rootDirectory, 'apps', 'web', 'public');
 const outputDirectory = join(publicDirectory, 'icons');
 
-const appArt = 'icon-pwa-maskable-proposta.jpg';
-const monogram = 'monograma-favicon-proposta.jpg';
+const appArt = {
+  path: join(sourceDirectory, 'icon-pwa-maskable-proposta.jpg'),
+  mime: 'image/jpeg',
+  transparent: false,
+};
+const monogram = {
+  path: join(sourceDirectory, 'monograma-favicon-proposta.jpg'),
+  mime: 'image/jpeg',
+  transparent: false,
+};
+const crest = {
+  path: join(rootDirectory, 'docs', 'plano', 'apoio', 'marca', 'logo-oficial.png'),
+  mime: 'image/png',
+  transparent: true,
+};
 
 const icons = [
-  { name: 'icon-192.png', size: 192, source: appArt },
-  { name: 'icon-512.png', size: 512, source: appArt },
+  { name: 'icon-192.png', size: 192, source: crest },
+  { name: 'icon-512.png', size: 512, source: crest },
   { name: 'icon-maskable-512.png', size: 512, source: appArt },
   { name: 'apple-touch-icon.png', size: 180, source: appArt },
   { name: 'favicon-32.png', size: 32, source: monogram },
@@ -31,15 +44,16 @@ function findForbiddenMarkers(buffer) {
   return forbiddenMarkers.filter((marker) => content.includes(marker));
 }
 
-async function renderPng(browser, size, sourceFile) {
-  const imageBase64 = readFileSync(join(sourceDirectory, sourceFile)).toString('base64');
+async function renderPng(browser, size, source) {
+  const imageBase64 = readFileSync(source.path).toString('base64');
+  const background = source.transparent ? 'transparent' : '#121417';
   const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
   await page.setContent(
-    `<style>html,body{margin:0;background:#121417}img{display:block;width:${size}px;height:${size}px}</style>` +
-      `<img src="data:image/jpeg;base64,${imageBase64}">`,
+    `<style>html,body{margin:0;background:${background}}img{display:block;width:${size}px;height:${size}px}</style>` +
+      `<img src="data:${source.mime};base64,${imageBase64}">`,
   );
   await page.locator('img').evaluate((image) => image.decode());
-  const png = await page.screenshot({ type: 'png' });
+  const png = await page.screenshot({ type: 'png', omitBackground: source.transparent });
   await page.close();
   return png;
 }

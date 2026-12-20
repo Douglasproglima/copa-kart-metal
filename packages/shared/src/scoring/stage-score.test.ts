@@ -36,4 +36,29 @@ describe('scoreStage', () => {
     const score = scoreStage(stage(1), completed('a', 1, 30));
     expect(score.positionPoints).toBe(1);
   });
+
+  it('says the driver was absent, with no position and no bonus, when there is no result', () => {
+    expect(scoreStage(stage(2), undefined)).toMatchObject({
+      stageNumber: 2,
+      participation: 'absent',
+      position: null,
+      pole: false,
+      fastestLap: false,
+    });
+  });
+
+  it('says the driver completed, with the position and both bonuses', () => {
+    const score = scoreStage(stage(1), { ...completed('a', 1, 3), pole: true, fastestLap: true });
+    expect(score).toMatchObject({ participation: 'completed', position: 3, pole: true, fastestLap: true });
+  });
+
+  it('says the driver did not complete, with no position, and keeps the pole of who did not complete', () => {
+    const score = scoreStage(stage(1), { ...notCompleted('a', 1), pole: true });
+    expect(score).toMatchObject({ participation: 'not-completed', position: null, pole: true, fastestLap: false });
+  });
+
+  it('does not report a fastest lap for a driver who did not complete', () => {
+    const score = scoreStage(stage(1), { ...notCompleted('a', 1), fastestLap: true });
+    expect(score.fastestLap).toBe(false);
+  });
 });

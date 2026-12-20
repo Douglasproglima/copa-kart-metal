@@ -76,7 +76,7 @@ GitHub Pages ──▶ PWA Angular ──▶ service worker: o app em cache e a 
 
 ## Quem faz o quê
 
-O projeto roda com quatro papéis, em cinco sessões do Claude Code:
+O projeto roda com cinco papéis, em seis sessões do Claude Code:
 
 - Planejador (`PLANEJADOR-KART-METAL-1.0`): o plano, os ADRs e o `.claude/`.
 - Desenvolvedor (`DESENVOLVEDOR-KART-METAL-1.0` e `DESENVELVEDOR-AUXILIAR-KART-METAL-1.0`, com essa grafia, DD-048): o
@@ -84,6 +84,8 @@ O projeto roda com quatro papéis, em cinco sessões do Claude Code:
 - DevOps (`DEVOPS-KART-METAL`, sem o `-1.0`): o deploy e a integração. O `.github/`, os scripts de deploy e de
   keep-alive, o Supabase de produção e o Dependabot.
 - Orquestrador (`ORQUESTRADOR-KART-METAL-1.0`): a auditoria e o merge, os hooks, o GitHub, e a fila das outras sessões.
+- Site (`SITE-COPA-KART-METAL`, DD-055): o site de divulgação, no repositório `Douglasproglima/copa-kart-metal-site`.
+  Nunca escreve neste repositório.
 
 O papel é definido por quem abre a conversa, nunca por este arquivo. Na dúvida sobre o seu papel, pergunte antes de
 agir. Regras completas em `.claude/rules/sessoes.md`.

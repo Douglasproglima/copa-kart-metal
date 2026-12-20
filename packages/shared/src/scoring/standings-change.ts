@@ -1,0 +1,36 @@
+import { computeStandings, standingsUpTo } from './standings';
+import type { StandingRow, Standings, StandingsInput } from './types';
+
+export interface StandingRowWithChange extends StandingRow {
+  readonly change: number | null;
+}
+
+export interface StandingsWithChange {
+  readonly rows: readonly StandingRowWithChange[];
+  readonly discardActive: boolean;
+}
+
+function previousFinishedStageNumber(input: StandingsInput): number | undefined {
+  return input.stages
+    .filter((stage) => stage.status === 'finished')
+    .map((stage) => stage.number)
+    .sort((first, second) => first - second)
+    .at(-2);
+}
+
+function positionsByDriver(standings: Standings): Readonly<Record<string, number>> {
+  return Object.fromEntries(standings.rows.map((row) => [row.driverId, row.position]));
+}
+
+export function standingsWithChange(input: StandingsInput): StandingsWithChange {
+  const current = computeStandings(input);
+  const previousStageNumber = previousFinishedStageNumber(input);
+  if (previousStageNumber === undefined) {
+    return { discardActive: current.discardActive, rows: current.rows.map((row) => ({ ...row, change: null })) };
+  }
+  const previousPositions = positionsByDriver(standingsUpTo(input, previousStageNumber));
+  return {
+    discardActive: current.discardActive,
+    rows: current.rows.map((row) => ({ ...row, change: previousPositions[row.driverId] - row.position })),
+  };
+}

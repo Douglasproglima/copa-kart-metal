@@ -1,5 +1,10 @@
+:host {
+  flex-shrink: 0;
+}
+
 .badge {
   display: inline-block;
+  white-space: nowrap;
   padding: var(--ckm-space-1) var(--ckm-space-2);
   border-radius: var(--ckm-radius-sm);
   background-color: var(--ckm-accent);
@@ -14,5 +19,18 @@
 .badge--final {
   background-color: var(--ckm-primary);
   color: var(--ckm-on-primary);
-  box-shadow: var(--ckm-shadow-fire-glow);
+}
+
+.badge--cancelled {
+  background-color: var(--ckm-border-rivet);
+  color: var(--ckm-text-primary);
+}
+
+.badge--stacked {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: var(--ckm-space-1);
+  font-size: var(--ckm-font-size-xs);
+  line-height: var(--ckm-line-height-tight);
 }

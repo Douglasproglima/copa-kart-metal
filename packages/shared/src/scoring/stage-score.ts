@@ -1,14 +1,6 @@
 import { FASTEST_LAP_BONUS, POLE_BONUS } from './constants';
 import { stagePoints } from './points';
-import type { RaceResultInput, StageInput } from './types';
-
-export interface ScoredStage {
-  readonly stageNumber: number;
-  readonly isFinal: boolean;
-  readonly positionPoints: number;
-  readonly bonusPoints: number;
-  readonly total: number;
-}
+import type { RaceResultInput, ScoredStage, StageInput } from './types';
 
 function bonusPoints(result: RaceResultInput): number {
   const pole = result.pole ? POLE_BONUS : 0;
@@ -20,14 +12,35 @@ function positionPoints(stage: StageInput, result: RaceResultInput): number {
   return result.completed ? stagePoints(stage.weightTenths, result.position) : 0;
 }
 
-export function scoreStage(stage: StageInput, result: RaceResultInput | undefined): ScoredStage {
-  const position = result ? positionPoints(stage, result) : 0;
-  const bonus = result ? bonusPoints(result) : 0;
+function absentScore(stage: StageInput): ScoredStage {
   return {
     stageNumber: stage.number,
     isFinal: stage.isFinal,
-    positionPoints: position,
+    participation: 'absent',
+    position: null,
+    pole: false,
+    fastestLap: false,
+    positionPoints: 0,
+    bonusPoints: 0,
+    total: 0,
+  };
+}
+
+export function scoreStage(stage: StageInput, result: RaceResultInput | undefined): ScoredStage {
+  if (result === undefined) {
+    return absentScore(stage);
+  }
+  const points = positionPoints(stage, result);
+  const bonus = bonusPoints(result);
+  return {
+    stageNumber: stage.number,
+    isFinal: stage.isFinal,
+    participation: result.completed ? 'completed' : 'not-completed',
+    position: result.position,
+    pole: result.pole,
+    fastestLap: result.completed && result.fastestLap,
+    positionPoints: points,
     bonusPoints: bonus,
-    total: position + bonus,
+    total: points + bonus,
   };
 }

@@ -1,0 +1,25 @@
+.countdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ckm-space-2) var(--ckm-space-4);
+  margin: 0;
+}
+
+.unit {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ckm-space-1);
+}
+
+.value {
+  color: var(--ckm-accent);
+  font-family: var(--ckm-font-heading);
+  font-weight: var(--ckm-font-weight-bold);
+  font-size: var(--ckm-font-size-3xl);
+  line-height: var(--ckm-line-height-tight);
+}
+
+.name {
+  color: var(--ckm-text-secondary);
+  font-size: var(--ckm-font-size-sm);
+}

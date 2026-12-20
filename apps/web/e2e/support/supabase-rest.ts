@@ -44,3 +44,23 @@ export async function readCurrentChampionship(page: Page, apikey?: string): Prom
     { url: localSupabaseRestUrl, key: apikey },
   );
 }
+
+export async function answerWithoutCurrentChampionship(page: Page): Promise<void> {
+  await page.route(`${localSupabaseRestUrl}/championships*`, async (route) => {
+    if (route.request().method() === 'OPTIONS') {
+      await route.fallback();
+      return;
+    }
+    await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, json: [] });
+  });
+}
+
+export async function failTheConfirmedDriversRead(page: Page): Promise<void> {
+  await page.route(`${localSupabaseRestUrl}/stage_entries*`, async (route) => {
+    if (route.request().method() === 'OPTIONS') {
+      await route.fallback();
+      return;
+    }
+    await route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*' }, json: { message: 'boom' } });
+  });
+}

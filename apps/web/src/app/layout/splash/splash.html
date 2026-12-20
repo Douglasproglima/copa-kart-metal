@@ -1,3 +1,28 @@
-<div class="splash" role="status" aria-label="Carregando">
-  <img class="splash__crest" src="brand/brasao.webp" width="192" height="192" alt="" />
+<div
+  class="splash"
+  [class.splash--leaving]="leaving()"
+  role="status"
+  aria-label="Carregando"
+  (transitionend)="onTransitionEnd($event)"
+>
+  <div class="splash__stage">
+    <div class="splash__crest-box">
+      <img class="splash__crest" src="brand/brasao.webp" width="192" height="192" alt="" />
+      <span
+        class="splash__shine"
+        aria-hidden="true"
+        [style.mask-image]="crestMask"
+        [style.-webkit-mask-image]="crestMask"
+      ></span>
+    </div>
+    @for (spark of sparks; track spark.x) {
+      <span
+        class="splash__spark"
+        [class.splash__spark--alternate]="spark.alternate"
+        aria-hidden="true"
+        [style.--spark-x]="spark.x"
+        [style.--spark-delay]="spark.delay"
+      ></span>
+    }
+  </div>
 </div>

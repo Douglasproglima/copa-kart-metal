@@ -24,6 +24,7 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 | `--ckm-bg-surface` | `#1E2228` | Cards, cabeçalho, barra inferior | |
 | `--ckm-bg-elevated` | `#2A2E34` | Topo de tabela, card em destaque | |
 | `--ckm-border-steel` | `#3A3F45` | Borda decorativa | 1,50:1 |
+| `--ckm-border-rivet` | `#525860` | Fundo do selo de peso da etapa cancelada, com texto `--ckm-text-primary` (5,85:1) | 2,22:1 |
 | `--ckm-border-input` | `#6B7280` | Borda de controle | 3,30:1 |
 | `--ckm-primary` | `#FF5A1F` | Laranja: ação, aba ativa, Final | 5,12:1 |
 | `--ckm-primary-hover` e `--ckm-primary-pressed` | `#FF7A45` e `#E04810` | Hover e toque | |
@@ -40,7 +41,8 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 
 | Papel | Fonte e peso | Tamanho | Detalhe |
 |---|---|---|---|
-| Posição e contagem | Oswald 700 | `--ckm-font-size-display` (3rem) | `.ckm-num` |
+| Posição | Oswald 700 | `--ckm-font-size-display` (3rem) | `.ckm-num` |
+| Contagem regressiva | Oswald 700 | `--ckm-font-size-3xl` (2rem) | `.ckm-num`. A auditoria de UX achou o `3xl` bom em 390 px, e é o que o código usa (DD-056) |
 | Título de tela | Oswald 700 | `--ckm-font-size-3xl` (2rem) | caixa alta, `letter-spacing: 0.04em` |
 | Título de seção | Oswald 700 | `xl` a `2xl` | caixa alta |
 | Aba e botão | Oswald 500 ou 700 | `sm` a `base` | caixa alta, `letter-spacing: 0.06em` |
@@ -52,10 +54,10 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 - Espaço: a escala `--ckm-space-1` a `--ckm-space-8`, de 4 a 32 px. Card com `--ckm-space-4` por dentro, linhas da
   classificação separadas por `--ckm-space-2`.
 - Raio: `sm` (4 px) em selos, `md` (8 px) em cards e botões, `lg` (12 px) em modais, `full` em pílulas.
-- Sombra: `--ckm-shadow-steel-card` nos cards, `--ckm-shadow-fire-glow` na Final, `--ckm-shadow-amber-glow` no 1º lugar
-  e na contagem.
+- Sombra: `--ckm-shadow-steel-card` nos cards. O `--ckm-shadow-fire-glow` vem do `.ckm-steel-card--active`, que é só o
+  card da próxima etapa: a Final não brilha (DD-052). O `--ckm-shadow-amber-glow` vai no 1º lugar e na contagem.
 - Movimento: `--ckm-duration-fast` (120 ms) em toque e abas, `--ckm-duration-base` (200 ms) em telas, sempre com
-  `--ckm-ease-out`.
+  `--ckm-ease-out`. A abertura (`ckm-splash`) é a única tela com animação longa (DD-054).
 - Camadas: `--ckm-z-nav` 100, `--ckm-z-modal` 200, `--ckm-z-toast` 300.
 
 ## As regras que não se quebram
@@ -76,7 +78,8 @@ Os valores moram no `tokens.css`. A tabela diz para que serve cada cor e o contr
 9. O `prefers-reduced-motion` do `tokens.css` não se sobrescreve.
 10. Conteúdo e barra inferior limitados a `var(--ckm-container-max)` (480 px), centralizados no desktop. Nada de rolagem
     horizontal a partir de 320 px de largura.
-11. No máximo um elemento com brilho (`glow`) por tela.
+11. No máximo um elemento com brilho (`glow`) por tela. Vale também para a abertura: lá, o brilho é o laranja que
+    pulsa atrás do brasão.
 
 Proibido também: laranja como texto pequeno sobre `--ckm-bg-elevated` (4,38:1), `muted` sobre `elevated`, e
 `--ckm-border-steel` como borda de controle. Controle usa `--ckm-border-input`.
@@ -87,7 +90,13 @@ Além das regras acima, cada tela cumpre:
 
 - Contraste de 4,5:1 para texto, 3:1 para texto grande e 3:1 para borda de controle, ícone ativo e foco (1.4.3 e
   1.4.11).
-- Zoom de 200% sem perder conteúdo (1.4.4) e nada de rolagem horizontal em 320 px (1.4.10).
+- Zoom de 200% sem perder conteúdo (1.4.4) e nada de rolagem horizontal em 320 px (1.4.10). Mede-se de três jeitos:
+  - 1280 px de largura com zoom de 200%;
+  - a fonte padrão do navegador em 32 px, pelo `Page.setFontSizes` do CDP, que imita o "Tamanho da fonte" do Android;
+  - 320 px de largura.
+  - O `font-size` forçado no `html` não serve: as media queries em rem não acompanham.
+- Altura de barra e de cabeçalho em rem, nunca em px. Com a fonte do sistema maior, a altura em px cortava o wordmark e
+  deixava o `scroll-padding` curto.
 - Nada corta nem se sobrepõe com o espaçamento de texto aumentado: linha 1,5x, parágrafo 2x, letra 0,12x e palavra
   0,16x (1.4.12).
 - Imagem que informa tem `alt`. Ícone decorativo tem `aria-hidden="true"` (1.1.1).
@@ -105,16 +114,17 @@ mostra, passa pelo Planejador antes.
 
 | Componente | O que é | Como se comporta |
 |---|---|---|
-| `.ckm-steel-card` | Classe do `tokens.css` para caixa de informação | `--active` na Final e no card da contagem |
+| `.ckm-steel-card` | Classe do `tokens.css` para caixa de informação | `--active` só no card da próxima etapa, que tem a contagem (DD-052) |
 | `ckm-button` | Botão. `variant`: `primary`, `secondary` ou `ghost`. `size`: `md` (48 px) ou `lg` (56 px). `loading`, `disabled`, `fullWidth` | `<button type="button">`, ou `<a>` quando navega. `disabled` com `aria-disabled`, `loading` com `aria-busy` |
-| `ckm-app-header` | Cabeçalho de 56 px mais a área segura do topo | À esquerda, o wordmark. À direita, o contexto, como "Após a Etapa 3" |
-| `ckm-bottom-nav` | Barra fixa com Início, Classificação, Etapas e Regras | Ícone de 24 px e rótulo sempre visível. Ativo em `--ckm-primary`, com `aria-current="page"`. Área segura da base |
+| `ckm-app-header` | Cabeçalho de `3.5rem` (56 px na fonte padrão) mais a área segura do topo. Em rem, para crescer com a fonte do sistema | À esquerda, o wordmark. À direita, o contexto, como "Após a Etapa 3" |
+| `ckm-bottom-nav` | Barra fixa de `4rem` (64 px na fonte padrão) com Início, Classificação, Etapas e Regras | Ícone de 24 px e rótulo sempre visível. Ativo em `--ckm-primary`, com `aria-current="page"`. Área segura da base |
 | `ckm-segmented-tabs` | Abas Geral e Por etapa (DD-017) | `role="tablist"`, `role="tab"` e `aria-selected`. Não há aba de bônus |
 | `ckm-ranking-row` | Uma linha da classificação: posição, variação, apelido, pontos, bônus e selos | Ver abaixo |
 | `ckm-weight-badge` | O peso da etapa | Ver abaixo |
 | `ckm-discard-badge` | Selo "Descarte ativo" | Um selo só, no topo da lista Geral, quando o descarte já vale (DD-030). Não se repete na linha. No detalhe do piloto, a etapa descartada aparece riscada |
 | `ckm-stage-card` | Uma etapa: número, título, data, local, peso e situação | Ver abaixo |
 | `ckm-countdown` | Contagem até a próxima etapa, em dias, horas e minutos | Atualiza a cada 60 s. Sem animação com `prefers-reduced-motion` |
+| `ckm-splash` | A abertura do app, com o brasão (DD-054) | Efeito 3D só em CSS, sem biblioteca: o brasão com perspectiva e inclinação, um reflexo de luz como de metal, o brilho laranja pulsando, faíscas e o fade de saída. O brasão é o destaque da tela: uns 80% da largura no celular, até 22rem e até metade da altura (DD-060). Fica 4 s a cada vez que o app abre (DD-057), ou até o primeiro dado chegar, se demorar mais, e sai com um fade de 0,4 s. Nada pisca mais de 3 vezes por segundo (WCAG 2.3.1). Com `prefers-reduced-motion`, o brasão aparece parado e sem a espera mínima |
 | `ckm-skeleton` | Bloco de carregando | Sem brilho com `prefers-reduced-motion` |
 | `ckm-empty-state` | Tela sem dados | O brasão, um título, um texto e uma ação opcional (DD-021) |
 | `ckm-toast` | Aviso curto | `role="status"` |
@@ -141,24 +151,36 @@ mostra, passa pelo Planejador antes.
 
 - Texto "Peso 1,2x", com o número no formato pt-BR (DD-018).
 - Fundo `--ckm-accent` e texto `--ckm-on-accent`.
-- Na Final, fundo `--ckm-primary` com `--ckm-shadow-fire-glow`. A Final vem de `is_final` da etapa, nunca de um peso
-  fixo.
+- Na Final, fundo `--ckm-primary` e texto `--ckm-on-primary`, sem brilho (DD-052). O selo laranja é o destaque da
+  Final. Ela vem de `is_final` da etapa, nunca de um peso fixo.
+- Na etapa cancelada, fundo `--ckm-border-rivet` e texto `--ckm-text-primary`, com 5,85:1. Vale também para a Final
+  cancelada: o selo fica cinza, e não laranja. O cinza diz que o peso não contou, e o selo "Cancelada" do card diz em
+  palavras.
 
 ### `ckm-stage-card`
 
 - A situação vem do banco: `upcoming`, `finished` ou `cancelled`. A tela deriva duas coisas: a próxima etapa, que é a
   primeira `upcoming` com data, e se a etapa é a Final.
-- A próxima etapa e a Final usam `.ckm-steel-card--active`.
+- Só a próxima etapa usa `.ckm-steel-card--active`, e é o único brilho da tela (regra 11). A Final se destaca pelo
+  `ckm-weight-badge` laranja, sem `--active` e sem brilho (DD-052).
 - A etapa concluída mostra o vencedor. A cancelada mostra o selo "Cancelada" e não mostra vencedor (DD-014).
 - Etapa sem data mostra "Data a definir".
+- A lista dos pilotos confirmados aparece só no card da próxima etapa (DD-061). Sem confirmado, o card não tem a
+  lista.
+  - Um `<button>` de 48 px (`var(--ckm-touch-min)`) com `aria-expanded` e `aria-controls` abre e fecha a lista. Ela
+    começa fechada, por decisão do dono depois do protótipo.
+  - No botão, o número de confirmados fica em `--ckm-accent`.
+  - Os apelidos ficam em duas colunas.
+  - Abaixo da lista, "Lista sujeita a alteração. Atualizada em <data>, <hora>h.", em `--ckm-text-secondary` e no
+    tamanho `sm`.
 
 ## Marca e ícones
 
 | Peça | Onde | Origem |
 |---|---|---|
 | Wordmark | Cabeçalho | HTML e CSS: quadrado quadriculado de 24 px com borda de 2 px em `--ckm-primary`, e "COPA KART **METAL**" em Oswald 700, caixa alta, com "METAL" em `--ckm-primary` |
-| Brasão | Tela de abertura e tela sem dados, nunca abaixo de 160 px | `docs/plano/apoio/marca/logo-oficial.png`, convertido para WebP, com o peso medido |
-| Ícone do app e favicons | Manifesto, `index.html` | T0.4 (`docs/plano/fase-0-esqueleto.md`) |
+| Brasão | Tela de abertura e tela sem dados, nunca abaixo de 160 px. Na abertura, bem maior (DD-060) | `docs/plano/apoio/marca/logo-oficial.png`, convertido para WebP, com o peso medido |
+| Ícone do app e favicons | Manifesto, `index.html` | T0.4 (`docs/plano/fase-0-esqueleto.md`). O ícone `any` do manifesto é o brasão sem fundo, transparente, porque é o que o Android mostra na tela de abertura do sistema. O `maskable` e o `apple-touch-icon` continuam o desenho da T0.4 (DD-054) |
 | Ícones de interface | Barra inferior, botões, listas | `docs/plano/apoio/icones/ui/`: SVG de traço, 24 x 24, `stroke="currentColor"`. O `helmet.svg` e o `flag.svg` ficam fracos em 24 px: redesenhar ou trocar pelo equivalente do Lucide (ISC) |
 
 O pack de ilustrações não entra no app (DD-021).
@@ -189,10 +211,10 @@ direita.
 | As regras que não se quebram | §2 e o "Proibido" do §3 | Largura mínima de 320 px, e não 360 (ADR-0007) |
 | `.ckm-steel-card`, `ckm-button` | §6.1 e §6.2 | Nada |
 | `ckm-ranking-row` | §6.3 | Posição sem teto de 30. Selo "empate" (DD-015). Variação contra a etapa concluída anterior (DD-016). Saiu o `highlight` de usuário logado. A entrada `pilotName` virou `nickname` |
-| `ckm-weight-badge` | §6.4 | Vírgula no peso (DD-018). Final por `is_final`, não por peso 2,0 (ADR-0001) |
+| `ckm-weight-badge` | §6.4 | Vírgula no peso (DD-018). Final por `is_final`, não por peso 2,0 (ADR-0001). A Final sem brilho (DD-052) |
 | `ckm-discard-badge` | §6.5 | A Final, e não a "Etapa 7", nunca é descartada (ADR-0008). Um selo só, no topo da Geral, e não na linha (DD-030) |
-| `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001) |
-| `ckm-countdown` | §6.7 | Nada |
+| `ckm-stage-card` | §6.6 | Situação do banco (`upcoming`, `finished`, `cancelled`), "Cancelada" (DD-014), "Data a definir" (ADR-0001). Só a próxima etapa com `--active` (DD-052) |
+| `ckm-countdown` | §6.7 | Número em `3xl` e não em `display` (DD-056) |
 | `ckm-segmented-tabs` | §6.8 | Saiu a aba Bônus (DD-017) |
 | `ckm-bottom-nav` | §6.9 | "Ranking dos 30" virou só a classificação |
 | `ckm-app-header` | §6.10 | Nada |

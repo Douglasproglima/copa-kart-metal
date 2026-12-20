@@ -91,5 +91,38 @@
       "Read(**/.env.*)",
       "Read(./supabase/.temp/**)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|mcp__plugin_github_github__create_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "-e",
+              "const path=require(\"node:path\");import(require(\"node:url\").pathToFileURL(path.join(process.env.CLAUDE_PROJECT_DIR||process.cwd(),\".claude\",\"hooks\",\"pr-fechamento.mjs\")).href)"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "-e",
+              "const path=require(\"node:path\");import(require(\"node:url\").pathToFileURL(path.join(process.env.CLAUDE_PROJECT_DIR||process.cwd(),\".claude\",\"hooks\",\"sobras-da-sessao.mjs\")).href)"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ]
   }
 }

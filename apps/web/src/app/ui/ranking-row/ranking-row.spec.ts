@@ -1,0 +1,88 @@
+import { TestBed } from '@angular/core/testing';
+import { RankingRow } from './ranking-row';
+
+describe('RankingRow', () => {
+  async function render(inputs: Record<string, unknown>) {
+    await TestBed.configureTestingModule({ imports: [RankingRow] }).compileComponents();
+    const fixture = TestBed.createComponent(RankingRow);
+    fixture.componentRef.setInput('position', 4);
+    fixture.componentRef.setInput('nickname', 'Piloto 04');
+    fixture.componentRef.setInput('points', 130);
+    for (const [name, value] of Object.entries(inputs)) {
+      fixture.componentRef.setInput(name, value);
+    }
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  function changeOf(root: HTMLElement): Element | null {
+    return root.querySelector('.change');
+  }
+
+  it.each([
+    [3, '▲ 3', 'Subiu 3 posições'],
+    [1, '▲ 1', 'Subiu 1 posição'],
+    [-2, '▼ 2', 'Caiu 2 posições'],
+    [-1, '▼ 1', 'Caiu 1 posição'],
+    [0, '–', 'Manteve a posição'],
+  ])('shows the change %i as "%s", read as "%s"', async (change, text, label) => {
+    const element = changeOf(await render({ change }));
+    expect(element?.textContent.trim()).toBe(text);
+    expect(element?.getAttribute('aria-label')).toBe(label);
+  });
+
+  it('shows no arrow, and no label, when there is no change to show', async () => {
+    const element = changeOf(await render({ change: null }));
+    expect(element?.textContent.trim()).toBe('');
+    expect(element?.getAttribute('aria-label')).toBeNull();
+  });
+
+  it('writes the position, the nickname and the whole points', async () => {
+    const root = await render({});
+    expect(root.querySelector('.position')?.textContent.trim()).toBe('4º');
+    expect(root.querySelector('.nickname')?.textContent).toBe('Piloto 04');
+    expect(root.querySelector('.points')?.textContent).toContain('130');
+  });
+
+  it.each([
+    [1, 'position--gold'],
+    [2, 'position--silver'],
+    [3, 'position--bronze'],
+  ])('colours the position %i of the podium', async (position, expectedClass) => {
+    const root = await render({ position });
+    expect(root.querySelector('.position')?.classList.contains(expectedClass)).toBe(true);
+  });
+
+  it('leaves the other positions without a podium colour', async () => {
+    const root = await render({ position: 4 });
+    expect(root.querySelector('.position')?.className).not.toContain('position--');
+  });
+
+  it('shows the tie tag when the draw has not happened', async () => {
+    expect((await render({ tied: true })).querySelector('.tied')?.textContent).toBe('empate');
+  });
+
+  it('shows no tie tag when the position is not tied', async () => {
+    expect((await render({ tied: false })).querySelector('.tied')).toBeNull();
+  });
+
+  it('lists the bonuses of the last stage', async () => {
+    const root = await render({ bonuses: ['Pole +2', 'Volta + rápida +2'] });
+    expect(Array.from(root.querySelectorAll('.bonus')).map((bonus) => bonus.textContent)).toEqual([
+      'Pole +2',
+      'Volta + rápida +2',
+    ]);
+  });
+
+  it('hides the details while collapsed', async () => {
+    const root = await render({ expanded: false });
+    expect(root.querySelector('.details')).toBeNull();
+    expect(root.querySelector('button')?.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('shows the details when expanded', async () => {
+    const root = await render({ expanded: true });
+    expect(root.querySelector('.details')).not.toBeNull();
+    expect(root.querySelector('button')?.getAttribute('aria-expanded')).toBe('true');
+  });
+});
