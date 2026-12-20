@@ -7,7 +7,7 @@ const saoPauloFormat = new Intl.DateTimeFormat('pt-BR', {
   hourCycle: 'h23',
 });
 
-export interface SaoPauloParts {
+interface SaoPauloParts {
   readonly day: string;
   readonly month: string;
   readonly hour: string;

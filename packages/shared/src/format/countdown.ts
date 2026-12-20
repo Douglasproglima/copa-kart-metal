@@ -3,7 +3,7 @@ const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
 const MINUTES_PER_DAY = MINUTES_PER_HOUR * HOURS_PER_DAY;
 
-export interface TimeRemaining {
+interface TimeRemaining {
   readonly days: number;
   readonly hours: number;
   readonly minutes: number;

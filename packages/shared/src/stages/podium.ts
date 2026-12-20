@@ -8,7 +8,7 @@ interface RankedDriver {
   readonly total: number;
 }
 
-export interface PodiumStep {
+interface PodiumStep {
   readonly position: number;
   readonly names: readonly string[];
   readonly total: number;

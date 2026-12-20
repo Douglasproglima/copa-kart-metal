@@ -52,6 +52,14 @@ describe('stageRanking', () => {
     ]);
   });
 
+  it('lists the ones who did not complete in the alphabetical order of the screen, numbers as numbers', () => {
+    const rows = stageRanking(
+      { stages: [stage(1)], drivers: [driver('Piloto 10'), driver('Piloto 2')], results: [] },
+      1,
+    );
+    expect(rows.map((row) => row.name)).toEqual(['Piloto 2', 'Piloto 10']);
+  });
+
   it('does not credit the fastest lap to a driver who did not complete', () => {
     const rows = stageRanking(
       { stages, drivers: [driver('A')], results: [{ ...notCompleted('A', 1), fastestLap: true }] },
