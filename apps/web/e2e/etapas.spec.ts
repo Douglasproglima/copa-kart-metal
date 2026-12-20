@@ -26,6 +26,15 @@ test.describe('tela Etapas, com o seed', () => {
     await expect(cancelled).not.toContainText('Vencedor');
   });
 
+  test('shows the weight badge of the cancelled stage in grey, and the others in amber', async ({ page }) => {
+    const badge = (index: number) => page.locator('ckm-stage-card').nth(index).locator('ckm-weight-badge .badge');
+    const background = (index: number) => badge(index).evaluate((element) => getComputedStyle(element).backgroundColor);
+    const cancelledBackground = await background(3);
+    expect(cancelledBackground).toBe('rgb(82, 88, 96)');
+    expect(await background(0)).not.toBe(cancelledBackground);
+    await expect(badge(3)).toContainText('Peso');
+  });
+
   test('marks the next stage, with the date at 18:00 of São Paulo and the weight', async ({ page }) => {
     const next = page.locator('ckm-stage-card').nth(4);
     await expect(next).toContainText('Próxima corrida');
