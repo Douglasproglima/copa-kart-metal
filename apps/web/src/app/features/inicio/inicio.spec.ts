@@ -126,7 +126,9 @@ describe('Inicio', () => {
 
   it('tells the driver the server is asleep when the project is paused', async () => {
     const root = await open({ status: 'error', error: 'paused' }, null);
-    expect(root.querySelector('ckm-error-state')?.textContent).toContain('O servidor está dormindo');
+    expect(root.querySelector('ckm-error-state')?.textContent).toContain(
+      'Os dados do campeonato estão fora do ar agora',
+    );
   });
 
   it.each(['network', 'server'] as const)('asks to check the connection when the error is %s', async (error) => {

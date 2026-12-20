@@ -70,6 +70,11 @@ export class Shell {
     return state.status === 'ready' ? state.updatedAt : null;
   });
 
+  protected readonly copyMoment = computed(() => {
+    const state = this.store.state();
+    return state.status === 'ready' && state.source === 'copy' ? state.updatedAt : null;
+  });
+
   constructor() {
     this.store.ensureLoaded();
   }

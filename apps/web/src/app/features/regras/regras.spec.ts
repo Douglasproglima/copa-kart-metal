@@ -52,7 +52,12 @@ describe('Regras', () => {
   });
 
   async function showChampionship(stages: readonly StageSeed[], driverCount: number): Promise<void> {
-    state.set({ status: 'ready', snapshot: snapshotOf(stages, driverCount), updatedAt: new Date() });
+    state.set({
+      status: 'ready',
+      source: 'supabase',
+      snapshot: snapshotOf(stages, driverCount),
+      updatedAt: new Date(),
+    });
     await fixture.whenStable();
   }
 
@@ -72,7 +77,7 @@ describe('Regras', () => {
   it('says the server is sleeping when the project is paused, and loads again on retry', async () => {
     state.set({ status: 'error', error: 'paused' });
     await fixture.whenStable();
-    expect(text()).toContain('O servidor está dormindo');
+    expect(text()).toContain('Os dados do campeonato estão fora do ar agora');
     element().querySelector('button')?.click();
     expect(load).toHaveBeenCalledOnce();
   });
@@ -93,6 +98,7 @@ describe('Regras', () => {
   it('shows the empty state when there is no current championship', async () => {
     state.set({
       status: 'ready',
+      source: 'supabase',
       snapshot: { championship: null, stages: [], drivers: [], results: [], entries: [] },
       updatedAt: new Date(),
     });

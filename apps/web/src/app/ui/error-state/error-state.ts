@@ -5,8 +5,8 @@ export type ErrorReason = 'paused' | 'unknown';
 
 const messages: Record<ErrorReason, { heading: string; text: string }> = {
   paused: {
-    heading: 'O servidor está dormindo',
-    text: 'O servidor do campeonato descansa quando fica uns dias sem visita. Tente de novo em instantes.',
+    heading: 'Os dados do campeonato estão fora do ar agora.',
+    text: 'Tente de novo mais tarde.',
   },
   unknown: {
     heading: 'Não deu para carregar',
