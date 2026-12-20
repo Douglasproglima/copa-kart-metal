@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
+  choosePlural,
   describeDiscardedStages,
   FASTEST_LAP_BONUS,
+  MINIMUM_BASE_POINTS,
   MINIMUM_FINISHED_STAGES_FOR_DISCARD,
   POLE_BONUS,
 } from '@copa-kart-metal/shared';
@@ -13,6 +15,10 @@ import { WeightBadge } from '../../ui/weight-badge/weight-badge';
 import { buildPointsTable, PointsTable } from './points-table';
 
 const MAX_COLUMNS_IN_TABLE = 5;
+
+function countOf(count: number, singular: string, plural: string): string {
+  return `${String(count)} ${choosePlural(count, singular, plural)}`;
+}
 
 type RulesView =
   | { readonly kind: 'loading' }
@@ -31,9 +37,14 @@ type RulesView =
 export class Regras {
   private readonly store = inject(ChampionshipStore);
 
-  protected readonly poleBonus = POLE_BONUS;
-  protected readonly fastestLapBonus = FASTEST_LAP_BONUS;
-  protected readonly minimumFinishedStages = MINIMUM_FINISHED_STAGES_FOR_DISCARD;
+  protected readonly poleBonus = countOf(POLE_BONUS, 'ponto', 'pontos');
+  protected readonly fastestLapBonus = countOf(FASTEST_LAP_BONUS, 'ponto', 'pontos');
+  protected readonly minimumBasePoints = countOf(MINIMUM_BASE_POINTS, 'ponto', 'pontos');
+  protected readonly minimumFinishedStages = countOf(
+    MINIMUM_FINISHED_STAGES_FOR_DISCARD,
+    'etapa feita',
+    'etapas feitas',
+  );
   protected readonly discardedStages = describeDiscardedStages();
 
   protected readonly view = computed<RulesView>(() => {

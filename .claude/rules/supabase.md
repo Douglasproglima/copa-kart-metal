@@ -83,8 +83,9 @@ Uma mudança de tabela, coluna ou view muda um contrato. A PR que muda prova, el
 - `db reset` com `--linked` ou `--remote` apaga o banco de produção. Está negado no `.claude/settings.json` e não se
   contorna.
 - A integração nativa do Supabase com o GitHub fica desligada (DD-044).
-- O plano grátis pausa o projeto depois de dias sem nenhuma requisição (conferir o prazo no plano vigente). Um workflow
-  de keep-alive faz uma leitura duas vezes por dia para isso não acontecer (ADR-0005, DD-046). Se pausar mesmo assim, o
+- O plano grátis pausa o projeto depois de dias sem nenhuma requisição (conferir o prazo no plano vigente). O
+  cron-job.org faz uma leitura com a chave publicável para isso não acontecer. O `keep-alive.yml` do GitHub fica no
+  repositório para o caso de o schedule voltar (ADR-0005, DD-072). Se pausar mesmo assim, o
   dono reativa no painel. Enquanto isso, o app mostra a cópia dos dados publicada com o site (ADR-0012). O cache do
   service worker não entra, porque o projeto pausado responde com erro HTTP, e não com falha de rede.
 

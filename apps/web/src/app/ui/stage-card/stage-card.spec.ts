@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { StageCard, StageCardView } from './stage-card';
+import { StageCard, StageCardView, toStageCardView } from './stage-card';
 
 const baseStage: StageCardView = {
   number: 3,
-  title: 'Etapa 3',
   startsAt: new Date('2027-01-16T21:00:00Z'),
   location: 'Kartódromo Exemplo',
   weightTenths: 12,
@@ -38,8 +37,19 @@ describe('StageCard', () => {
     expect(text()).toContain('Peso 1,2x');
   });
 
-  it('does not repeat the number in the word, whatever title the database gives', async () => {
-    await render({ title: 'Etapa 3 - Grande Prêmio' });
+  it('does not carry the title the database gives, so the number is never repeated in the word', async () => {
+    const stageFromTheDatabase = {
+      stageNumber: 3,
+      title: 'Etapa 3 - Grande Prêmio',
+      startsAt: null,
+      location: null,
+      weightTenths: 12,
+      isFinal: false,
+      status: 'upcoming' as const,
+    };
+    const view = toStageCardView(stageFromTheDatabase, { isNext: false, winnerName: null });
+    expect(view).not.toHaveProperty('title');
+    await render(view);
     expect(text()).not.toContain('Grande Prêmio');
     expect(headingWord()).toBe('Etapa');
   });
