@@ -621,7 +621,7 @@ O roteiro do dono, que dá para seguir pelo celular, longe do computador.
    | "Repository variable ... is empty" | Uma variável do repositório sumiu | Chama a sessão DevOps quando puder |
 
 3. Pelo navegador do celular, `supabase.com/dashboard`, o projeto. Se estiver pausado, o dono restaura pelo botão do
-   painel. Enquanto isso, o app mostra o cache (ADR-0005).
+   painel. Enquanto isso, o app provavelmente não mostra o cache (seção "O cache com o projeto pausado").
 4. Dois e-mails seguidos, ou seja, 24 h de falha, ou uma corrida chegando: o dono olha o painel do Supabase como no
    passo 3, sem esperar.
 
@@ -646,7 +646,21 @@ O que se faz:
 3. Uma vigia que não depende do workflow agendado: o Orquestrador roda `gh workflow list --all` uma vez por mês e
    confere que o `keep-alive.yml` não está como `disabled_inactivity`. A conferência entra no `docs/ESTADO.md`. Se
    estiver desligado, o comando que liga de novo é o `gh workflow enable keep-alive.yml`.
-4. Se pausar mesmo assim, o dono reativa no painel, e o app mostra o cache enquanto isso (ADR-0005).
+4. Se pausar mesmo assim, o dono reativa no painel. Enquanto isso, o app provavelmente não mostra o cache.
+
+### O cache com o projeto pausado
+
+Lido em 20/12/2026 no `ngsw-worker.js` do `@angular/service-worker` instalado e no `apps/web/ngsw-config.json`. O
+`dataGroup` do Supabase é `freshness`, com `timeout: 5s` e `maxAge: 7d`. No `handleFetchWithFreshness`, o service
+worker só devolve a cópia guardada quando a rede falha ou passa do `timeout`. Uma resposta de erro que chega antes
+dos 5 s volta para o app como está, e o `cacheResponse` não guarda resposta que não seja `ok`.
+
+Se o projeto pausado responder rápido com um erro, o app mostra "O servidor está dormindo", e não a última
+classificação. O `championship-store.ts` supõe que esse erro é o status 540. Nenhum dos dois foi medido: nunca se viu
+a produção pausada. Também não se provou num celular. A cópia guardada some depois de 7 dias pelo `maxAge`.
+
+O ADR-0005 diz que o app mostra o cache com o projeto pausado. O achado foi passado ao Orquestrador. A saída de
+emergência que o dono escolheu, a cópia diária dos dados (ADR-0012), cobre esse caso.
 
 ## O roteiro nos celulares do dono (T2.7)
 
