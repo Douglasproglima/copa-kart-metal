@@ -8,7 +8,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 2.125rem 3rem 1fr auto;
+  grid-template-columns: var(--ckm-position-badge-size) 3rem 1fr auto;
   gap: var(--ckm-space-3);
   align-items: center;
   width: 100%;
@@ -25,8 +25,8 @@
 .position {
   display: grid;
   place-items: center;
-  width: 2.125rem;
-  height: 2.125rem;
+  width: var(--ckm-position-badge-size);
+  height: var(--ckm-position-badge-size);
   border: 1px solid var(--ckm-border-steel);
   border-radius: var(--ckm-radius-sm);
   font-family: var(--ckm-font-heading);

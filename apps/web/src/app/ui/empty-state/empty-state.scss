@@ -7,8 +7,8 @@
 }
 
 .empty-state__crest {
-  width: 12rem;
-  height: 12rem;
+  width: var(--ckm-illustration-size);
+  height: var(--ckm-illustration-size);
 }
 
 .empty-state__heading {

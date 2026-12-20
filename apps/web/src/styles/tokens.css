@@ -39,7 +39,6 @@
   --ckm-font-size-xl: 1.25rem;
   --ckm-font-size-2xl: 1.5rem;
   --ckm-font-size-3xl: 2rem;
-  --ckm-font-size-display: 3rem;
 
   --ckm-font-weight-regular: 400;
   --ckm-font-weight-medium: 500;
@@ -48,15 +47,14 @@
   --ckm-line-height-tight: 1.1;
   --ckm-line-height-base: 1.5;
   --ckm-letter-spacing-heading: 0.04em;
+  --ckm-letter-spacing-label: 0.06em;
 
   --ckm-radius-sm: 4px;
   --ckm-radius-md: 8px;
-  --ckm-radius-lg: 12px;
   --ckm-radius-full: 9999px;
 
   --ckm-shadow-steel-card: 0 4px 20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --ckm-shadow-fire-glow: 0 0 16px rgba(255, 90, 31, 0.45);
-  --ckm-shadow-amber-glow: 0 0 12px rgba(255, 176, 32, 0.4);
 
   --ckm-focus-ring-color: var(--ckm-accent);
   --ckm-focus-ring-width: 3px;
@@ -71,16 +69,19 @@
   --ckm-space-8: 2rem;
 
   --ckm-duration-fast: 120ms;
-  --ckm-duration-base: 200ms;
   --ckm-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --ckm-z-nav: 100;
   --ckm-z-modal: 200;
-  --ckm-z-toast: 300;
 
   --ckm-touch-min: 48px;
   --ckm-container-max: 480px;
   --ckm-header-height: 3.5rem;
+  --ckm-icon-size: 1.5rem;
+  --ckm-illustration-size: 12rem;
+  --ckm-position-badge-size: 2.125rem;
+  --ckm-nav-label-min: 12px;
+  --ckm-nav-label-max: 16px;
   --ckm-nav-height: 4rem;
   --ckm-safe-top: env(safe-area-inset-top, 0px);
   --ckm-safe-bottom: env(safe-area-inset-bottom, 0px);

@@ -11,7 +11,7 @@
   font-family: var(--ckm-font-heading);
   font-weight: var(--ckm-font-weight-bold);
   font-size: var(--ckm-font-size-base);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ckm-letter-spacing-label);
   text-transform: uppercase;
   cursor: pointer;
   transition: background-color var(--ckm-duration-fast) var(--ckm-ease-out);
