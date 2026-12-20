@@ -138,7 +138,7 @@ mostra, passa pelo Planejador antes.
 | `ckm-skeleton` | Bloco de carregando | Sem brilho com `prefers-reduced-motion` |
 | `ckm-empty-state` | Tela sem dados | O brasão, um título e um texto (DD-021). Sem botão: nenhuma tela tinha uma ação para oferecer, e a entrada saiu (A-027) |
 | `ckm-offline-banner` | Sem internet, ou os dados da cópia | Sem internet: "Sem internet. Mostrando os dados de [quando]". Com o Supabase fora do ar e a cópia lida, no mesmo lugar e pela entrada `copyOf`: "Mostrando os dados de 19/12, às 9h. Os mais novos aparecem assim que o sistema voltar.", com a hora da cópia no fuso de São Paulo (ADR-0012, DD-066) |
-| `ckm-error-state` | Erro, com o botão "Tentar de novo" | Só quando o Supabase e a cópia falham. A entrada `reason` é obrigatória e tem os três motivos da store (A-018, DD-070). `network`: "Sem internet." e "Confira a conexão e toque em Tentar de novo.". `server`: "O sistema do campeonato não respondeu." e "Tente de novo em alguns minutos.". `paused`: "Os dados do campeonato estão fora do ar agora." e "Tente de novo mais tarde." |
+| `ckm-error-state` | Erro, com o botão "Tentar de novo" | Só quando o Supabase e a cópia falham. A entrada `reason` é obrigatória e tem os quatro motivos da store (A-018, DD-070, DD-073). `network`: "Sem internet." e "Confira a conexão e toque em Tentar de novo.". `server`: "O sistema do campeonato não respondeu." e "Tente de novo em alguns minutos.". `paused`: "Os dados do campeonato estão fora do ar agora." e "Tente de novo mais tarde.". `invalid-data`, quando o banco ou a cópia trazem um dado que o app não entende: "Os dados do campeonato têm um erro." e "Avise o organizador da Copa para corrigir." |
 | `ckm-update-banner` | Versão nova pronta | "Nova versão disponível" e o botão "Atualizar" |
 | `ckm-install-prompt` | Como instalar | No Android, o aviso do navegador. No Safari do iPhone, o passo a passo do Compartilhar |
 
@@ -190,13 +190,21 @@ ordem alfabética é a do texto da tela.
 - Só aparece depois da primeira etapa concluída.
 - O título "Pódio até agora", em Oswald 700 `xl`. Abaixo, "Depois da <título da última etapa concluída>", em
   `--ckm-text-secondary` e `sm`.
-- Depois da Final concluída (`is_final` e `finished`), o título vira "Campeões do campeonato", sem o subtítulo
-  (DD-068). Sem Final, ou com a Final cancelada, o card não muda.
-- Os três primeiros da classificação geral, em degraus: o 1º no meio, o 2º à esquerda e o 3º à direita.
+- No fim do campeonato, o título vira "Campeões do campeonato", sem o subtítulo, com ou sem Final (DD-073). O fim é
+  quando nenhuma etapa está `upcoming` e pelo menos uma está `finished`, pelo `isChampionshipOver` de
+  `packages/shared/src/stages/`. A mesma função troca o card da próxima etapa por "O campeonato terminou".
+- Um degrau por posição, e não por piloto (DD-073). Os degraus saem do `podiumSteps` de `packages/shared/src/stages/`:
+  - entram todos os pilotos com posição de 1 a 3, sem corte. Os empatados ficam no mesmo degrau, um nome por linha,
+    em ordem alfabética do texto da tela;
+  - a coluna sai da posição: o 1º no meio, o 2º à esquerda e o 3º à direita. A posição que o empate pula deixa a
+    coluna vazia, e o 1º fica sempre no meio;
+  - não há limite de nomes. O card cresce para baixo, nunca para o lado.
 - Em cada degrau, de cima para baixo:
-  - o nome do piloto em Oswald 700 `base`, que quebra a linha e nunca corta;
+  - o nome de cada piloto em Oswald 700 `base`, que quebra a linha e nunca corta;
   - os pontos em Oswald 700 `xl`, `--ckm-text-primary` e `.ckm-num`, com o "pts" em Roboto Condensed 400 `sm` e
-    `--ckm-text-secondary`;
+    `--ckm-text-secondary`. Aparecem uma vez, porque quem empatou tem os mesmos pontos;
+  - o selo "empate", só no degrau com dois nomes ou mais: pílula com borda `--ckm-border-input`, texto
+    `--ckm-text-primary` em `sm`;
   - a base com "1º", "2º" ou "3º", em ouro, prata ou bronze, com o texto em `--ckm-on-podium`. A altura diz a posição
     (5rem, 3,75rem e 2,75rem), e o número diz também, além da cor (regra 4).
 
