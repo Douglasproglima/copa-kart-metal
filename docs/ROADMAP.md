@@ -70,7 +70,7 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] U7 · O selo do peso fica cinza na etapa cancelada (DD-056) · Desenvolvedor · #100 · 19/12/2026
 - [x] A3 · A versão `1.0.0` nos `package.json` (DD-056) · Desenvolvedor · #86 · 19/12/2026
 - [x] T2.9 · Os pilotos confirmados da próxima etapa, sujeitos a alteração (DD-061) · Desenvolvedor · #104 · 19/12/2026
-- [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
+- [x] Release `v1.0.0`, com o ok do dono · Orquestrador · #109 · 20/12/2026
 - [ ] U11 · O brasão da abertura com 75% da largura da tela, e no desktop limitado pela altura, com a imagem refeita
   para o tamanho novo (DD-060). Protótipo: https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR · Desenvolvedor
 - [ ] O teste instável do axe da Classificação, aba Por etapa, no iPhone · Desenvolvedor
@@ -81,7 +81,7 @@ Plano: `docs/plano/fase-2-telas.md`.
 Plano: `docs/plano/fase-3-primeira-etapa.md`.
 
 - [x] Plano da Fase 3 · Planejador · #20 · 19/12/2026
-- [ ] T3.1 · O cadastro de 2027 na produção · dono
+- [x] T3.1 · O cadastro de 2027 na produção, com os 28 confirmados da Etapa 1 · dono · v1.0.0 · 20/12/2026
 - [ ] T3.2 · O ensaio no banco local, com a folha de exemplo · dono e Orquestrador
 - [ ] T3.3 · A divulgação no grupo · dono
 - [ ] T3.4 · O dia da corrida: lançar o resultado da Etapa 1 · dono
