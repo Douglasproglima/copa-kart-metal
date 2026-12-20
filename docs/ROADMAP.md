@@ -71,7 +71,7 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] A3 · A versão `1.0.0` nos `package.json` (DD-056) · Desenvolvedor · #86 · 19/12/2026
 - [ ] U11 · O brasão da abertura bem maior, com a imagem refeita para o tamanho novo (DD-060). Protótipo:
   https://claude.ai/artifact/5QmNkipkU73727tpdwf8iR · Desenvolvedor
-- [x] T2.9 · Os pilotos confirmados da próxima etapa, sujeitos a alteração (DD-061) · Desenvolvedor · 19/12/2026
+- [x] T2.9 · Os pilotos confirmados da próxima etapa, sujeitos a alteração (DD-061) · Desenvolvedor · #104 · 19/12/2026
 - [ ] Release `v1.0.0`, com o ok do dono · Orquestrador
 
 ## Fase 3: a primeira etapa de verdade (16/01/2027)
