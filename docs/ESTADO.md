@@ -19,8 +19,9 @@ Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é s
 - **Keep-alive:** o cron-job.org lê a produção às 4h e às 16h UTC (DD-072). O schedule do GitHub voltou a criar run,
   com atraso de horas: a primeira do `keep-alive.yml` saiu às 17h29 UTC de 20/12, verde (run 50656925677), e fechou a
   T1.4. Ele é a segunda leitura. A sonda saiu na #172.
-- **Última release:** `v1.2.0`, no merge commit 9c482b8 da `main` (#191), com a tag e o Release. O deploy (run
-  50689154369) rodou o build, o pages e o smoke, sem migration. A `v1.1.0` está no 5caacb5.
+- **Última release:** `v1.2.1`, no merge commit 4300036 da `main` (#199), com a tag e o Release. Sem mudança na
+  tela: o `npm start` do app local (#195) e o guia do admin (#194). O deploy (run 50699872080) rodou o build, o pages e
+  o smoke, sem migration. A `v1.2.0` está no 9c482b8.
 - **Site de divulgação:** no ar em https://douglasproglima.github.io/copa-kart-metal-site/ (DD-055), com a `main`
   protegida pelo ruleset 30013909 e o check `check`. Publica também a cópia dos dados públicos em
   `dados/snapshot.json`, gerada à mão pelo dono depois de cada lançamento (DD-071). A última é de 20/12, 16h27 UTC.
@@ -84,6 +85,9 @@ Nenhum.
 
 ## Limites conhecidos
 
+- Quem abriu o app antes da `v1.1.0` fica com a versão guardada até a próxima abertura. Nela, o piloto sem apelido
+  não aparece nos confirmados, e os nomes saem só com o apelido. O app se atualiza sozinho com o aviso "Nova versão
+  disponível". O dono viu isso no próprio celular em 20/12, e a atualização resolveu.
 - O status 540 de projeto pausado tem a documentação do Supabase como fonte, mas o CORS dele não foi medido. O
   service worker não devolve o cache numa resposta HTTP de erro, então o caso pausado é coberto pela cópia do site
   (ADR-0012). A cópia só tem o dado do último Run workflow do dono.
