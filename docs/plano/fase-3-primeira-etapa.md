@@ -7,6 +7,9 @@ diferente.
 Começa com a release `v1.0.0` na `main` (Fase 2), prevista para 08/01/2027. O dia 16/01 não depende do app: se ele não
 estiver pronto, vale o plano B, no fim deste arquivo.
 
+Em 20/12/2026, a `v1.0.0` já saiu (#109), e a produção está na `v1.2.0` (#191). A T3.1 e a T3.2 estão feitas, a
+T3.2 com a ressalva do fim da seção dela. A próxima é a T3.3.
+
 Quase tudo aqui é trabalho fora do código, do dono e do Orquestrador. A única mudança de código prevista é um hotfix, se
 a etapa de verdade mostrar um defeito.
 
@@ -54,23 +57,64 @@ por peso e uma linha por piloto. O relatório traz um print de cada.
 
 Quem faz: o dono, com o Orquestrador ao lado. Até quarta-feira, 13/01/2027.
 
-O dono lança, no banco local com o seed (`npm run db:start` e `npm run db:reset`, Studio em `http://localhost:15323`), a
-folha de exemplo do Anexo A. Ela tem o formato do PDF oficial do kartódromo (A-009) e só pilotos fictícios. O ensaio
-treina o guia da T1.5 com os casos difíceis da folha: um convidado de fora da Copa, um DC e um NC.
+O dono lança, no banco local, a folha de exemplo do Anexo A. Ela tem o formato do PDF oficial do kartódromo (A-009)
+e só pilotos fictícios. O ensaio treina o guia do admin do README (T1.5) com os casos difíceis da folha: um
+convidado de fora da Copa, um DC e um NC.
 
-1. Criar no banco local um campeonato de ensaio com os 8 pilotos do Anexo A e uma etapa de peso 1,0. Marcar como o
-   atual.
-2. Lançar uma linha por piloto da Copa, com a posição reordenada sem o convidado, a pole da tomada de tempo e a volta
-   mais rápida.
-3. Marcar a etapa como `finished`.
-4. Abrir o app local e comparar a Classificação com o Anexo A.
-5. `npm run db:reset` no fim, para o banco local voltar ao seed.
+Antes, o Orquestrador prepara a máquina:
+
+- o banco local de pé, com o seed. Se ele já está de pé, usa-se esse. O `npm run db:reset` só roda depois do aviso
+  às sessões em tarefa (`.claude/rules/testes.md`);
+- o app local, na `develop` atualizada: `npm ci` e `npm start -w apps/web`. O `ng serve` usa o `environment.ts`, que
+  aponta para o banco local. O app abre em `http://localhost:4200/`, e o Studio em `http://127.0.0.1:15323`.
+
+Os passos, cada um com o passo do guia que ele treina:
+
+1. Criar o campeonato de ensaio e os 8 pilotos do Anexo A, com o apelido (guia, passos 1 e 2). O convidado não entra.
+2. Criar duas etapas de peso 1,0 (guia, passo 3), as duas `upcoming`, com a data digitada com o `-03`:
+   - a 1, com o título `Etapa 1`, numa data e hora que já passaram, como a corrida que acabou de terminar;
+   - a 2, com o título `Etapa 2`, numa data depois do ensaio.
+
+   A Etapa 2 deixa o app como no dia 16/01. Com uma etapa só, e ela concluída, o Início mostraria "Campeões do
+   campeonato" e "O campeonato terminou" (DD-073).
+3. Trocar o campeonato atual (guia, passo 1): primeiro o do seed vai para `FALSE`, depois o de ensaio para `TRUE`.
+   Na ordem contrária, o banco recusa, porque só um campeonato fica marcado. Recarregar o app: o Início mostra a
+   Etapa 1 com a contagem em 0 dias, 0 horas e 0 minutos. É o que o piloto vê entre a corrida e o lançamento.
+4. Lançar na Etapa 1 uma linha por piloto da Copa (guia, passo 4): a posição renumerada sem o convidado, o DC no
+   último lugar entre os que completaram, o NC sem posição, a pole da tomada de tempo e a volta mais rápida.
+5. Marcar a Etapa 1 como `finished` (guia, passo 5). A cópia dos dados, que o guia pede no mesmo passo, não se
+   gera no ensaio: ela vem da produção.
+6. Recarregar o app e comparar com o Anexo A. A tela lê o banco uma vez, ao abrir.
+7. No fim, o `npm run db:reset`, depois do mesmo aviso às sessões, para o banco local voltar ao seed.
+
+O que o app tem de mostrar no passo 6:
+
+- na Classificação, aba Geral, os pontos da coluna "Pontos esperados" do Anexo A, com "Volta mais rápida +2" no
+  Piloto A e "Pole +2" no Piloto F;
+- na aba Por etapa, a mesma ordem, e o Piloto G sem posição, com "Não terminou";
+- no Início, o card "Pódio até agora", com "Depois da Etapa 1": o Piloto C no 1º, o Piloto A no 2º e o Piloto F no
+  3º. O card da próxima etapa passa a ser a Etapa 2, com a contagem.
 
 Pronto quando:
 
-- os pontos do app batem com a coluna "Pontos esperados" do Anexo A, piloto por piloto;
+- os pontos do app batem com a coluna "Pontos esperados" do Anexo A, piloto por piloto, e o Início e a aba Por
+  etapa mostram o que diz a lista acima;
 - o dono mediu quanto tempo levou para lançar a folha;
 - o relatório lista cada passo do guia que travou. O Orquestrador leva ao Desenvolvedor o que precisar mudar no README
+  antes de 16/01.
+
+Feita em 20/12/2026, com uma ressalva. Quem lançou foi o Orquestrador, e não o dono, a pedido dele, que estava fora
+de casa.
+
+- O lançamento foi pelo SQL, na ordem do roteiro. O app foi conferido no Chromium, em 390x844.
+- Bateu tudo o que a lista acima pede: a contagem em 0/0/0 antes do lançamento, os pontos do Anexo A com os dois
+  bônus, o Piloto G com "Não terminou", o pódio "Depois da Etapa 1" e a Etapa 2 como a próxima. A tela Etapas
+  mostrou "Vencedor: Piloto C".
+- O banco recusou o que o guia diz que ele recusa: o segundo campeonato atual, a volta mais rápida de quem não
+  completou, a posição repetida, a segunda pole e a posição de quem não completou.
+- O `npm start` estava quebrado no ng serve e foi corrigido na #195.
+- A ressalva: ninguém usou o Studio. O tempo do dono e os passos do guia que travam não foram medidos. O guia do
+  Studio continua treinado só pelos prints do README. Se o dono quiser, ele repete os passos 1 a 5 pelo Studio
   antes de 16/01.
 
 ## T3.3 · A divulgação
@@ -201,7 +245,7 @@ melhor entre os pilotos da Copa é do Piloto F: a pole é do Piloto F (DD-040).
 
 O que se lança e o que o app tem de mostrar, com peso 1,0:
 
-| Piloto | Posição na Copa | Completou | Pole | Volta + rápida | Base | Pontos esperados |
+| Piloto | Posição na Copa | Completou | Pole | Volta mais rápida | Base | Pontos esperados |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Piloto C | 1 | sim | | | 35 | 35 |
 | Piloto A | 2 | sim | | sim | 32 | 34 |
@@ -217,6 +261,6 @@ O que se lança e o que o app tem de mostrar, com peso 1,0:
 Uma linha por piloto da Copa. Pontos = base da posição × peso, arredondado com o 0,5 para cima, mais os bônus
 (`docs/plano/regulamento.md`). Na Etapa 1, de peso 1,0, os pontos são a base mais os bônus.
 
-| Piloto | Posição na Copa | Base | × peso | Pole (+2) | Volta + rápida (+2) | Pontos | No app | Confere |
+| Piloto | Posição na Copa | Base | × peso | Pole (+2) | Volta mais rápida (+2) | Pontos | No app | Confere |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | | | | | | | | | |

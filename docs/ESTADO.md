@@ -1,24 +1,26 @@
 # Estado do projeto
 
-Atualizado em 20/12/2026 pelo Orquestrador, depois da release `v1.1.0`.
+Atualizado em 20/12/2026 pelo Orquestrador, depois da release `v1.2.0`.
 
 Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é só um atalho.
 
 ## Agora
 
-- **Fase atual:** Fase 3 em andamento: a primeira etapa de verdade, em 16/01/2027 às 18:00. A `v1.2.0`, com os
-  efeitos visuais, espera o voto do dono no protótipo (E1 a E6).
-- **No ar:** a `v1.1.0`, em https://douglasproglima.github.io/copa-kart-metal/. Entraram os ajustes da auditoria de UX
-  (U2, U3, U5, U6, U8, U11 e U12), o piloto como "Apelido (Nome)" (P1), a cópia dos dados quando o Supabase cai (F1),
-  o ícone maskable leve (T1 e T2) e a rodada de qualidade do código (D2 a D5 e Q1 a Q5).
-- **Banco de produção:** a migration do `first_name` aplicada pela release (run 50647993576, com o clique do dono). O
-  campeonato de 2027 tem 30 pilotos com o apelido e ainda sem o primeiro nome, as 7 etapas no Kartódromo de Betim, com
-  a Etapa 1 em 16/01/2027 às 18:00, e os 28 confirmados da Etapa 1.
+- **Fase atual:** Fase 3 em andamento: a primeira etapa de verdade, em 16/01/2027 às 18:00. O ensaio no banco
+  local (T3.2) passou em 20/12: os pontos do Anexo A batem com o app. O dono divulgou o app no
+  grupo em 20/12 (T3.3). O próximo passo é o dia da corrida (T3.4).
+- **No ar:** a `v1.2.0`, em https://douglasproglima.github.io/copa-kart-metal/. Entraram os efeitos visuais: o fogo
+  e a pista na abertura (V2), o brasão com o fogo no topo do Início (V3 e V4, DD-078), os degraus do pódio subindo e
+  os fogos dos Campeões (V3), o contraste maior, a inclinação do card e a troca de tela (V1). Também o pódio com
+  empate (U13), a data num formato só (DD-074) e a rodada de qualidade (R1, R2 e A-048). O dono aprovou em duas
+  betas no celular.
+- **Banco de produção:** sem mudança na `v1.2.0`. O campeonato de 2027 tem 30 pilotos, 8 deles já com o primeiro
+  nome, as 7 etapas no Kartódromo de Betim, com a Etapa 1 em 16/01/2027 às 18:00, e os 28 confirmados da Etapa 1.
 - **Keep-alive:** o cron-job.org lê a produção às 4h e às 16h UTC (DD-072). O schedule do GitHub voltou a criar run,
   com atraso de horas: a primeira do `keep-alive.yml` saiu às 17h29 UTC de 20/12, verde (run 50656925677), e fechou a
   T1.4. Ele é a segunda leitura. A sonda saiu na #172.
-- **Última release:** `v1.1.0`, no merge commit 5caacb5 da `main` (#158), com a tag e o Release. A `v1.0.1` foi
-  absorvida por ela. A `v1.0.0` está no b7c741e.
+- **Última release:** `v1.2.0`, no merge commit 9c482b8 da `main` (#191), com a tag e o Release. O deploy (run
+  50689154369) rodou o build, o pages e o smoke, sem migration. A `v1.1.0` está no 5caacb5.
 - **Site de divulgação:** no ar em https://douglasproglima.github.io/copa-kart-metal-site/ (DD-055), com a `main`
   protegida pelo ruleset 30013909 e o check `check`. Publica também a cópia dos dados públicos em
   `dados/snapshot.json`, gerada à mão pelo dono depois de cada lançamento (DD-071). A última é de 20/12, 16h27 UTC.
@@ -45,17 +47,12 @@ Este arquivo é a fonte para retomar o trabalho. A memória de cada sessão é s
 
 | Tarefa | Sessão | PR |
 |---|---|---|
-| U13, o pódio com empate na opção D (DD-075) | Desenvolvedor | #171 |
-| O protótipo dos efeitos visuais da `v1.2.0`, E1 a E6, à espera do voto do dono. O fogo dos olhos saiu | Planejador | não se aplica |
+| Os prints do site com as cores e os efeitos da `v1.2.0` | Site | a pedir |
 
-Já na `develop` para a `v1.2.0`: o R1 (#165), o R2 com a data num formato só (#163, DD-074) e os nomes reais fora do
-repositório (#164, #166, A-045).
+## O caminho até a Etapa 1
 
-## O caminho até a v1.2.0
-
-1. O voto do dono nos efeitos E1 (escapamentos) a E6.
-2. A DD dos efeitos e as tarefas divididas entre os dois Desenvolvedores.
-3. Uma beta e a release.
+1. O dia da corrida: o dono lança o resultado da Etapa 1, e o Orquestrador confere o app contra a conta à mão (T3.4 e
+   T3.5).
 
 ## Bloqueios
 
@@ -63,8 +60,6 @@ Nenhum.
 
 ## O que espera o dono
 
-- Rodar o script dos primeiros nomes no SQL Editor de produção e o Pages do site depois.
-- Votar nos efeitos da `v1.2.0`: E1 (escapamentos) a E6.
 - Marcar no painel os dois confirmados que faltam na Etapa 1, quando o grupo fechar.
 - Até 11/01/2027: o horário da tomada de tempo e a volta mais rápida do DC (Fase 3, "A confirmar").
 
@@ -80,6 +75,7 @@ Nenhum.
 - DD-056: a triagem da auditoria de UX. DD-057: a abertura de 4 s. DD-058: o fechamento obrigatório.
 - DD-063 a DD-073: a `v1.1.0`, os textos simples, o nome do piloto, a cópia à mão, o cron-job.org e o Q5.
 - DD-074: a data com a hora num formato só. DD-075: o pódio com empate em etiqueta e lista.
+- DD-076 a DD-078: os efeitos visuais da `v1.2.0`, um brilho fixo por tela e o brasão no topo do Início.
 - DD-106 e DD-107: o fluxo mais rápido.
 - DD-060: o brasão maior. DD-061: os pilotos confirmados por etapa, sujeitos a alteração. DD-062: toda mudança de tela
   passa por um protótipo que o dono aprova.
