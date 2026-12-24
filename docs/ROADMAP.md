@@ -64,7 +64,7 @@ Plano: `docs/plano/fase-2-telas.md`.
 - [x] T2.7 · O roteiro no Android e no iPhone de verdade · dono · #81 · 19/12/2026
 - [x] A abertura animada e o ícone `any` com o brasão (DD-054), com o roteiro no aparelho, porque muda o manifesto ·
   Desenvolvedor · #84 · 19/12/2026
-- [ ] T2.8 · O README da Fase 2 · Desenvolvedor
+- [x] T2.8 · O README da Fase 2 · Desenvolvedor · feito ao longo das PRs das telas e das releases, sem o tempo de lançamento medido, que fica para o dia da Etapa 1 · 24/12/2026
 - [x] U1 · O Início mostra o nome do campeonato cadastrado, e não um texto fixo (DD-056) · Desenvolvedor · #93 · 19/12/2026
 - [x] U4 · O detalhe do piloto mostra a posição e o bônus de cada etapa (DD-056) · Desenvolvedor · #91 · 19/12/2026
 - [x] U7 · O selo do peso fica cinza na etapa cancelada (DD-056) · Desenvolvedor · #100 · 19/12/2026
@@ -99,8 +99,8 @@ com plano e ADR (DD-034). Se as fases da v1.0 terminarem antes de 10/01/2027, o 
 
 ## Fora das fases do app
 
-- [ ] Site de divulgação, no repositório `Douglasproglima/copa-kart-metal-site`, com o botão "Instalar" que leva ao
-  app (DD-055) · Site
+- [x] Site de divulgação, no repositório `Douglasproglima/copa-kart-metal-site`, com o botão "Instalar" que leva ao
+  app (DD-055) · Site · no ar em https://douglasproglima.github.io/copa-kart-metal-site/, com os prints da v1.2.0 (#8 do site) · 21/12/2026
 
 ## v1.1.0: os ajustes da auditoria de UX
 
